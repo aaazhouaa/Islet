@@ -15,9 +15,9 @@ fun playbackNetworkRetryDelay(code: String, attempted: Int): Long? =
 /**
  * 播放地址已过期（服务端签名约 120 分钟失效）：CDN 对越权的字节请求返回 403/410。
  * 命中后应重新拉取播放地址在原进度续播，而不是切到同样已过期的备用地址。
+ *
+ * ExoPlayer 的 PlaybackException.message 对源错误固定是 "Source error"，HTTP 状态码
+ * 只存在于 cause 的 InvalidResponseCodeException 里，因此必须显式取 httpStatus 判断。
  */
-fun isPlaybackSourceExpiredFailure(code: String, message: String?): Boolean {
-    if (code != "ERROR_CODE_IO_BAD_HTTP_STATUS") return false
-    val text = message ?: return false
-    return text.contains("403") || text.contains("410") || text.contains("Forbidden", ignoreCase = true)
-}
+fun isPlaybackSourceExpiredFailure(code: String, httpStatus: Int?): Boolean =
+    code == "ERROR_CODE_IO_BAD_HTTP_STATUS" && (httpStatus == 403 || httpStatus == 410)

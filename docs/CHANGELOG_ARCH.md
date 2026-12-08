@@ -4,6 +4,12 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-08 长视频地址过期自动续播：修正 403 判定从未命中
+
+- **根因**：media3 1.6.1 对源错误的 `PlaybackException.message` 固定为 `"Source error"`，HTTP 状态码只存在于 cause 的 `HttpDataSource.InvalidResponseCodeException.responseCode`。上一版 `isPlaybackSourceExpiredFailure(code, message)` 在 message 里找 `403/410`，线上永远不命中，地址过期后仍走普通换源/报错。
+- **修复**：`PlaybackFailure` 增加 `httpStatus`；`Media3PlaybackController` 从 cause 链取 `responseCode`；判定改为 `ERROR_CODE_IO_BAD_HTTP_STATUS` + 403/410；过期重取日志补 `status`。
+- **验证**：`:core:domain:test --tests *PlaybackNetworkRecoveryPolicyTest*` 通过；`:infra:playback:compileDebugKotlin`、`:feature:video:compileDebugKotlin` 通过。未做 2 小时真实过期装机验证：设备上只有 release 包（`LogCollector` 不写入），logcat 缓冲区已滚掉，无法取到当时的错误码。
+
 ## 2026-12-04 下拉刷新图标提前淡入
 
 - `pullRefreshReveal(fraction)`（`feature/home/.../PullRefresh.kt`）的淡入起点提前到 10%：曲线为 `(fraction - 0.1) / 0.9`。

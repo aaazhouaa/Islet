@@ -15,6 +15,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.dash.DashMediaSource
 import androidx.media3.exoplayer.source.MediaSource
@@ -94,7 +95,7 @@ class Media3PlaybackController(
         }
         override fun onPlayerError(error: PlaybackException) {
             buffering.invalidate()
-            val failure = PlaybackFailure(error.errorCodeName, error.message)
+            val failure = PlaybackFailure(error.errorCodeName, error.message, error.httpStatus())
             mutableState.value = mutableState.value.copy(error = failure)
             // 鏈湴 MPD 鐨勫吋瀹规€у洜璁惧鑰屽紓锛氶甯у墠澶辫触鍏堥€€鍥炴笎杩涙祦锛屽埆璁╂暣椤电洿鎺ユ姤閿欍€?
             val source = lastSource
@@ -403,4 +404,10 @@ class Media3PlaybackController(
         mutableState.value = mutableState.value.copy(playing = false, playWhenReady = false, phase = PlaybackPhase.Idle)
     }
 }
+
+/** ExoPlayer 把 HTTP 状态码只放在 cause 里，PlaybackException.message 固定是源错误描述。 */
+private fun PlaybackException.httpStatus(): Int? =
+    generateSequence<Throwable>(this) { it.cause }
+        .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+        .firstOrNull()?.responseCode
 

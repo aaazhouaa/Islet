@@ -3,7 +3,7 @@ package app.islet.client.core.application
 import kotlinx.coroutines.flow.StateFlow
 
 enum class PlaybackPhase { Idle, Buffering, Ready, Ended }
-data class PlaybackFailure(val code: String, val message: String?)
+data class PlaybackFailure(val code: String, val message: String?, val httpStatus: Int? = null)
 enum class PlaybackVideoOutputMode { Standard, Hdr, DolbyVision }
 
 data class PlaybackVideoTarget(

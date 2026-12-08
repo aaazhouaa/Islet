@@ -69,7 +69,7 @@ fun BindPlayerObserver(
 
             override fun onError(error: PlaybackFailure) {
                 val key = ui.preparedMediaKey.value ?: latestBvid
-                if (isPlaybackSourceExpiredFailure(error.code, error.message)) {
+                if (isPlaybackSourceExpiredFailure(error.code, error.httpStatus)) {
                     val attempt = expiryAttempts[key] ?: 0
                     if (attempt < 3) {
                         expiryAttempts[key] = attempt + 1
@@ -78,7 +78,8 @@ fun BindPlayerObserver(
                         ui.usingFallback.value = false
                         diagnostics.log(
                             "PLAYER",
-                            "source-expired bvid=$bvid key=$key attempt=$attempt code=${error.code} -> refetch",
+                            "source-expired bvid=$bvid key=$key attempt=$attempt " +
+                                "code=${error.code} status=${error.httpStatus} -> refetch",
                         )
                         actions.transport.onRefreshSourceExpired()
                         return
