@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.islet.client.core.common.Outcome
 import app.islet.client.core.domain.PopularRepository
+import app.islet.client.core.domain.withoutChargeVideos
 import app.islet.client.core.model.video.VideoItem
 import app.islet.client.presentation.common.discover.readable
 
@@ -16,7 +17,10 @@ import app.islet.client.presentation.common.discover.readable
  * 和推荐 / 直播 / 番剧共用同一套下拉刷新：页面持有 PullRefreshSession，
  * 这里只负责 px / dp / 进度回写、刷新中标记，以及「再次点底栏首页」的刷新请求。
  */
-internal class PopularPageStateHolder(private val repository: PopularRepository) {
+internal class PopularPageStateHolder(
+    private val repository: PopularRepository,
+    private val chargeVideoBlocked: () -> Boolean = { false },
+) {
     val gridState = LazyGridState()
 
     var videos by mutableStateOf<List<VideoItem>>(emptyList())
@@ -75,7 +79,7 @@ internal class PopularPageStateHolder(private val repository: PopularRepository)
             when (val result = repository.page(1)) {
                 is Outcome.Success -> {
                     if (current != token) return
-                    videos = result.value.videos
+                    videos = result.value.videos.withoutChargeVideos(chargeVideoBlocked())
                     page = 1
                     end = !result.value.hasMore
                     loadedOnce = true
@@ -102,7 +106,9 @@ internal class PopularPageStateHolder(private val repository: PopularRepository)
                     if (current != token) return
                     // 热门按热度实时变化，翻页时可能回到已出现过的视频，按 bvid 去重。
                     val known = videos.mapTo(HashSet()) { it.bvid }
-                    val incoming = result.value.videos.filter { known.add(it.bvid) }
+                    val incoming = result.value.videos
+                        .withoutChargeVideos(chargeVideoBlocked())
+                        .filter { known.add(it.bvid) }
                     videos = videos + incoming
                     page = next
                     end = !result.value.hasMore || incoming.isEmpty()

@@ -114,6 +114,7 @@ open class SettingsBindings internal constructor(
     override var showHotSearch: Boolean by projection.property("showHotSearchState", { controller.showHotSearch }, { controller.showHotSearch = it })
     override var showSearchHistory: Boolean by projection.property("showSearchHistoryState", { controller.showSearchHistory }, { controller.showSearchHistory = it })
     override var showSearchDiscovery: Boolean by projection.property("showSearchDiscoveryState", { controller.showSearchDiscovery }, { controller.showSearchDiscovery = it })
+    override var blockChargeVideo: Boolean by projection.property("blockChargeVideoState", { controller.blockChargeVideo }, { controller.blockChargeVideo = it })
     override var autoCheckUpdate: Boolean by projection.property("autoCheckUpdateState", { controller.autoCheckUpdate }, { controller.autoCheckUpdate = it })
     override var onboardingAcked: Boolean by projection.property("onboardingAcked", { controller.onboardingAcked }, { controller.onboardingAcked = it })
     override var termsAckedVersion: String by projection.property("termsAckedVersionState", { controller.termsAckedVersion }, { controller.termsAckedVersion = it })

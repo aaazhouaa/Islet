@@ -2,6 +2,7 @@ package app.islet.client.feature.video.application
 
 import app.islet.client.core.common.*
 import app.islet.client.core.domain.*
+import app.islet.client.core.domain.withoutChargeVideos
 import app.islet.client.core.model.video.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -35,8 +36,9 @@ class VideoDetailStateHolder(
     private val repository: VideoRepository,
     initialRelated: List<VideoItem> = emptyList(),
     private val playback: VideoPlaybackRepository,
+    private val chargeVideoBlocked: () -> Boolean = { false },
 ) {
-    private val mutableState = MutableStateFlow(VideoDetailReadState(related = initialRelated.toList()))
+    private val mutableState = MutableStateFlow(VideoDetailReadState(related = initialRelated.withoutChargeVideos(chargeVideoBlocked())))
     val state = mutableState.asStateFlow()
     private var revision = 0L
     private var streamRevision = 0L
@@ -126,7 +128,7 @@ class VideoDetailStateHolder(
     }
 
     fun restoreRelated(related: List<VideoItem>) {
-        publish { it.copy(related = related.toList()) }
+        publish { it.copy(related = related.withoutChargeVideos(chargeVideoBlocked())) }
     }
 
     fun restore(
@@ -146,7 +148,7 @@ class VideoDetailStateHolder(
     suspend fun fetchDetail(bvid: String): Outcome<VideoDetail> = repository.videoDetail(bvid)
 
     suspend fun fetchRelated(bvid: String): List<VideoItem> = when (val result = repository.related(bvid)) {
-        is Outcome.Success -> result.value
+        is Outcome.Success -> result.value.withoutChargeVideos(chargeVideoBlocked())
         is Outcome.Failure -> emptyList()
     }
 

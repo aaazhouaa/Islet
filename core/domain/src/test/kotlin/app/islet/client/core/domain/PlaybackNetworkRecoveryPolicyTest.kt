@@ -16,4 +16,16 @@ class PlaybackNetworkRecoveryPolicyTest {
             assertNull(playbackNetworkRetryDelay(code, 0))
         }
     }
+
+    @Test fun expiredPlayUrlDetectedOnlyForForbiddenHttpStatus() {
+        assertTrue(isPlaybackSourceExpiredFailure(
+            "ERROR_CODE_IO_BAD_HTTP_STATUS", "Response code: 403"))
+        assertTrue(isPlaybackSourceExpiredFailure(
+            "ERROR_CODE_IO_BAD_HTTP_STATUS", "Response code: 410"))
+        assertFalse(isPlaybackSourceExpiredFailure(
+            "ERROR_CODE_IO_BAD_HTTP_STATUS", "Response code: 404"))
+        assertFalse(isPlaybackSourceExpiredFailure(
+            "ERROR_CODE_IO_NETWORK_CONNECTION_FAILED", "Response code: 403"))
+        assertFalse(isPlaybackSourceExpiredFailure("ERROR_CODE_IO_BAD_HTTP_STATUS", null))
+    }
 }

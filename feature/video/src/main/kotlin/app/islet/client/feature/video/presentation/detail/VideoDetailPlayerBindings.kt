@@ -24,6 +24,7 @@ class VideoDetailPlayerActionBindings(
         onQualitySelected = { actions.switchQuality(it) },
         onCacheVideo = { actions.cacheVideo(it) },
         onCacheAll = { actions.cacheAll(it) },
+        onRefreshSourceExpired = { actions.refreshExpiredSource() },
     ),
     interaction = VideoInteractionActions(
         onLikeClick = { actions.toggleLike() },

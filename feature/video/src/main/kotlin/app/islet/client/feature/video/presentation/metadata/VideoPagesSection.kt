@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -137,6 +138,10 @@ private fun VideoPagesSheet(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val currentIndex = detail.pages.indexOfFirst { it.cid == currentCid }.coerceAtLeast(0)
+    // 打开面板时直接落到当前播放的 P，而不是从第一 P 开始（与合集面板一致）。
+    LaunchedEffect(show) {
+        if (show && detail.pages.isNotEmpty()) listState.scrollToItem(currentIndex)
+    }
     // 收藏夹 sheet 是按内容高度给的（最多到播放器下沿），分P 也照这个来：
     // 固定吃满 600dp 会在只有几 P 时留一大片空。
     val rows = detail.pages.size.coerceAtLeast(1)

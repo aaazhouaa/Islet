@@ -23,6 +23,8 @@ class VideoTransportActions(
     val onCacheAll: (Quality) -> Unit = {},
     /** 播放已结束（不同于用户暂停），播完后退回半屏用「重新播放」。 */
     val onPlaybackEnded: (Boolean) -> Unit = {},
+    /** 播放地址过期（403）时重新拉取播放地址并在原进度续播。 */
+    val onRefreshSourceExpired: () -> Unit = {},
 )
 class VideoInteractionActions(
     val onLikeClick: () -> Unit, val onCommentClick: () -> Unit,

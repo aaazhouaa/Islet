@@ -4,6 +4,7 @@ import app.islet.client.core.common.*
 import app.islet.client.core.application.StateHolder
 import app.islet.client.core.application.UiState
 import app.islet.client.core.domain.*
+import app.islet.client.core.domain.withoutChargeVideos
 import app.islet.client.core.model.video.VideoItem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -40,6 +41,7 @@ internal data class HomeFeedUiState(
 internal class HomeFeedStateHolder(private val feed: FeedRepository, private val videos: VideoRepository,
     private val optimizer: app.islet.client.core.application.RecommendationOptimizer? = null,
     private val cache: HomeFeedCache? = null, private val requestTimeoutMs: Long = 12_000,
+    private val chargeVideoBlocked: () -> Boolean = { false },
 ) : StateHolder<HomeFeedUiState> {
     private val mutable = MutableStateFlow(HomeFeedUiState())
     override val state: StateFlow<HomeFeedUiState> = mutable.asStateFlow()
@@ -225,7 +227,8 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
                             val known = if (old.videos === initialVideos) initialIds
                                 else old.videos.mapTo(HashSet()) { it.bvid }
                             val freshIds = HashSet<String>()
-                            result.value.items.filter { it.bvid !in known && freshIds.add(it.bvid) }
+                            result.value.items.withoutChargeVideos(chargeVideoBlocked())
+                                .filter { it.bvid !in known && freshIds.add(it.bvid) }
                         }
                         val ended = optimizer?.state?.value?.enabled != true &&
                             (result.value.rawEmpty || (fresh.isEmpty() && exclusions.isEmpty))
@@ -252,7 +255,7 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
         val candidates = if (exclusions.hasCategories && items.any { it.categoryName.isBlank() }) {
             resolveMissingCategories(items)
         } else items
-        val filtered = candidates.filter(exclusions::accepts)
+        val filtered = candidates.filter(exclusions::accepts).withoutChargeVideos(chargeVideoBlocked())
         val mode = optimizer?.ticket()
         val ranked = if (mode == null) filtered else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             optimizer.rank(filtered, mutable.value.videos, mode)

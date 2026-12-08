@@ -44,6 +44,11 @@ fun VideoPageStrip(
 ) {
     val colors = MiuixTheme.colorScheme
     val stripState = rememberLazyListState()
+    // 首次进入（含续播直达某 P）时把当前 P 滚到可视区，避免总停在第一 P 还要手动左滑。
+    LaunchedEffect(pages, currentCid) {
+        val index = pages.indexOfFirst { it.cid == currentCid }
+        if (index >= 0) stripState.scrollToItem(index)
+    }
     val leftAlpha by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (stripState.canScrollBackward) 1f else 0f,
         animationSpec = androidx.compose.animation.core.tween(180),

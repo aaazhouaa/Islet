@@ -156,6 +156,22 @@ class VideoDetailViewActions(
         }
     }
 
+    /**
+     * 播放地址过期（403）时按当前清晰度重新拉取播放流：
+     * 同一 mediaKey 下 [app.islet.client.core.application.continuePlaybackSource]
+     * 会自动继承实时播放位置，因此这里不需要手动 seek。
+     */
+    fun refreshExpiredSource() {
+        val d = detail ?: return
+        scope.launch {
+            detailController.switchStream(
+                VideoStreamRequest(d, qualityId, currentCid, d.duration,
+                    settings.codecPreference, settings.cdnService),
+                reloadDanmaku = false,
+            )
+        }
+    }
+
     /** 切到多 P 视频的某一集：换 cid、重置进度、重新拉播放流。 */
     fun switchPage(page: app.islet.client.core.model.video.VideoPage) {
         val d = detail ?: return

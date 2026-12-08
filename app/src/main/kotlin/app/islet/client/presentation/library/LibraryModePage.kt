@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import app.islet.client.core.domain.withoutChargeVideos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -148,17 +149,18 @@ private fun LibraryGridBody(
         Triple(layout.mode, content.folderIndex, historyCategory), switchDirection,
     )
     // 列表滚动时 LazyGrid 的内容 lambda 会反复执行，过滤/映射放在外面只算一次。
+    val blockCharge = app.islet.client.feature.settings.presentation.LocalSettingsBindings.current.blockChargeVideo
     val rows = remember(
         content.folderVideos, content.historyEntries, content.watchLaterEntries,
-        layout.mode, historyCategory,
+        layout.mode, historyCategory, blockCharge,
     ) {
-        when (layout.mode) {
+        (when (layout.mode) {
             0 -> content.folderVideos
             1 -> content.historyEntries
                 .filter { historyCategory == HistoryCategory.All || it.historyCategory() == historyCategory }
                 .map { it.toVideoItem() }
             else -> content.watchLaterEntries.map { it.toVideoItem() }
-        }
+        }).withoutChargeVideos(blockCharge)
     }
     // 稍后再看进视频时用完整列表建队列，历史/收藏仍按当前可见结果。
     val queueRows = if (layout.mode == 2 && content.allWatchLater.isNotEmpty()) content.allWatchLater else rows

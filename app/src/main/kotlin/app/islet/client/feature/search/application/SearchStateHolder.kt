@@ -5,6 +5,7 @@ import app.islet.client.core.common.messageOr
 import app.islet.client.core.domain.SearchFilterState
 import app.islet.client.core.domain.SearchRepository
 import app.islet.client.core.domain.SearchRequest
+import app.islet.client.core.domain.withoutChargeVideos
 import app.islet.client.core.model.pgc.SearchPgcItem
 import app.islet.client.core.model.user.SearchUser
 import app.islet.client.core.model.video.VideoItem
@@ -48,6 +49,7 @@ internal class SearchStateHolder(
     private val repository: SearchRepository,
     private val wait: suspend (Long) -> Unit = { delay(it) },
     private val nowMillis: () -> Long = System::currentTimeMillis,
+    private val chargeVideoBlocked: () -> Boolean = { false },
 ) {
     private val mutable = MutableStateFlow(SearchUiState())
     val state = mutable.asStateFlow()
@@ -140,7 +142,7 @@ internal class SearchStateHolder(
             mutable.update { current -> when (result) {
                 is Outcome.Success -> {
                     lastRequest = request
-                    current.copy(results = result.value, loadedOnce = true,
+                    current.copy(results = result.value.withoutChargeVideos(chargeVideoBlocked()), loadedOnce = true,
                         end = result.value.size < SEARCH_PAGE_SIZE)
                 }
                 is Outcome.Failure -> current.copy(error = when (val error = result.error) {
@@ -187,7 +189,7 @@ internal class SearchStateHolder(
                     lastRequest = next
                     mutable.update {
                         it.copy(
-                            results = it.results + result.value,
+                            results = it.results + result.value.withoutChargeVideos(chargeVideoBlocked()),
                             loadingMore = false,
                             end = result.value.size < SEARCH_PAGE_SIZE,
                         )

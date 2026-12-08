@@ -21,6 +21,8 @@ internal class GeneralSettingsStateHolder(
 
     private val showSearchDiscoveryState = stateCell("showSearchDiscoveryState", prefs.getBoolean("show_search_discovery", true))
 
+    private val blockChargeVideoState = stateCell("blockChargeVideoState", prefs.getBoolean("block_charge_video", false))
+
     private val autoCheckUpdateState = stateCell("autoCheckUpdateState", prefs.getBoolean("auto_check_update", true))
 
     private val termsAckedVersionState = stateCell("termsAckedVersionState",
@@ -91,6 +93,13 @@ internal class GeneralSettingsStateHolder(
         set(value) {
             showSearchDiscoveryState.value = value
             prefs.edit().putBoolean("show_search_discovery", value).apply()
+        }
+
+    override var blockChargeVideo: Boolean
+        get() = blockChargeVideoState.value
+        set(value) {
+            blockChargeVideoState.value = value
+            prefs.edit().putBoolean("block_charge_video", value).apply()
         }
 
     override var autoCheckUpdate: Boolean

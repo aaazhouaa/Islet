@@ -31,6 +31,7 @@ internal class FeedStateHolder(
     initialType: String = "all",
     /** 只有「全部」分类拉 UP/直播 portal；其它分类共享同一份，避免切 Tab 重复请求。 */
     private val loadPortal: Boolean = true,
+    private val chargeVideoBlocked: () -> Boolean = { false },
 ) {
     private val mutable = MutableStateFlow(
         FeedUiState(feed = FeedListUiState(type = initialType.takeIf { it in dynamicFeedTypes } ?: "all")),
@@ -234,11 +235,11 @@ internal class FeedStateHolder(
                 cursor = page.offset
                 if (fresh.isNotEmpty() || !more) break
             }
-            items = collected.toList()
+            items = collected.withoutChargeVideos(chargeVideoBlocked())
             offset = cursor
             hasMore = more
             started = true // Empty successful feeds must not refetch on every visit.
-            cache[requestKey] = CachedPage(collected.toList(), cursor, more)
+            cache[requestKey] = CachedPage(collected.withoutChargeVideos(chargeVideoBlocked()), cursor, more)
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (failure: Exception) {

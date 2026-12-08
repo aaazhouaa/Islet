@@ -22,6 +22,7 @@ internal class DynamicFeedSlots(
     private val identity: () -> SessionIdentity,
     private val canLoadPortal: () -> Boolean,
     private val scope: CoroutineScope,
+    private val chargeVideoBlocked: () -> Boolean = { false },
 ) {
     private data class Slot(val job: Job, val view: FeedState)
 
@@ -47,7 +48,7 @@ internal class DynamicFeedSlots(
             Slot(
                 job,
                 FeedState(
-                    FeedStateHolder(repository, key, loadPortal = key == "all"),
+                    FeedStateHolder(repository, key, loadPortal = key == "all", chargeVideoBlocked = chargeVideoBlocked),
                     child,
                     portalSource,
                 ),

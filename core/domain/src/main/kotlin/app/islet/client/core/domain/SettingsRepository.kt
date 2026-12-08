@@ -160,6 +160,8 @@ interface GeneralSettings {
     var showSearchHistory: Boolean
     /** 搜索首页是否展示「搜索发现」板块（与热搜是两个独立开关）。 */
     var showSearchDiscovery: Boolean
+    /** 屏蔽充电专属视频：开启后各列表不再展示充电视频（默认关闭）。 */
+    var blockChargeVideo: Boolean
     var autoCheckUpdate: Boolean
     var onboardingAcked: Boolean
     var termsAckedVersion: String

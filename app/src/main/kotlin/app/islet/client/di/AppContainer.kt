@@ -186,7 +186,8 @@ internal class AppContainer(
             optimizer = recommendationOptimizer,
             cache = context?.let { createHomeRecommendationCache(it, sessionController.state.value.user?.mid ?: 0L,
                 settings.recommendWeb, recommendationOptimizer) },
-            blockUser = { mid -> commentContentRepository.block(mid) })
+            blockUser = { mid -> commentContentRepository.block(mid) },
+            chargeVideoBlocked = { settings.repository.general.blockChargeVideo })
         HomeSlot(job, view)
     }, { it.view.close(); it.job.cancel() })
     val homeFeedState: HomeFeedState get() = homeSlot.get().view
@@ -202,7 +203,8 @@ internal class AppContainer(
     // 首页「热门」段：单列表分页，接口与 PiliPlus 热门页一致。
     val popularPageState by lazy {
         app.islet.client.presentation.popular.PopularPageStateHolder(
-            app.islet.client.infra.bili.BiliPopularRepository(api))
+            app.islet.client.infra.bili.BiliPopularRepository(api),
+            chargeVideoBlocked = { settings.repository.general.blockChargeVideo })
     }
     val bangumiRankState by lazy {
         app.islet.client.feature.pgc.application.BangumiRankStateHolder(
@@ -245,6 +247,7 @@ internal class AppContainer(
             { sessionController.identity },
             { sessionController.identity.mid != null },
             presentationScope,
+            chargeVideoBlocked = { settings.repository.general.blockChargeVideo },
         )
     }
     /** 动态页每个 Tab 独立列表状态；UP/直播 portal 只在「全部」加载后共享。 */
@@ -278,7 +281,8 @@ internal class AppContainer(
             isCurrentOwner = { !closed && sessionController.identity == identity })
     }
     private val searchRepository = app.islet.client.infra.bili.BiliSearchRepository(api)
-    fun searchStateHolder() = app.islet.client.feature.search.application.SearchStateHolder(searchRepository)
+    fun searchStateHolder() = app.islet.client.feature.search.application.SearchStateHolder(
+        searchRepository, chargeVideoBlocked = { settings.repository.general.blockChargeVideo })
     fun messageSessionsStateHolder(pageType: Int = 1): app.islet.client.feature.message.application.MessageSessionsStateHolder {
         val identity = sessionController.identity
         return app.islet.client.feature.message.application.MessageSessionsStateHolder(
@@ -351,14 +355,16 @@ internal class AppContainer(
         val identity = sessionController.identity
         app.islet.client.feature.space.application.SpaceStateHolder(
             mid, app.islet.client.infra.bili.BiliSpaceRepository(api),
-            { !closed && sessionController.identity == identity })
+            { !closed && sessionController.identity == identity },
+            chargeVideoBlocked = { settings.repository.general.blockChargeVideo })
     }, { it.close() })
     fun onboardingStateHolder() =
         app.islet.client.feature.onboarding.application.OnboardingStateHolder(settings.repository.general)
     val videoStateFactory by lazy {
         app.islet.client.feature.video.application.VideoStateFactory(
             videoEntryRepository, videoRepository, videoPlaybackRepository, videoMetadataRepository,
-            videoActionsRepository, playbackTrackingRepository, playbackTrackingRepository)
+            videoActionsRepository, playbackTrackingRepository, playbackTrackingRepository,
+            chargeVideoBlocked = { settings.repository.general.blockChargeVideo })
     }
     val danmakuSegmentFeed by lazy {
         app.islet.client.core.application.DanmakuSegmentFeed { cid, index -> api.danmakuSegment(cid, index) }

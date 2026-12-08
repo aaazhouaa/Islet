@@ -59,6 +59,8 @@ internal fun mapFavoriteVideos(data: JSONObject): Pair<List<VideoItem>, Boolean>
             danmaku = cnt?.l("danmaku") ?: 0,
             duration = media.optInt("duration", 0),
             pubdate = media.l("pubtime"),
+            // 收藏列表同样带上充电标识：既用于封面角标，也供「屏蔽充电视频」过滤。
+            extras = VideoItemExtras(isCharge = media.hasChargeBadge()),
         )
     }
     return videos to data.optBoolean("has_more", medias.size >= 40)

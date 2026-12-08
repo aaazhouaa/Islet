@@ -394,7 +394,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "cellular_quality",
             "type": "dropdown",
             "title": "数据流量默认画质",
-            "default": 0,
+            "default": 64,
             "options": [
               {
                 "title": "自动",
@@ -607,6 +607,13 @@ window.SETTINGS_CATALOG = [
             "pref_name": "show_comment_count",
             "type": "switch",
             "title": "评论标签显示评论数",
+            "default": true
+          },
+          {
+            "pref_name": "comment_word_search",
+            "type": "switch",
+            "title": "评论关键词搜索",
+            "subtitle": "评论里的关键词和 #话题# 可点击搜索",
             "default": true
           },
           {
@@ -855,6 +862,18 @@ window.SETTINGS_CATALOG = [
             "type": "switch",
             "title": "显示热搜",
             "default": true
+          }
+        ]
+      },
+      {
+        "title": "内容偏好",
+        "settings": [
+          {
+            "pref_name": "block_charge_video",
+            "type": "switch",
+            "title": "屏蔽充电视频",
+            "subtitle": "开启后各列表不再展示充电专属视频",
+            "default": false
           }
         ]
       }

@@ -863,6 +863,18 @@
             "default": true
           }
         ]
+      },
+      {
+        "title": "内容偏好",
+        "settings": [
+          {
+            "pref_name": "block_charge_video",
+            "type": "switch",
+            "title": "屏蔽充电视频",
+            "subtitle": "开启后各列表不再展示充电专属视频",
+            "default": false
+          }
+        ]
       }
     ]
   },

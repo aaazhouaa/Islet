@@ -3,6 +3,7 @@ package app.islet.client.feature.video.presentation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -10,6 +11,7 @@ import app.islet.client.core.application.PlaybackController
 import app.islet.client.core.application.PlaybackPhase
 import app.islet.client.core.application.PlaybackFailure
 import app.islet.client.core.domain.PlaybackRecoveryAction
+import app.islet.client.core.domain.isPlaybackSourceExpiredFailure
 import app.islet.client.core.domain.selectPlaybackRecovery
 
 @Composable
@@ -30,6 +32,8 @@ fun BindPlayerObserver(
     var controlsVisible by ui.controlsVisible
     val latestInfo by rememberUpdatedState(info)
     val latestQuality by rememberUpdatedState(quality)
+    // 每个 mediaKey 只允许有限次自动重取，避免新地址也被拒时死循环。
+    val expiryAttempts = remember { mutableMapOf<String, Int>() }
     DisposableEffect(Unit) {
         val listener = object : PlaybackController.Listener {
             override fun onRenderedFirstFrame() {
@@ -64,6 +68,22 @@ fun BindPlayerObserver(
             }
 
             override fun onError(error: PlaybackFailure) {
+                val key = ui.preparedMediaKey.value ?: latestBvid
+                if (isPlaybackSourceExpiredFailure(error.code, error.message)) {
+                    val attempt = expiryAttempts[key] ?: 0
+                    if (attempt < 3) {
+                        expiryAttempts[key] = attempt + 1
+                        // 复位换源标记：让重新拉到的地址按正常 DASH 路径起播。
+                        ui.usingOriginal.value = false
+                        ui.usingFallback.value = false
+                        diagnostics.log(
+                            "PLAYER",
+                            "source-expired bvid=$bvid key=$key attempt=$attempt code=${error.code} -> refetch",
+                        )
+                        actions.transport.onRefreshSourceExpired()
+                        return
+                    }
+                }
                 handlePlayerError(diagnostics.toast, error, latestQuality, latestInfo, ui, diagnostics.log)
             }
         }

@@ -137,6 +137,8 @@ private fun otherBindings(repository: SettingsRepository) = mapOf(
         { repository.general.showSearchHistory = (it as SettingValue.Flag).value }),
     "show_search_discovery" to IndexedSettingBinding({ SettingValue.Flag(repository.general.showSearchDiscovery) },
         { repository.general.showSearchDiscovery = (it as SettingValue.Flag).value }),
+    "block_charge_video" to IndexedSettingBinding({ SettingValue.Flag(repository.general.blockChargeVideo) },
+        { repository.general.blockChargeVideo = (it as SettingValue.Flag).value }),
     "sent_history_entry" to IndexedSettingBinding({ SettingValue.Flag(repository.message.sentHistoryEntry) },
         { repository.message.sentHistoryEntry = (it as SettingValue.Flag).value }),
     "comment_word_search" to IndexedSettingBinding({ SettingValue.Flag(repository.message.commentWordSearch) },

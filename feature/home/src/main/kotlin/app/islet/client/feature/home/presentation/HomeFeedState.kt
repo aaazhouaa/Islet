@@ -150,8 +150,9 @@ fun createHomeFeedState(
     optimizer: app.islet.client.core.application.RecommendationOptimizer? = null,
     cache: app.islet.client.core.domain.HomeFeedCache? = null,
     blockUser: (suspend (Long) -> app.islet.client.core.common.Outcome<Unit>)? = null,
+    chargeVideoBlocked: () -> Boolean = { false },
 ): HomeFeedState {
-    val controller = HomeFeedStateHolder(feed, videos, optimizer, cache)
+    val controller = HomeFeedStateHolder(feed, videos, optimizer, cache, chargeVideoBlocked = chargeVideoBlocked)
     val feedback = HomeActionsStateHolder(videos, actions, controller, blockUser)
     return HomeFeedState(controller, feedback, scope, optimizer)
 }

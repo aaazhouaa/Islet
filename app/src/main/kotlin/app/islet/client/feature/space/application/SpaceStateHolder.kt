@@ -1,6 +1,7 @@
 package app.islet.client.feature.space.application
 import app.islet.client.core.common.*
 import app.islet.client.core.domain.SpaceRepository
+import app.islet.client.core.domain.withoutChargeVideos
 import app.islet.client.core.model.user.SpaceSeason
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.update
 internal class SpaceStateHolder(
     private val mid: Long, private val repository: SpaceRepository,
     private val currentOwner: () -> Boolean = { true },
+    private val chargeVideoBlocked: () -> Boolean = { false },
 ) {
     val tools = SpaceToolsStateHolder(mid, repository, currentOwner)
     private val mutable = MutableStateFlow(SpaceUiState())
@@ -99,7 +101,8 @@ internal class SpaceStateHolder(
                 val fallback = videos.awaitCurrent()
                 val included = (fetched as? Outcome.Success)?.value?.videos.orEmpty()
                 val first = if (included.isNotEmpty()) included else (fallback as? Outcome.Success)?.value.orEmpty()
-                mutable.update { it.copy(videos = it.videos.copy(items = first, page = 1, loaded = true,
+                val firstFiltered = first.withoutChargeVideos(chargeVideoBlocked())
+                mutable.update { it.copy(videos = it.videos.copy(items = firstFiltered, page = 1, loaded = true,
                     end = if (included.isNotEmpty()) first.size < 30 else first.isEmpty(),
                     error = (fallback as? Outcome.Failure)?.error?.messageOr("投稿加载失败"))) }
             }
@@ -110,7 +113,7 @@ internal class SpaceStateHolder(
     }
 
     suspend fun loadVideos(page: Int) = loadContent(page, { it.videos }, { state, content -> state.copy(videos = content) },
-        { repository.videos(mid, page) }, { it.bvid })
+        { repository.videos(mid, page) }, { it.bvid }, filter = { it.withoutChargeVideos(chargeVideoBlocked()) })
     suspend fun loadArticles(page: Int) = loadContent(page, { it.articles }, { state, content -> state.copy(articles = content) },
         { repository.articles(mid, page) }, { it.id })
     suspend fun loadBangumi(page: Int) = loadContent(page, { it.bangumi }, { state, content -> state.copy(bangumi = content) },
@@ -138,6 +141,7 @@ internal class SpaceStateHolder(
         page: Int, get: (SpaceUiState) -> SpaceContentState<T>,
         set: (SpaceUiState, SpaceContentState<T>) -> SpaceUiState,
         request: suspend () -> Outcome<List<T>>, key: (T) -> K,
+        filter: (List<T>) -> List<T> = { it },
     ) {
         val initial = get(mutable.value)
         if (!active || initial.loading) return
@@ -145,9 +149,12 @@ internal class SpaceStateHolder(
         try {
             val result = requestCurrent { request() }
             mutable.update { current -> set(current, when (result) {
-                is Outcome.Success -> get(current).copy(items = if (page <= 1) result.value
-                    else (get(current).items + result.value).distinctBy(key), page = page,
-                    end = result.value.isEmpty(), loaded = true)
+                is Outcome.Success -> {
+                    val incoming = filter(result.value)
+                    get(current).copy(items = if (page <= 1) incoming
+                    else (get(current).items + incoming).distinctBy(key), page = page,
+                    end = incoming.isEmpty(), loaded = true)
+                }
                 is Outcome.Failure -> get(current).copy(error = result.error.messageOr("加载失败"), end = true)
             }) }
         } finally { if (!closed) mutable.update { set(it, get(it).copy(loading = false)) } }
