@@ -43,3 +43,15 @@ GitHub mapper 固定样本取自 2026-11-16 的公开 releases API 返回，包�
 关于页版本、快照、编译时间归入同一“版本信息”设置组，讨论等动作另组。更新日志采用原ChangelogScreen列表布局，自动加载仓储发布数据，展示加载、空与失败重试状态。
 
 快照内容与编译时间均由 Gradle 配置阶段自动生成，快照显示 Git commit，存在本地改动时带 -dirty 后缀。
+
+## 本地 aarch64 / proot 构建注意事项
+
+本机 aarch64（PRoot 容器）没有能在 AGP9 下正常跑完整资源管线的 aapt2：
+
+- `~/.gradle/gradle.properties` 将 aapt2 指向厂商版 `/root/armtools35/build-tools/aapt2`（自报 `2.19`，可读 `android-37.2`，`link`/`optimize` 单步可跑）。SDK 自带 build-tools 的 aapt2 为 x86_64，本机无法执行。
+- 问题：AGP 的 `optimizeReleaseResources` 在该 aapt2 下只写 `output-metadata.json`、不写 `resources-release-optimize.ap_`，最终 `packageRelease` 丢弃 `AndroidManifest.xml`/`resources.arsc`/`res/`，产出的 APK 安装时报「解析软件包时出现问题(33) / packageInfo is null」。
+- 解决：在 `~/.gradle/gradle.properties` 加 `android.enableResourceOptimizations=false` 关闭该优化步骤，打包改用 aapt2 已正确生成的 `shrunk-resources-binary-format-release.ap_`，`assembleRelease` 即可出合法包（仍为 debug 签名，仅本地测试用）。
+- 校验 APK 是否合法：`unzip -l app-release.apk | grep -E 'AndroidManifest.xml|resources.arsc'` 应有输出，且 `apksigner verify` 通过。
+- 若 `stripReleaseDebugSymbols` 报找不到 `llvm-strip`：默认 NDK 28.2 的 prebuilt 目录为空，需在 `app/build.gradle.kts` 指定已安装且带 aarch64 工具链的 `ndkVersion`（如 `29.0.14206865`）。
+
+上述均为本机环境规避，正式签名发布仍以 Actions 为准。
