@@ -6,7 +6,7 @@ Actions → Android 手动发布 → 选择待发布分支 → 填写 `version`�
 
 版本规则：`preview-y.z` 或 `x.y.z`；y/z 为 0..99，x 为 0..999，禁止前导零。
 versionCode = x×10000+y×100+z，preview 的 x=0。例如 preview-5.0=500，1.1.0=10100。
-本地构建可用 `bash ./gradlew :app:assembleRelease -PreleaseVersion=1.1.0`。
+本地构建可用 `bash ./gradlew :app:assembleRelease -PreleaseVersion=1.1.0`；不传时取当前提交最近的 `git tag`（自动去掉 `v` 前缀），无 tag 且未传参则构建失败。
 BUILD_STAMP 仍记录构建时刻，debug 仍增加 -debug 后缀。
 
 `notes` 支持 Markdown 列表并优先使用。留空时必须启用 `generate_notes`，由 DeepSeek

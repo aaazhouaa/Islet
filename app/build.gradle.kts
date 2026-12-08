@@ -42,7 +42,16 @@ val keystoreProps = Properties().apply {
 
 val releaseStoreFile = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
 
-val releaseVersion = providers.gradleProperty("releaseVersion").orElse("1.1.1").get()
+// 显式 -PreleaseVersion（CI 与手动发布）优先；否则取当前提交最近的 git tag，不再写死默认版本。
+val releaseVersion: String = providers.gradleProperty("releaseVersion").orNull
+    ?: runCatching {
+        providers.exec {
+            workingDir(rootProject.projectDir)
+            commandLine("git", "describe", "--tags", "--abbrev=0")
+        }.standardOutput.asText.get().trim().removePrefix("v")
+    }.getOrElse {
+        error("无法从 git tag 推导版本号，请用 -PreleaseVersion=x.y.z 指定")
+    }
 val versionMatch = Regex("(?:preview-(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?)|(0|[1-9][0-9]{0,2})\\.(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?))").matchEntire(releaseVersion)
     ?: error("版本号必须为 preview-y.z 或 x.y.z，y/z 为 0..99")
 val versionParts = if (releaseVersion.startsWith("preview-")) listOf(0, versionMatch.groupValues[1].toInt(), versionMatch.groupValues[2].toInt())
