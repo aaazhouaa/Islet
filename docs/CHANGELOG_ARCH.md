@@ -4,6 +4,16 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-10 播放状态覆盖层分阶段显示 + 失败重试
+
+- **问题**：覆盖层把 ExoPlayer 的 `Idle` 与 `Buffering` 一起当作「正在缓冲」，播放器报错回到 `STATE_IDLE` 后「正在缓冲...」常驻；页面内没有重试入口，过期重取 3 次用尽后只能退出重进。
+- **显示拆分**：新增 `PlayerLoadState`（Idle/Loading/Buffering/Failed），`BindPlayerBuffering` 结合 `preparedMediaKey`/`renderedMediaKey` 与播放阶段计算：首帧未出→「正在加载」，已出帧再卡→「正在缓冲」，最终失败→「播放失败 + 重试」，正常暂停/播放不显示任何覆盖层。
+- **失败判定**：改用 `PlaybackController.Listener.onError` 的最终错误（内部网络重试与换源都耗尽后）置 `ui.playbackFailed`；不再用 `snapshot.error`（内部重试成功时不会被清除）。起播、出帧、回到 Buffering/Ready 时清除。
+- **重试**：失败面板的「重试」清空过期重取计数与 `usingFallback`/`usingOriginal`，置 `forceReprepare` 跳过同地址短路重新拉流；拉流仍无源时保持失败态可再点。
+- **文案接线**：`TvBuffering` 增加 `text` 参数，`PlayerRenderPorts.buffering` 改为 `(Modifier, String)`。
+- **失败原因**：`core:domain` 新增 `classifyPlaybackFailure`（ExpiredSource/Network/HttpStatus/Decoding/Parsing/SourceMissing/Io/Unknown），播放层 `playbackFailureReason` 译为中文；失败面板显示「播放失败 + 原因 + 重试」，原因随重试/恢复清空；重新拉流未拿到地址时提示「没有获取到可播放的视频地址」。
+- **验证**：`./gradlew --offline :core:domain:test --tests "*PlaybackFailureKindTest*" :feature:video:compileDebugKotlin :app:compileDebugKotlin` BUILD SUCCESSFUL；容器无设备，未做装机验证。
+
 ## 2026-12-08 长视频地址过期自动续播：修正 403 判定从未命中
 
 - **根因**：media3 1.6.1 对源错误的 `PlaybackException.message` 固定为 `"Source error"`，HTTP 状态码只存在于 cause 的 `HttpDataSource.InvalidResponseCodeException.responseCode`。上一版 `isPlaybackSourceExpiredFailure(code, message)` 在 message 里找 `403/410`，线上永远不命中，地址过期后仍走普通换源/报错。

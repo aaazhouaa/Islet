@@ -79,7 +79,7 @@ internal fun rememberPlayerRenderPorts(
             playIcon = TeakIcon.PlayerPlay,
         ),
         surface = rememberPlayerSurfaceSlots(),
-        buffering = { modifier -> TvBuffering(modifier = modifier, tvSize = 26.4.dp) },
+        buffering = { modifier, text -> TvBuffering(modifier = modifier, tvSize = 26.4.dp, text = text) },
         seekThumbnail = { position, modifier ->
             PlayerSeekThumbnail(media.bvid, presentation.fullscreenInfo.currentCid, position, modifier)
         },

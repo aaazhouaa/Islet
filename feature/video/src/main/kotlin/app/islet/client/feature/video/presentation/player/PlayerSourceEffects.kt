@@ -30,11 +30,12 @@ fun BindPlayerSource(
     val resumePositionMs = presentation.resumePositionMs
     val usingFallback by ui.usingFallback
     val usingOriginal by ui.usingOriginal
+    val forceReprepare by ui.forceReprepare
     val audioOnly by ui.fsAudioOnly
     val speed by ui.speed
     val mediaKey = "$bvid:${presentation.fullscreenInfo.currentCid}"
     // audioOnly 进 key：退出听视频时要按当时的档位重新起播（听视频期间被跳过的档位切换会在这里补上）。
-    LaunchedEffect(mediaKey, info, quality, usingFallback, usingOriginal, audioOnly) {
+    LaunchedEffect(mediaKey, info, quality, usingFallback, usingOriginal, audioOnly, forceReprepare) {
         val source = resolvePlaybackSourceUrls(quality, info, usingOriginal, usingFallback) ?: run {
             log(
                 "PLAYER",
@@ -44,6 +45,11 @@ fun BindPlayerSource(
             )
             if (info != null && info.qualities.isEmpty() && info.fallbackUrl.isNullOrBlank()) {
                 diagnostics.toast("播放地址为空，已记录日志")
+            }
+            // 曾经起播过又拿不到可播地址（重拉失败 / 过期后仍无源）：直接进入失败态，等用户重试。
+            if (ui.preparedMediaKey.value != null) {
+                ui.playbackFailed.value = true
+                ui.playbackFailureReason.value = "没有获取到可播放的视频地址"
             }
             return@LaunchedEffect
         }
@@ -59,7 +65,7 @@ fun BindPlayerSource(
         // 听视频没有画面，只有声音：DASH 的音轨与档位无关，而半屏压 720P、全屏回用户档位会让档位
         // 每一转都变一次。音轨没变就不该重新起播，否则每切一次横竖屏都要黑一下、缓冲一下。
         // 退出听视频要看画面了，这时才按当前档位重新起播。
-        val unchanged = previousKey == mediaKey && if (audioOnly) {
+        val unchanged = !forceReprepare && previousKey == mediaKey && if (audioOnly) {
             ui.preparedAudioUrl.value == audioUrl &&
                 (audioUrl != null || ui.preparedVideoUrl.value == url)
         } else {
@@ -69,6 +75,8 @@ fun BindPlayerSource(
             log("PLAYER", "source-keep bvid=$bvid q=${quality?.id} audioOnly=$audioOnly")
             return@LaunchedEffect
         }
+        // 重试强制重建一次后清掉标记，后续换档仍可走同地址短路。
+        if (forceReprepare) ui.forceReprepare.value = false
         // 具备完整 segment_base 时拼本地 MPD：之后同一视频换档只改轨道选择，
         // 不重建 MediaSource，音频解码器不会被释放（全屏升画质不断音）。
         val dash = if (usingOriginal || usingFallback) null else {

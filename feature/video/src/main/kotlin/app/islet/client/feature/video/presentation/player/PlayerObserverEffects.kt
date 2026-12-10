@@ -34,10 +34,23 @@ fun BindPlayerObserver(
     val latestQuality by rememberUpdatedState(quality)
     // 每个 mediaKey 只允许有限次自动重取，避免新地址也被拒时死循环。
     val expiryAttempts = remember { mutableMapOf<String, Int>() }
+    val latestRefreshExpired by rememberUpdatedState(actions.transport.onRefreshSourceExpired)
     DisposableEffect(Unit) {
+        // 失败态里的「重试」：清空过期重取计数与降级标记，跳过同地址短路重新拉流。
+        ui.retryPlayback.value = {
+            expiryAttempts.clear()
+            ui.playbackFailed.value = false
+            ui.playbackFailureReason.value = null
+            ui.usingFallback.value = false
+            ui.usingOriginal.value = false
+            ui.forceReprepare.value = true
+            latestRefreshExpired()
+        }
         val listener = object : PlaybackController.Listener {
             override fun onRenderedFirstFrame() {
                 ui.renderedMediaKey.value = ui.preparedMediaKey.value
+                ui.playbackFailed.value = false
+                ui.playbackFailureReason.value = null
                 diagnostics.log(
                     "PLAYER",
                     "first-frame bvid=$bvid q=${latestQuality?.id}",
@@ -49,6 +62,10 @@ fun BindPlayerObserver(
             }
 
             override fun onPhaseChanged(state: PlaybackPhase) {
+                if (state == PlaybackPhase.Buffering || state == PlaybackPhase.Ready) {
+                    ui.playbackFailed.value = false
+                    ui.playbackFailureReason.value = null
+                }
                 if (state == PlaybackPhase.Buffering || state == PlaybackPhase.Ready) {
                     diagnostics.log(
                         "PLAYER",
@@ -85,11 +102,15 @@ fun BindPlayerObserver(
                         return
                     }
                 }
-                handlePlayerError(diagnostics.toast, error, latestQuality, latestInfo, ui, diagnostics.log)
+                if (handlePlayerError(diagnostics.toast, error, latestQuality, latestInfo, ui, diagnostics.log)) {
+                    ui.playbackFailed.value = true
+                    ui.playbackFailureReason.value = playbackFailureReason(error)
+                }
             }
         }
         playback.addListener(listener)
         onDispose {
+            ui.retryPlayback.value = null
             if (exit.resumePlayback()) {
                 runCatching {
                     val tick = playback.refresh()
@@ -121,7 +142,7 @@ private fun handlePlayerError(
     latestInfo: app.islet.client.core.model.video.PlayInfo?,
     ui: VideoPlayerUiStateHolder,
     log: (String, String) -> Unit,
-) {
+): Boolean {
     var usingOriginal by ui.usingOriginal
     var usingFallback by ui.usingFallback
     log(
@@ -132,14 +153,21 @@ private fun handlePlayerError(
     )
     if (app.islet.client.core.domain.isTransientPlaybackNetworkFailure(error.code)) {
         toast("网络连接中断，请检查网络后重试")
-        return
+        return true
     }
-    when (selectPlaybackRecovery(latestQuality, latestInfo, usingOriginal, usingFallback)) {
-        PlaybackRecoveryAction.RetryOriginal -> usingOriginal = true
+    return when (selectPlaybackRecovery(latestQuality, latestInfo, usingOriginal, usingFallback)) {
+        PlaybackRecoveryAction.RetryOriginal -> {
+            usingOriginal = true
+            false
+        }
         PlaybackRecoveryAction.RetryFallback -> {
             usingFallback = true
             toast("当前清晰度播放失败，已切换到兼容画质")
+            false
         }
-        PlaybackRecoveryAction.Fail -> toast("播放失败，请尝试切换清晰度")
+        PlaybackRecoveryAction.Fail -> {
+            toast("播放失败，请尝试切换清晰度")
+            true
+        }
     }
 }

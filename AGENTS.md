@@ -285,3 +285,4 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-04 | 下拉刷新图标淡入起点 55% → 10%（首页阈值 50dp 下出现过晚） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-04 | 全部一方模块包名/namespace 收敛到 `app.islet.client.*`，源码目录同步移动 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-08 | 长视频地址过期自动续播：403 改为读取 cause 的 HTTP 状态码 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-10 | 播放状态覆盖层分阶段显示（加载/缓冲/失败原因 + 重试） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

@@ -17,7 +17,16 @@ class VideoPlayerUiStateHolder(
 ) {
     val danmakuHit = PlayerDanmakuHit()
 
-    val showBuffering = mutableStateOf(false)
+    /** 播放器已彻底失败（内部重试与换源都已用尽），等待用户点重试。 */
+    val playbackFailed = mutableStateOf(false)
+    /** 失败面板上的一句话原因；随失败一起写入，恢复播放时清空。 */
+    val playbackFailureReason = mutableStateOf<String?>(null)
+    /** 覆盖层当前要显示哪种状态：首帧加载、播放中缓冲、播放失败。 */
+    val loadState = mutableStateOf(PlayerLoadState.Idle)
+    /** 失败态里「重试」按钮的动作；null 表示当前没有可重试的播放器。 */
+    val retryPlayback = mutableStateOf<(() -> Unit)?>(null)
+    /** 重试要求跳过同地址短路，强制重建播放源一次。 */
+    val forceReprepare = mutableStateOf(false)
     val usingFallback = mutableStateOf(false)
     val usingOriginal = mutableStateOf(false)
     val lastProgressSaveAt = mutableLongStateOf(0L)
@@ -84,6 +93,8 @@ class VideoPlayerUiStateHolder(
     val hotDanmaku = mutableStateOf(app.islet.client.core.domain.HotDanmakuWindow())
     val inlineOrientation = mutableIntStateOf(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)
 }
+
+enum class PlayerLoadState { Idle, Loading, Buffering, Failed }
 
 data class TapSeekTip(
     val forward: Boolean, val seconds: Int, val seq: Int,

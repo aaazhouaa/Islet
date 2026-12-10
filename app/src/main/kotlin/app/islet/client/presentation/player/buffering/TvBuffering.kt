@@ -16,19 +16,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun TvBuffering(modifier: Modifier = Modifier, tvSize: Dp = 66.dp, showedText: Boolean = true) {
+fun TvBuffering(modifier: Modifier = Modifier, tvSize: Dp = 66.dp, showedText: Boolean = true, text: String = "正在缓冲...") {
     val ui = remember { TvBufferingPresentationStateHolder() }
     BindTvBufferingDots(ui)
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         TvBufferingVector(tvSize, ui)
-        if (showedText) TvBufferingText()
+        if (showedText) TvBufferingText(text)
     }
 }
 @Composable
-private fun TvBufferingText() {
+private fun TvBufferingText(text: String) {
     Spacer(Modifier.height(0.dp))
     Text(
-        text = "正在缓冲...",
+        text = text,
         color = Color.White,
         fontSize = 11.sp,
         style = androidx.compose.ui.text.TextStyle(

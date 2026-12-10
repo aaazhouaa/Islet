@@ -32,7 +32,7 @@ class PlayerRenderPorts(
     val fullscreenActions: FullscreenActions,
     val picture: VideoPictureSettings,
     val surface: PlayerSurfaceSlots,
-    val buffering: @Composable (Modifier) -> Unit,
+    val buffering: @Composable (Modifier, String) -> Unit,
     val seekThumbnail: @Composable (Long, Modifier) -> Boolean,
     /** 全屏推荐抽屉里的视频卡：由 app 层提供，模块只管布局。 */
     val relatedCard: @Composable (VideoItem, Modifier, () -> Unit) -> Unit,
