@@ -37,7 +37,7 @@ class SpacePageViewModelTest {
             factories++
             SpacePageViewModel(SessionResourceSlot({ identity }, {
                 val owner = identity
-                SpaceStateHolder(1, unused) { owner == identity }
+                SpaceStateHolder(1, unused, currentOwner = { owner == identity })
             }, { it.close(); released++ }))
         }
     })

@@ -329,7 +329,7 @@ class SpaceStateHolderTest {
     @Test fun accountRoundTripInvalidatesOldPageEvenWhenMidReturns() = runBlocking {
         var revision = 1; val initial = revision
         val source = Fake(); source.videosGate = CompletableDeferred(); source.videos = listOf(video(9))
-        val holder = SpaceStateHolder(1, source) { revision == initial }
+        val holder = SpaceStateHolder(1, source, currentOwner = { revision == initial })
         val job = launch(start = CoroutineStart.UNDISPATCHED) { holder.loadVideos(1) }
         revision = 2; revision = 3
         source.videosGate!!.complete(Unit); job.join()
