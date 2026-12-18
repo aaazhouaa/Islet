@@ -67,7 +67,7 @@ internal fun CommentThreadSheet(
         }
     }
     val chain = remember(dialogueRoot, allReplies) {
-        dialogueRoot?.let { dialogueChain(allReplies, it) }.orEmpty()
+        dialogueRoot?.let { dialogueReplies(allReplies, it) }.orEmpty()
     }
     val threadRoot = chain.firstOrNull() ?: input.comment
     val visibleReplies = if (dialogueRoot == null) allReplies else chain

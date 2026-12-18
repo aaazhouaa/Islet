@@ -22,21 +22,39 @@ internal fun mergeThreadReplies(
 }
 
 /**
- * 「查看对话」只留该条回复所在的一条链：从对话起点沿着 parent 一路走到目标回复。
+ * 「查看对话」只留目标回复所在的那条对话链。
  *
- * 接口给的是整楼平铺回复，没有对话链 id 可查，只能靠 parent 反推；
- * 中途某条被删除时链会断开，此时至少保留目标本身，避免抽屉空白。
+ * 接口给的是整楼平铺回复，按 parent 逆推祖先链时，只要链上中间某条回复没被当前分页
+ * 加载到（byId 查不到），逆推就会断掉、退化成只剩目标一条——线上「查看对话只显示一条回复」的根因。
+ * dialog 是同一对话链共享的锚点，按它聚合兄弟/后代不依赖链是否完整，缺中间那条也不影响。
  */
-internal fun dialogueChain(replies: List<CommentItem>, target: CommentItem): List<CommentItem> {
+internal fun dialogueReplies(replies: List<CommentItem>, target: CommentItem): List<CommentItem> {
     val byId = replies.associateBy { it.rpid }
-    val chain = ArrayDeque<CommentItem>()
-    var current: CommentItem? = byId[target.rpid] ?: target
-    val seen = HashSet<Long>()
-    while (current != null && seen.add(current.rpid)) {
-        chain.addFirst(current)
-        // 走到直接回复楼主的那条就停：它的 parent 是根评论，不属于这条链。
-        if (current.parent == current.root || current.parent <= 0L) break
-        current = byId[current.parent]
+    val targetAnchor = anchorOf(byId[target.rpid] ?: target, byId)
+    // 保持服务端原顺序（本地回复已在 mergeThreadReplies 里插好位置），只按锚点过滤。
+    val result = LinkedHashMap<Long, CommentItem>()
+    replies.forEach { reply ->
+        if (anchorOf(reply, byId) == targetAnchor) result[reply.rpid] = reply
     }
-    return chain.toList()
+    // 分页截断时同锚点回复可能一条都没加载到，至少保留目标，避免抽屉空白。
+    result.putIfAbsent(target.rpid, byId[target.rpid] ?: target)
+    return result.values.toList()
+}
+
+/**
+ * 对话链锚点：dialog > 0 时直接可用；否则沿 parent 上溯到直接回复楼主的那条。
+ * 本地刚发出的回复、旧缓存等来源没有 dialog，只能这样推算；
+ * 上溯途中父级不在本页时，把该父级当作锚点（它才是这条链的起点，只是没加载到）。
+ */
+private fun anchorOf(reply: CommentItem, byId: Map<Long, CommentItem>): Long {
+    if (reply.dialog > 0L) return reply.dialog
+    val seen = HashSet<Long>()
+    var current = reply
+    while (seen.add(current.rpid)) {
+        val parent = current.parent
+        if (parent <= 0L || parent == current.root) return current.rpid
+        current = byId[parent] ?: return parent
+    }
+    // parent 成环（脏数据）时兜底成当前这条，避免死循环。
+    return current.rpid
 }
