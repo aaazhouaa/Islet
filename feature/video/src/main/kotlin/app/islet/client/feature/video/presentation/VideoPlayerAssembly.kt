@@ -64,7 +64,7 @@ private fun fullscreenPlayerInfo(content: VideoPlayerContent): FullscreenPlayerI
         media = FullscreenMediaInfo(
             qualityLabel = if (content.selection.autoQuality) "自动" else content.quality?.label ?: "",
             pages = detail?.let(::videoPlaybackPages).orEmpty(),
-            partCount = detail?.pages?.size ?: 0,
+            ownPageCids = detail?.pages?.map { it.cid }?.toSet().orEmpty(),
             collectionStartIndex = detail?.let(::collectionStartIndex) ?: -1,
             currentCid = content.selection.cid,
             subtitles = metadata.subtitles,

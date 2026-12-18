@@ -38,6 +38,7 @@ import com.aritxonly.teak.common.modal.MiuixBottomSheet
 import com.aritxonly.teak.common.modal.SheetHeight
 import com.aritxonly.teak.common.theme.teakAccentTextColor
 import app.islet.client.core.common.formatDuration
+import app.islet.client.core.domain.collectionEpisodeIndex
 import app.islet.client.core.model.video.VideoEpisode
 import app.islet.client.core.model.video.VideoPage
 import kotlinx.coroutines.launch
@@ -56,6 +57,7 @@ internal fun VideoCollectionSheet(
     title: String,
     episodes: List<VideoEpisode>,
     currentCid: Long,
+    currentBvid: String,
     onDismiss: () -> Unit,
     onSelect: (VideoEpisode) -> Unit,
     cover: @Composable (String, Modifier) -> Unit,
@@ -66,10 +68,10 @@ internal fun VideoCollectionSheet(
 ) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val currentIndex = episodes.indexOfFirst { it.cid == currentCid }.coerceAtLeast(0)
+    val currentIndex = collectionEpisodeIndex(episodes, currentCid, currentBvid)
     // 打开时直接落在当前集附近，和分 P 面板同一套定位行为。
-    LaunchedEffect(show) {
-        if (show && episodes.isNotEmpty()) {
+    LaunchedEffect(show, currentIndex) {
+        if (show && episodes.isNotEmpty() && currentIndex >= 0) {
             listState.scrollToItem(currentIndex)
         }
     }
@@ -106,7 +108,7 @@ internal fun VideoCollectionSheet(
                     scope.launch { listState.animateScrollToItem(episodes.lastIndex.coerceAtLeast(0)) }
                 }
                 CollectionScrollButton(LucideIcons.LocateFixedFilled) {
-                    scope.launch { listState.animateScrollToItem(currentIndex) }
+                    if (currentIndex >= 0) scope.launch { listState.animateScrollToItem(currentIndex) }
                 }
             }
         },
@@ -127,7 +129,7 @@ internal fun VideoCollectionSheet(
                 VideoCollectionSheetRow(
                     episode = episode,
                     index = index,
-                    active = episode.cid == currentCid,
+                    active = index == currentIndex,
                     onClick = { onSelect(episode) },
                     coverSlot = cover,
                 )
@@ -159,13 +161,16 @@ private fun CollectionSheetHeader(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        Text(
-            text = "当前第${currentIndex + 1}集",
-            color = colors.primary,
-            fontSize = 11.5.sp,
-            textAlign = TextAlign.Start,
-            maxLines = 1,
-        )
+        // 当前稿件不在合集里时不猜序号：宁可只显示合集名，也不谎报「第1集」。
+        if (currentIndex >= 0) {
+            Text(
+                text = "当前第${currentIndex + 1}集",
+                color = colors.primary,
+                fontSize = 11.5.sp,
+                textAlign = TextAlign.Start,
+                maxLines = 1,
+            )
+        }
     }
 }
 

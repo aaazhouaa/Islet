@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import app.islet.client.core.common.messageOr
 
 @Composable
 fun rememberVideoActivityEntry(
@@ -29,6 +30,7 @@ fun rememberVideoActivityEntry(
 fun BindVideoActivityQueue(
     video: app.islet.client.core.model.video.VideoItem, ui: VideoActivityPageStateHolder, host: VideoActivityHostActions,
     queue: app.islet.client.core.application.PlaybackQueueStateHolder, autoNextRequest: () -> Int,
+    canPlay: suspend (String) -> app.islet.client.core.common.AppError? = { null },
 ) {
     LaunchedEffect(video.bvid) {
         if (!queue.contains(video.bvid)) {
@@ -40,7 +42,14 @@ fun BindVideoActivityQueue(
         val tick = autoNextRequest()
         if (tick == consumedAutoNext) return@LaunchedEffect
         consumedAutoNext = tick
-        val next = queue.next() ?: return@LaunchedEffect
+        // 先看不推进：来源列表可能留着已删除/私密/充电专属的稿件，确认还能取到详情再开新页。
+        val next = queue.peekNext() ?: return@LaunchedEffect
+        val error = canPlay(next.bvid)
+        if (error != null) {
+            host.toast(error.messageOr("下一个视频暂时无法播放"))
+            return@LaunchedEffect
+        }
+        queue.next()
         host.openVideo(next)
         host.finish()
     }

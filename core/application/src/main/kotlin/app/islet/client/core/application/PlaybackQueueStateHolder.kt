@@ -24,6 +24,12 @@ class PlaybackQueueStateHolder {
     }
     fun contains(bvid: String): Boolean = state.value.items.any { it.bvid == bvid }
     fun hasNext(): Boolean = state.value.let { it.index >= 0 && it.index + 1 < it.items.size }
+    /** 下一条但不推进下标：连播前要先确认它还能打开。 */
+    fun peekNext(): VideoItem? {
+        val snapshot = state.value
+        if (snapshot.index < 0) return null
+        return snapshot.items.getOrNull(snapshot.index + 1)
+    }
     fun next(): VideoItem? {
         val before = state.value
         if (before.index < 0 || before.index + 1 >= before.items.size) return null

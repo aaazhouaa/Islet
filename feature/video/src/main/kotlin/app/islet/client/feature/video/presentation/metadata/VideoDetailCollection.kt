@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.islet.client.core.domain.collectionEpisodeIndex
 import app.islet.client.core.model.video.VideoDetail
 import app.islet.client.core.model.video.VideoPage
 
@@ -16,7 +17,7 @@ import app.islet.client.core.model.video.VideoPage
  * 点击弹出整表选集面板；不再内嵌展开列表。
  */
 internal fun androidx.compose.foundation.lazy.LazyListScope.videoDetailCollection(
-    detail: VideoDetail?, seasonFav: Boolean?, metaReady: Boolean, currentCid: Long,
+    detail: VideoDetail?, seasonFav: Boolean?, metaReady: Boolean, currentCid: Long, currentBvid: String,
     onToggleSeasonFav: () -> Unit, onPage: (VideoPage) -> Unit,
     slots: VideoDetailTailSlots, maxSheetHeight: androidx.compose.ui.unit.Dp,
 ) {
@@ -27,7 +28,8 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoDetailCollectio
     if (detail.episodes.size > 1) {
         item(key = "collection-card") {
             var open by remember { mutableStateOf(false) }
-            val currentIndex = detail.episodes.indexOfFirst { it.cid == currentCid }
+            // 多 P 集与本地合集对不上 cid，匹配不到时还要靠 bvid 认出当前集。
+            val currentIndex = collectionEpisodeIndex(detail.episodes, currentCid, currentBvid)
             androidx.compose.foundation.layout.Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -36,7 +38,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoDetailCollectio
                 VideoCollectionBar(
                     title = detail.seasonTitle.ifBlank { detail.title },
                     count = detail.episodes.size,
-                    currentIndex = currentIndex.coerceAtLeast(0),
+                    currentIndex = currentIndex,
                     onClick = { open = true },
                 )
             }
@@ -45,6 +47,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoDetailCollectio
                 title = detail.seasonTitle.ifBlank { detail.title },
                 episodes = detail.episodes,
                 currentCid = currentCid,
+                currentBvid = currentBvid,
                 onDismiss = { open = false },
                 onSelect = { episode ->
                     open = false

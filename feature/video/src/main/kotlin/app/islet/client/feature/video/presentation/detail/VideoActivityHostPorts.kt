@@ -10,4 +10,6 @@ class VideoActivityHostActions(
     val openedFromVideoPage: () -> Boolean, val hasWindow: () -> Boolean,
     /** 当前是否蜂窝网络：默认清晰度按网络类型二选一，由 Activity 层注入系统读取。 */
     val isCellular: () -> Boolean = { false },
+    /** 页面级提示：连播目标不可见时提示并停在当前页。 */
+    val toast: (String) -> Unit = {},
 )

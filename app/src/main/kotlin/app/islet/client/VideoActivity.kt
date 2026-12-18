@@ -14,6 +14,7 @@ import androidx.activity.compose.setContent
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import app.islet.client.ui.LocalVideoPageState
+import app.islet.client.ui.showToast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
@@ -450,6 +451,7 @@ class VideoActivity : IsletActivity() {
                     openedFromVideoPage = { intent?.getBooleanExtra("fromVideoPage", false) == true },
                     hasWindow = { window != null },
                     isCellular = { AppGraph.networkSource.isCellular() },
+                    toast = { showToast(it) },
                 ))
             }
             }

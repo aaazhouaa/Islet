@@ -31,11 +31,12 @@ fun BindPlayerContinuation(
         val index = pages.indexOfFirst { it.cid == fullscreenInfo.currentCid }
         pages.size > 1 && index >= 0 && index + 1 < pages.size
     }
-    // 分 P 属于同一个稿件，下一项仍是分 P 时才算“同稿件的下一集”；
-    // 越过 partCount 之后就是合集里的别的稿件，不能当分 P 处理。
+    // 分 P 属于同一个稿件，下一项仍是同一稿件的分 P 时才算“同稿件的下一集”；
+    // 合集里别的稿件排在分 P 中间（按季顺序），不能靠下标范围判断。
     val fsHasNextPart = run {
         val index = fullscreenInfo.pages.indexOfFirst { it.cid == fullscreenInfo.currentCid }
-        fsHasNext && index >= 0 && index + 1 < fullscreenInfo.partCount
+        val next = fullscreenInfo.pages.getOrNull(index + 1)
+        fsHasNext && next != null && next.cid in fullscreenInfo.ownPageCids
     }
     // 有合集才谈得上“合集放完回到合集开头”，单集视频仍然走来源列表。
     val fsHasCollection = fullscreenInfo.collectionStartIndex >= 0 && fullscreenInfo.pages.size > 1

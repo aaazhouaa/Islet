@@ -19,6 +19,14 @@ class PlaybackQueueStateHolderTest {
         assertFalse(queue.hasNext())
         assertNull(queue.next())
     }
+    @Test fun peekNextDoesNotAdvanceQueue() {
+        val queue = PlaybackQueueStateHolder()
+        queue.set(listOf(video("a"), video("b")), "a")
+        assertEquals("b", queue.peekNext()?.bvid)
+        assertEquals("b", queue.peekNext()?.bvid)
+        assertEquals("b", queue.next()?.bvid)
+        assertNull(queue.peekNext())
+    }
     @Test fun publishedQueueIsIndependentOfMutableCallerList() {
         val queue = PlaybackQueueStateHolder()
         val items = mutableListOf(video("a"), video("b"))

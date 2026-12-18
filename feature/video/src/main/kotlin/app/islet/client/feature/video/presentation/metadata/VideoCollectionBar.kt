@@ -71,7 +71,8 @@ internal fun VideoCollectionBar(
         )
         Spacer(Modifier.width(12.dp))
         Text(
-            text = "${currentIndex + 1}/$count",
+            // 当前稿件不在合集里时（-1）不谎报 1/N，只显示合集总集数。
+            text = if (currentIndex >= 0) "${currentIndex + 1}/$count" else "共 $count 集",
             color = colors.primary,
             fontSize = 12.sp,
             maxLines = 1,

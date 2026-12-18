@@ -11,7 +11,7 @@ import app.islet.client.core.model.video.VideoItem
 import app.islet.client.core.model.video.VideoPage
 
 fun androidx.compose.foundation.lazy.LazyListScope.videoDetailTail(
-    detail: VideoDetail?, seasonFav: Boolean?, metaReady: Boolean, currentCid: Long,
+    detail: VideoDetail?, seasonFav: Boolean?, metaReady: Boolean, currentCid: Long, currentBvid: String,
     error: String?, related: List<VideoItem>,
     textColor: Color,
     onPage: (VideoPage) -> Unit, onRelated: (VideoItem) -> Unit, onToggleSeasonFav: () -> Unit,
@@ -19,7 +19,7 @@ fun androidx.compose.foundation.lazy.LazyListScope.videoDetailTail(
     maxSheetHeight: androidx.compose.ui.unit.Dp,
 ) {
     videoDetailPages(detail, metaReady, currentCid, onPage, slots, maxSheetHeight)
-    videoDetailCollection(detail, seasonFav, metaReady, currentCid, onToggleSeasonFav, onPage, slots, maxSheetHeight)
+    videoDetailCollection(detail, seasonFav, metaReady, currentCid, currentBvid, onToggleSeasonFav, onPage, slots, maxSheetHeight)
     if (error != null) {
         item(key = "error") {
             Text(

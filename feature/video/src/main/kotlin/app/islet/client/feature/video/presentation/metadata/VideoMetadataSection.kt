@@ -23,6 +23,8 @@ data class VideoMetadataContent(
     val detail: VideoDetail?, val video: VideoItem, val metaReady: Boolean,
     val upFollowers: Long, val upVideos: Long, val onlineCount: Long, val onlineText: String,
     val tags: List<app.islet.client.core.model.video.VideoTag> = emptyList(),
+    /** 详情已经加载失败（稿件不可见/已失效等）：此时不再显示转圈，错误文案由尾部列表给出。 */
+    val loadFailed: Boolean = false,
 )
 class VideoMetadataActions(
     val toggleFollow: () -> Unit, val toggleLike: () -> Unit, val toggleDislike: () -> Unit,
@@ -60,6 +62,8 @@ fun VideoMetadataSection(
 ) {
     // 加载中：图标放在「播放器下方」靠上的位置，而不是剩余区域的几何中点（那样会显得偏低）。
     if (!content.metaReady) {
+        // 详情请求已经失败：不要停在一个永远转的加载条上，错误信息由尾部列表展示。
+        if (content.loadFailed) return
         val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
         val density = androidx.compose.ui.platform.LocalDensity.current
         val screenHeight = with(density) { window.height.toDp() }

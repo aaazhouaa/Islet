@@ -60,7 +60,7 @@ private fun VideoScreenMetadata(
     val metadata = slots.metadata()
     VideoMetadataSection(
         VideoMetadataContent(detail, video, metaReady, upFollowers, upVideos, onlineCount, onlineText,
-            content.metadata.tags),
+            content.metadata.tags, loadFailed = content.read.error != null),
         interactionState, description,
         actions,
         appearance = metadata.appearance, slots = metadata.slots,
@@ -76,7 +76,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.videoScreenTail(
     val currentCid = content.selection.cid
     val error = content.read.error?.messageOr("加载失败")
     val related = content.read.related
-    videoDetailTail(detail, content.read.seasonFav, metaReady, currentCid, error, related,
+    videoDetailTail(detail, content.read.seasonFav, metaReady, currentCid, content.selection.bvid, error, related,
         textColor, actions.onPage,
         onRelated = actions.onRelated, onToggleSeasonFav = actions.onToggleSeasonFav,
         slots = tailSlots, maxSheetHeight = maxSheetHeight)
