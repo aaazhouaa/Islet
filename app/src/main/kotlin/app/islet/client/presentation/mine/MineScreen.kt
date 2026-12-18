@@ -2,8 +2,10 @@ package app.islet.client.ui
 import com.aritxonly.teak.common.theme.TeakUiStyle
 
 import androidx.compose.material3.Text
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.ui.unit.sp
+import com.aritxonly.teak.common.chrome.teakTopBarActionSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.*
@@ -52,16 +54,25 @@ private fun MinePage(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 600.dp
         val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        // 设置圆钮在顶栏里垂直居中：内容从圆钮下沿再往下 20dp 开始。窄屏 Miuix 顶栏与宽屏
+        // WideFoldTopAppBar 的折叠高度同为 CollapsedHeight。
+        val settingsIconBottom = statusBarTop + TopAppBarDefaults.CollapsedHeight -
+            (TopAppBarDefaults.CollapsedHeight - teakTopBarActionSize()) / 2
+        val contentTop = settingsIconBottom + 20.dp
         // 避让放进可滚动内容，视口本身铺满窗口，才能滚入状态栏下的渐进模糊层。
         LazyColumn(Modifier.fillMaxSize(), state = listState,
-            contentPadding = if (wide) PaddingValues(start = 22.dp, top = statusBarTop + 25.dp, end = 22.dp, bottom = 110.dp)
-                else PaddingValues(bottom = 110.dp),
+            contentPadding = if (wide) PaddingValues(start = 22.dp, top = contentTop, end = 22.dp, bottom = 110.dp)
+                else PaddingValues(top = contentTop, bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(16.dp, 8.dp))) {
             if (request.profile == null) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        MineHero(null, navigation, wide)
-                        if (wide) MineSettingsCard(navigation.onOpenSettings)
+                        if (wide) {
+                            MineGuest(shape, navigation.onLogin)
+                            MineSettingsCard(navigation.onOpenSettings)
+                        } else {
+                            MineContentInset { MineGuest(shape, navigation.onLogin) }
+                        }
                     }
                 }
                 if (request.showSentHistory) item { MineContentInset { MineRecent(shape, emptyList(), navigation) } }
@@ -70,16 +81,16 @@ private fun MinePage(
                 if (wide) item {
                     Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                         Column(Modifier.weight(0.45f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            MineHero(shown, navigation, wide = true)
+                            MineProfileCard(shown, shape, navigation)
                             MineSubscriptionCard(navigation.onOpenSubscriptions)
                             MineSettingsCard(navigation.onOpenSettings)
                         }
-                        Column(Modifier.weight(0.55f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Column(Modifier.weight(0.55f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             MinePageContent(request, navigation, dependencies, layout, previews, retry)
                         }
                     }
                 } else {
-                    item { MineHero(shown, navigation) }
+                    item { MineContentInset { MineProfileCard(shown, shape, navigation) } }
                     item { MineContentInset { MineShortcuts(navigation) } }
                     item { MineContentInset { MineSubscriptionCard(navigation.onOpenSubscriptions) } }
                     if (layout.history) item { MineContentInset { MinePreviewCard(MinePreviewKind.History, previews[MinePreviewKind.History], navigation, dependencies.playbackQueue::set) { retry(MinePreviewKind.History) } } }

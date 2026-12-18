@@ -4,6 +4,13 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-19 「我的」页移除头图，内容上移到设置按钮下方 20dp
+
+- **改动**：删除 `MineHero.kt` / `MineBannerStateHolder.kt`：不再拉取账号头图、不再绘制自定义或默认头图，点击更换、长按恢复默认、Toast 一并移除；我的页顶部直接露出整页主题背景色（`MainScaffold` 的 `materialColors.background`，浅色 `0xFFF3F3F3` / 深色 `0xFF1E1E1E`）。
+- **布局**：资料卡（未登录为访客卡）成为列表第一项，窄屏包在 `MineContentInset` 里；`contentPadding.top` = 状态栏高 + 顶栏折叠高 − 圆钮上下留白 + 20dp（窄屏 Miuix 顶栏与宽屏 `WideFoldTopAppBar` 折叠高同为 `TopAppBarDefaults.CollapsedHeight`）；宽屏左栏资料卡上移、右栏去掉原来的 8dp 下移，两栏顶部对齐。
+- **连带清理**：删掉 `AppearanceSettings.mineBanner`（`core:domain` 接口、`AppearanceSettingsStateHolder` 的 `mineBannerState` 与 `mine_banner` 读写、`SettingsBindings` 投影、`SettingsRoundTripTest` 用例）；用户已存的 `mine_banner` pref 值留在本地，不再读取。
+- **验证**：`:app:compileDebugKotlin`、`:app:testDebugUnitTest --tests "app.islet.client.feature.settings.application.SettingsRoundTripTest"` 通过；容器无设备，未做装机观感验证（需真机看资料卡与设置圆钮的 20dp 间距、宽屏两栏顶部对齐）。
+
 ## 2026-12-19 合集当前集改用 cid + bvid 定位；详情加载失败不再无限转圈
 
 - **现象**：部分合集把正在播放的那一集显示成「当前第 1 集」，面板列表不高亮也不定位；另有时自动连播播完最后一 P 会打开一个「稿件不可见」的视频页，页面同时显示「正在加载…」。

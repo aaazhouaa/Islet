@@ -154,8 +154,6 @@ internal class AppearanceSettingsStateHolder(
 
     private val splashWallpaperState = stateCell("splashWallpaperState", prefs.getString("splash_wallpaper", "").orEmpty())
 
-    private val mineBannerState = stateCell("mineBannerState", prefs.getString("mine_banner", "").orEmpty())
-
     private val fontScaleState = stateCell("fontScaleState", prefs.getFloat("font_scale", 1f))
 
     /** 全局动效开关（关闭后所有手写补间/弹簧直接落位）。 */
@@ -335,13 +333,6 @@ internal class AppearanceSettingsStateHolder(
         set(value) {
             splashWallpaperState.value = value
             prefs.edit().putString("splash_wallpaper", value).apply()
-        }
-
-    override var mineBanner: String
-        get() = mineBannerState.value
-        set(value) {
-            mineBannerState.value = value
-            prefs.edit().putString("mine_banner", value).apply()
         }
 
     override var fontScale: Float

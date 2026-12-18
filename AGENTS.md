@@ -295,3 +295,4 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-19 | 首页搜索改为独立 SearchActivity（删除 shell 内搜索层与整页翻页进度） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 玻璃关闭时不再录制整页 backdrop，Miuix 原生玻璃跟随材质开关 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 合集当前集改用 cid + bvid 定位（多 P 集/稍后再看不再误报第一集）；详情加载失败不再无限转圈；多 P 集按合集位置排入选集顺序；连播目标不可见时 toast 后停住 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-19 | 「我的」页移除头图，内容上移到设置按钮下方 20dp | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
