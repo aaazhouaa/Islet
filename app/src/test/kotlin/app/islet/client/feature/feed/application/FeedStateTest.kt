@@ -182,6 +182,20 @@ class FeedStateTest {
         assertFalse(state.authorsHasMore)
     }
 
+    @Test fun markAllSeenClearsEveryAuthorUpdateFlag() = runBlocking {
+        val source = Source().apply {
+            portal = FeedPortal(FeedUpPage(listOf(
+                FeedAuthor(9, "Nine", "", true), FeedAuthor(2, "Two", "", true),
+            ), "", false), emptyList(), 0)
+        }
+        val state = FeedStateHolder(source)
+        state.refreshAuthors()
+        assertTrue(state.authors.all { it.hasUpdate })
+        state.markAllSeen()
+        assertEquals(listOf(9L, 2L), state.authors.map { it.mid })
+        assertTrue(state.authors.none { it.hasUpdate })
+    }
+
     @Test fun refreshWinsOverOutstandingPagination() = runBlocking {
         val pending = CompletableDeferred<FeedPage>()
         val source = Source().apply { feed = { _, cursor, _ ->

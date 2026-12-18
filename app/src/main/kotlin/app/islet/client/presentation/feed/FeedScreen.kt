@@ -173,6 +173,13 @@ private fun FeedTabPage(
     val ring = remember { FeedAvatarRingState() }
     val media = rememberFeedMedia(state, active && loggedIn)
     val up = rememberFeedUpTransition(state, tabKey, loggedIn, scope, onUpProgress)
+    // 作者点击统一落到 filterTo，会把 filterMid 写成选中的 UP。
+    // 非「全部」分类的 UP 头像共享「全部」分类的 portal，只清本页 holder 的 authors 不够，
+    // 这里再同步清一次 portal 的小点，避免在其它分类选过作者后红点残留。
+    val selectedUpMid = state.filterMid
+    LaunchedEffect(selectedUpMid) {
+        if (selectedUpMid != null) AppGraph.dynamicFeedStateFor("all").markSeen(selectedUpMid)
+    }
     Box(Modifier.fillMaxSize()) {
         FeedCardMenuAnchorHost(menuUi)
         if (!loggedIn) {

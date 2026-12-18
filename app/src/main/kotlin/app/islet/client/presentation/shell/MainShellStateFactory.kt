@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -65,6 +66,23 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     val homeFeed = AppGraph.homeFeedState
     // 动态页每个分类独立状态；顶栏和滚动跟踪跟随当前分类。
     val dynamicFeed = rememberDynamicTabState(ui).feed
+    // 用户点底栏进入动态页时自动刷新可见分类：动态页首次加载后不再自动刷新，
+    // 不补这一下就得手动下拉才能看到新动态。
+    // 用 remember 记录上次选中态，避免首次组合（可能已经是动态页）时误触发一次刷新。
+    var dynamicWasSelected by remember { mutableStateOf(dynamicSelected) }
+    LaunchedEffect(dynamicSelected) {
+        val becameSelected = dynamicSelected && !dynamicWasSelected
+        dynamicWasSelected = dynamicSelected
+        if (!becameSelected || session == null) return@LaunchedEffect
+        // 进入动态页先立即清一次：刷新可能较慢，红点不该在刷新期间继续挂着。
+        AppGraph.dynamicFeedStateFor("all").markAllSeen()
+        // refresh 内部已有 refreshing 保护且会吞掉异常，这里只需按顺序 await 再清点。
+        if (dynamicFeed.loading || dynamicFeed.refreshing) return@LaunchedEffect
+        dynamicFeed.refresh(true)
+        // 当前分类是「all」时 refresh 会顺带刷新 portal，可能又把 hasUpdate 置回 true，
+        // 刷新完成后对共享 portal 整份清点一次，保证进入后小点消失。
+        AppGraph.dynamicFeedStateFor("all").markAllSeen()
+    }
     // 首页三段各自注册回到顶部；动态页注册自己的列表。
     when (selected) {
         0 -> when (ui.homeSection) {

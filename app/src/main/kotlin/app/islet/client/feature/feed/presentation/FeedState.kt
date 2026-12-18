@@ -65,6 +65,7 @@ class FeedState internal constructor(
 
     internal fun close() = controller.close()
     fun markSeen(mid: Long) = controller.markSeen(mid)
+    fun markAllSeen() = controller.markAllSeen()
     suspend fun ensureLoaded(loggedIn: Boolean) = controller.ensureLoaded(loggedIn)
     internal suspend fun ensurePortalLoaded(loggedIn: Boolean) = controller.ensurePortalLoaded(loggedIn)
     suspend fun switchTo(next: String, loggedIn: Boolean) = controller.switchTo(next, loggedIn)

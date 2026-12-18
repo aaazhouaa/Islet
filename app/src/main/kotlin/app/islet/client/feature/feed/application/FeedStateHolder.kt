@@ -135,6 +135,16 @@ internal class FeedStateHolder(
         authors = authors.map { if (it.mid == mid) it.copy(hasUpdate = false) else it }
     }
 
+    /**
+     * 一次清掉整份 UP 列表的「有更新」小点。
+     * 刷新 portal 可能重新带回 hasUpdate，进入动态页并刷新完之后必须整份清一次，
+     * 否则已经看过动态的用户还会看到残留红点。
+     */
+    fun markAllSeen() {
+        if (closed) return
+        authors = authors.map { it.copy(hasUpdate = false) }
+    }
+
     suspend fun ensureLoaded(loggedIn: Boolean) {
         if (closed || !loggedIn) return
         coroutineScope {
