@@ -25,11 +25,12 @@
 - **现象**：部分合集把正在播放的那一集显示成「当前第 1 集」，面板列表不高亮也不定位；另有时自动连播播完最后一 P 会打开一个「稿件不可见」的视频页，页面同时显示「正在加载…」。
 - **序号错位根因**：`ugc_season.sections[].episodes[].cid` 是该稿件**第一 P** 的 cid（实测 `/x/web-interface/view`：多 P 集 `ep.cid == ep.pages[0].cid`）。合集里某一集本身是多 P 视频、正在播 P2 及以后时，当前 cid 对不上任何条目；稍后再看整页生成的本地合集缺 cid 时填负数占位值，同样对不上。原实现 `indexOfFirst { … }.coerceAtLeast(0)` 直接回落到下标 0。
 - **改动**：新增 `core.domain.collectionEpisodeIndex`（先 cid，找不到再按 bvid 兜底，返回 -1 表示不在合集里）；合集横栏序号、面板「当前第 N 集」、行高亮、打开时定位都改用它。匹配不到时横栏显示「共 N 集」、面板不再输出「当前第 N 集」，不再谎报第一集。
-- **稿件不可见根因**：不循环时自动连播只接**同一稿件**的分 P（合集里的下一集算别的稿件），播完最后一 P 走 `PlaybackContinuation.NextInQueue`，打开来源列表（历史/收藏/稍后再看/我的页预览）里的下一条；那条稿件若已删除或设为私密，详情接口返回 62002「稿件不可见」，新开的视频页就停在这个错误上。
+- **稿件不可见根因**：原实现里，不循环时自动连播只接**同一稿件**的分 P（合集里的下一集算别的稿件），播完最后一 P 走 `PlaybackContinuation.NextInQueue`，打开来源列表（历史/收藏/稍后再看/我的页预览）里的下一条；那条稿件若已删除或设为私密，详情接口返回 62002「稿件不可见」，新开的视频页就停在这个错误上。
+- **播完停住**：`PlaybackContinuationPolicy` 的不循环分支现在只接同一稿件的分 P；最后一 P 或单 P 视频播完就停在播完状态，不再自动跳到来源列表。跨视频连播只保留在「列表循环」模式。
 - **加载失败不再转圈**：详情为 null 时 `metaReady` 永远不会置位，原实现会一直显示加载图标；`VideoMetadataContent.loadFailed`（`read.error != null`）时不再输出转圈，错误文案由尾部列表给出。
 - **选集顺序**：`videoPlaybackPages` 改为把当前稿件的分 P 按合集里的位置插进季列表（`seasonAnchor`），播完最后一 P 的「下一项」就是合集里真正的下一集，不再是合集第一集；插好后 `collectionStartIndex` 为 0（合集第一集在列表开头，可能就是当前稿件的 P1）；不在合集里的多 P 稿件仍按「分 P + 合集其余单集」拼接。分 P 判定同时从「下标 < partCount」改为 `ownPageCids` 集合判断（分 P 不再一定排在列表开头）。
-- **连播目标校验**：跨稿件连播前先 `PlaybackQueueStateHolder.peekNext()` 取目标（不推进下标），再用 `VideoStateFactory.playableError` 确认还能取到详情；失败时 toast 错误文案（如「稿件不可见」）并停在播完状态，不再开出一个空视频页。代价是每次跨稿件连播多一次 `/x/web-interface/view` 请求。
-- **验证**：`:core:domain:test`（`VideoPagePolicyTest` 11 个用例）、`:core:application:test`（`PlaybackQueueStateHolderTest` 4 个）、`:feature:video:compileDebugKotlin`、`:app:assembleDebug` 全部通过；容器无设备，未做装机观感验证（需真机看多 P 合集与稍后再看的当前集序号、以及连播到不可见稿件时的 toast）。
+- **连播目标校验**：跨稿件连播前（仅「列表循环」会触发）先 `PlaybackQueueStateHolder.peekNext()` 取目标（不推进下标），再用 `VideoStateFactory.playableError` 确认还能取到详情；失败时 toast 错误文案（如「稿件不可见」）并停在播完状态，不再开出一个空视频页。代价是每次跨稿件连播多一次 `/x/web-interface/view` 请求。
+- **验证**：`:core:domain:test`（`VideoPagePolicyTest` 11 个用例、`PlaybackContinuationPolicyTest` 6 个）、`:core:application:test`（`PlaybackQueueStateHolderTest` 4 个）、`:feature:video:compileDebugKotlin`、`:app:assembleDebug` 全部通过（「播完停住」最终改动又追跑了一次 `:core:domain:test` + `:feature:video:compileDebugKotlin`）；容器无设备，未做装机观感验证（需真机看多 P 合集与稍后再看的当前集序号、以及连播到不可见稿件时的 toast）。
 
 ## 2026-12-19 首页搜索改为独立 SearchActivity（对齐关键词搜索页）
 

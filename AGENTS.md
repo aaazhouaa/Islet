@@ -297,3 +297,4 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-19 | 合集当前集改用 cid + bvid 定位（多 P 集/稍后再看不再误报第一集）；详情加载失败不再无限转圈；多 P 集按合集位置排入选集顺序；连播目标不可见时 toast 后停住 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 小窗即应用任务：进小窗前结束同任务其它页面，最近任务不再显示应用卡片（对齐 PiliPlus） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 「我的」页移除头图，内容上移到设置按钮下方 20dp | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-19 | 播完不再跳来源列表：不循环时任何视频播完就停住（单 P 与最后一 P 一样），跨视频连播仅保留给列表循环 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
