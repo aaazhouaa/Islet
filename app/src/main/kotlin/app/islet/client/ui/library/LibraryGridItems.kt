@@ -25,7 +25,7 @@ internal fun LazyGridScope.libraryModeGridItems(
     videoResultRows(
         videos = rows,
         keyPrefix = "library-${layout.mode}-",
-        // 队列必须在点击时、跳转前就准备好：一镜到底会由系统动画自己起 VideoActivity，
+        // 队列必须在点击时、跳转前就准备好：厂商转场会由系统动画自己起 VideoActivity，
         // onOpenVideo 只是动画失败时的兜底，正常路径根本不执行，写在那里等于没准备。
         onBeforeOpen = { video ->
             if (!content.batchMode) {
@@ -47,7 +47,7 @@ internal fun LazyGridScope.libraryModeGridItems(
         onVideoMenu = if (content.batchMode) null else actions.onVideoMenu,
         showSelection = content.batchMode,
         selectedIds = content.selected,
-        // 批量勾选时不要一镜到底放大动画。
+        // 批量勾选时不要厂商转场放大动画。
         enableOneTake = !content.batchMode,
         itemModifier = itemModifier,
         particleState = particle,

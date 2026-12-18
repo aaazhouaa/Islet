@@ -60,7 +60,7 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.searchResultSta
 /**
  * 搜索 / 热门共用的视频结果行。
  *
- * 页面只决定数据、加载态和分页时机，行本身与一镜到底的接入都留在这里，
+ * 页面只决定数据、加载态和分页时机，行本身与厂商转场的接入都留在这里，
  * 避免热门页再复制一份卡片。
  */
 internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.videoResultRows(
@@ -76,7 +76,7 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.videoResultRows
     /**
      * 点击后、跳转前执行的准备动作（例如把当前列表塞进播放队列）。
      *
-     * 不能写进 [onOpenVideo]：一镜到底由系统动画自己启动 VideoActivity，
+     * 不能写进 [onOpenVideo]：厂商转场由系统动画自己启动 VideoActivity，
      * [onOpenVideo] 只是动画失败时的兜底，正常路径永远不会执行。
      */
     onBeforeOpen: ((app.islet.client.data.VideoItem) -> Unit)? = null,

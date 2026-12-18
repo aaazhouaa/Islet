@@ -16,7 +16,7 @@ import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
- * 一镜到底的「起飞点」。
+ * 厂商卡片转场的「起飞点」。
  *
  * 用法：
  * ```
@@ -26,7 +26,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
  *     onClick = { oneTake.open(context, video, radiusPx) { 普通跳转() } },
  * )
  * ```
- * 它自己记着卡片在屏幕上的矩形，点的时候交给系统当放大起点。
+ * 它自己记着卡片在屏幕上的矩形，点的时候交给厂商转场当放大起点。
  *
  * 放置时保存坐标引用，打开动画时再读取实时屏幕矩形。
  */

@@ -27,7 +27,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * 后台播放保活：只负责前台通知和进程存活，真正的 ExoPlayer 仍由 [playback] 持有。
- * 这样退出视频页后系统还能正常播一镜到底收尾动画，声音也不会断。
+ * 这样退出视频页后系统还能正常播退出转场，声音也不会断。
  */
 abstract class PlaybackForegroundService : Service() {
     protected abstract val playback: BackgroundDiscPlayback

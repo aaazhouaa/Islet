@@ -15,7 +15,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 /**
  * 相关推荐 / 空间投稿共用的视频行。
  *
- * 直接复用搜索结果页的 [SearchResultRow]：同一套布局、同一个一镜到底起飞点，
+ * 直接复用搜索结果页的 [SearchResultRow]：同一套布局、同一个厂商转场起飞点，
  * 不再维护第二份行 UI——两处必然长得一样、动画也走同一条系统路径。
  */
 @Composable
@@ -31,7 +31,7 @@ internal fun RelatedRow(
     val oneTake = rememberOneTakeAnchor()
     // 与搜索结果行保持一致的圆角基准。
     val radiusPx = with(LocalDensity.current) { 10.dp.toPx() }
-    // 一镜到底会在卡片背后铺一层窗口底色：传黑色时小米转场边缘会出现黑边，
+    // 厂商转场会在卡片背后铺一层窗口底色：传黑色时小米转场边缘会出现黑边，
     // 和首页卡片一样用页面底色。
     val backgroundColor = MiuixTheme.colorScheme.background.toArgb()
     Box(Modifier.fillMaxWidth().padding(horizontal = horizontalPadding)) {

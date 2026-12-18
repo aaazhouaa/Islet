@@ -124,7 +124,7 @@ fun BindPlayerObserver(
                 exit.shouldHandOff() &&
                 playback.refresh().phase != PlaybackPhase.Idle
             if (handOff) {
-                // 页面正常关闭，但播放器继续活着：系统一镜到底退出动画照常播。
+                // 页面正常关闭，但播放器继续活着：系统退出转场照常播。
                 exit.adopt(playback)
             } else {
                 exit.cancelHandOff()

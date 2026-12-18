@@ -108,7 +108,6 @@ object AppGraph {
     @Synchronized
     fun ensure(context: Context) {
         app.islet.client.di.installAppImageLoader(context)
-        OneTakeExit.install(context)
         if (container == null) container = app.islet.client.di.AppContainer.create(context)
     }
 }

@@ -18,10 +18,8 @@ import app.islet.client.data.VideoItem
 import java.lang.reflect.Method
 
 /**
- * 让"卡片 → 视频页"走系统自带的窗口放大动画（就是桌面点图标打开 App 的那套）。
- *
- * 我们只提供三样东西：起点矩形、卡片截图、圆角；放大过程由系统合成器完成，
- * 所以文字不会糊、不会拉伸，背景压暗也是系统做的。
+ * 卡片 → 视频页优先使用厂商卡片转场（小米私有缩放接口）；系统不支持时退回普通跳转，
+ * 由系统默认动画负责打开与关闭。
  */
 object TeakOneTake {
 
@@ -43,7 +41,7 @@ object TeakOneTake {
     }
 
     /**
-     * 用系统动画打开视频页。
+     * 用厂商卡片转场打开视频页。
      * @param anchor 卡片在**屏幕坐标系**里的矩形（px）
      * @param radiusPx 卡片圆角（px）
      * @param fallback 拿不到条件时退回普通跳转
@@ -61,17 +59,11 @@ object TeakOneTake {
             val intent = createRouteIntent(activity,
                 app.islet.client.core.navigation.Route.Video(video.bvid, video.aid, video,
                     fromVideoPage = activity is VideoActivity))
-            // 非小米机型走的是公开缩略图放大，系统不会反着收回去；
-            // 把起飞点写进 Intent，退出时由 OneTakeExit 按同一组参数倒放。
-            val handoff = resolveMethod() == null && anchor != null
-            if (handoff) {
-                OneTakeExit.putExtras(intent, activity, anchor)
-            }
-            val options = opts.toBundle()
+            val options = opts?.toBundle()
             trace(
                 "launch mode=route-intent source=${activity.javaClass.simpleName} target=VideoActivity " +
-                    "animType=${options.getInt("android:activity.animType", -1)} " +
-                    "flags=${intent.flags} anchor=$anchor exitHandoff=$handoff " +
+                    "animType=${options?.getInt("android:activity.animType", -1) ?: -1} " +
+                    "flags=${intent.flags} anchor=$anchor " +
                     "orientation=${activity.resources.configuration.orientation} " +
                     "smallestWidth=${activity.resources.configuration.smallestScreenWidthDp} " +
                     "requestedOrientation=${activity.requestedOrientation} " +
@@ -80,7 +72,7 @@ object TeakOneTake {
         }
     }
 
-    /** 动态详情也用同一套系统放大动画；起点是整张动态卡片。 */
+    /** 动态详情也用同一套厂商转场；起点是整张动态卡片。 */
     @JvmStatic
     fun openFeed(
         context: Context,
@@ -93,10 +85,7 @@ object TeakOneTake {
         openWith(context, anchor, radiusPx, foregroundColor, fallback) { activity, opts ->
             val intent = createRouteIntent(activity,
                 app.islet.client.core.navigation.Route.Feed(dynamic.id, dynamic))
-            if (resolveMethod() == null && anchor != null) {
-                OneTakeExit.putExtras(intent, activity, anchor)
-            }
-            activity.startActivity(intent, opts.toBundle())
+            activity.startActivity(intent, opts?.toBundle())
         }
     }
 
@@ -106,7 +95,7 @@ object TeakOneTake {
         radiusPx: Float,
         foregroundColor: Int,
         fallback: () -> Unit,
-        launch: (Activity, ActivityOptions) -> Unit,
+        launch: (Activity, ActivityOptions?) -> Unit,
     ) {
         Log.d(TAG, "openWith 进入 anchor=$anchor radius=$radiusPx")
         val activity = findActivity(context)
@@ -124,9 +113,11 @@ object TeakOneTake {
             return
         }
         val m = resolveMethod()
-        // 非小米机型只能走公开的缩略图放大动画，系统不会替我们切圆角；
-        // 这里按设备真实圆角预先把截图裁好，放大到全屏时圆角正好等于屏幕圆角。
-        val deviceCornerPx = app.islet.client.ui.viewCornerRadiusPx(decor)
+        if (m == null) {
+            trace("path=plain reason=no-vendor")
+            launch(activity, null)
+            return
+        }
 
         // 截图必须走 PixelCopy：Compose 的界面用 view.draw() 画出来是空的
         captureByPixelCopy(activity, decor, anchor) { thumb ->
@@ -134,35 +125,9 @@ object TeakOneTake {
                 fail("截图失败", fallback)
                 return@captureByPixelCopy
             }
-            if (m == null) {
-                startPublic(
-                    activity, decor, anchor,
-                    thumb.withDisplayCorners(deviceCornerPx, decor.width), launch, fallback,
-                )
-            } else {
-                start(activity, m, decor, anchor, radiusPx, foregroundColor, thumb, launch) {
-                    startPublic(activity, decor, anchor, thumb, launch, fallback)
-                }
+            start(activity, m, decor, anchor, radiusPx, foregroundColor, thumb, launch) {
+                launch(activity, null)
             }
-        }
-    }
-
-    /** 非厂商系统也保留连续缩略图过渡，坐标转换到启动 View。 */
-    private fun startPublic(
-        activity: Activity, decor: View, anchor: Rect, thumb: Bitmap,
-        launch: (Activity, ActivityOptions) -> Unit, fallback: () -> Unit,
-    ) {
-        try {
-            val location = IntArray(2)
-            decor.getLocationOnScreen(location)
-            val options = ActivityOptions.makeThumbnailScaleUpAnimation(
-                decor, thumb, anchor.left - location[0], anchor.top - location[1],
-            )
-            trace( "path=public-thumbnail")
-            launch(activity, options)
-        } catch (error: Exception) {
-            Log.w(TAG, "公开缩略图过渡启动失败", error)
-            fallback()
         }
     }
 
@@ -276,34 +241,6 @@ object TeakOneTake {
         } catch (t: Throwable) {
             Log.w(TAG, "截图失败", t)
             null
-        }
-    }
-
-    /**
-     * 把截图裁成和设备屏幕一致的圆角。
-     *
-     * 系统放大动画会把这张位图按比例铺到全屏，所以这里按「全屏时圆角 = 设备圆角」
-     * 反算截图上的半径（设备半径 × 截图宽 / 屏宽），放大过程中圆角会跟着一起长，
-     * 落地时正好贴住屏幕圆角，而不是四角直角。
-     */
-    private fun Bitmap.withDisplayCorners(deviceRadiusPx: Int, screenWidthPx: Int): Bitmap {
-        if (deviceRadiusPx <= 0 || screenWidthPx <= 0 || width <= 0 || height <= 0) return this
-        val radius = deviceRadiusPx.toFloat() * width / screenWidthPx
-        if (radius < 0.5f) return this
-        return try {
-            val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(out)
-            val path = android.graphics.Path()
-            path.addRoundRect(
-                android.graphics.RectF(0f, 0f, width.toFloat(), height.toFloat()),
-                radius, radius, android.graphics.Path.Direction.CW,
-            )
-            canvas.clipPath(path)
-            canvas.drawBitmap(this, 0f, 0f, null)
-            out
-        } catch (t: Throwable) {
-            Log.w(TAG, "圆角裁剪失败", t)
-            this
         }
     }
 

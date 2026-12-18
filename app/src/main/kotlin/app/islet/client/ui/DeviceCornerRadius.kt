@@ -3,7 +3,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.view.RoundedCorner
-import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -24,16 +23,6 @@ fun displayCornerRadiusPx(context: Context): Int {
         runCatching { display.getRoundedCorner(position)?.radius ?: 0 }.getOrDefault(0)
     } ?: 0
     return reported.takeIf { it > 0 } ?: frameworkCornerRadiusPx(context)
-}
-
-/** 窗口级读取：分屏/小窗里拿到的是这个窗口自己的圆角，桌面全屏时与 [displayCornerRadiusPx] 一致。 */
-fun viewCornerRadiusPx(view: View): Int {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return 0
-    val insets = view.rootWindowInsets ?: return 0
-    val reported = ROUNDED_CORNER_POSITIONS.maxOfOrNull { position ->
-        runCatching { insets.getRoundedCorner(position)?.radius ?: 0 }.getOrDefault(0)
-    } ?: 0
-    return reported.takeIf { it > 0 } ?: frameworkCornerRadiusPx(view.context)
 }
 
 /** 只在 framework 暴露 `rounded_corner_radius_bottom` 的机器上有效，其余情况返回 0。 */

@@ -348,7 +348,7 @@ class VideoDetailViewActions(
         interactionController.recordShare()
     }
 
-    /** 退出播放器：开启后台播放时先交棒，再正常关闭页面，保留一镜到底退出动画。 */
+    /** 退出播放器：开启后台播放时先交棒，再正常关闭页面，保留系统退出转场。 */
     fun leaveVideo() {
         handOffIfNeeded()
         onBack()

@@ -110,7 +110,7 @@ open class AndroidBackgroundPlayback(
         this.qualityId = qualityId
     }
 
-    /** 视频页按返回时调用：先标记“要交棒”，随后正常 finish 让系统播一镜到底退出动画。 */
+    /** 视频页按返回时调用：先标记“要交棒”，随后正常 finish 让系统播退出转场。 */
     fun requestHandOff() {
         session.requestHandOff(); sync()
     }
