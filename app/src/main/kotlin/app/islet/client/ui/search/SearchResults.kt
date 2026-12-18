@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import app.islet.client.core.domain.SearchFilterState
 import androidx.compose.runtime.Composable
@@ -19,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import app.islet.client.data.SearchUser
 import app.islet.client.data.VideoItem
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import top.yukonga.miuix.kmp.blur.layerBackdrop
+import com.aritxonly.teak.common.material.teakBackdropRecording
 import kotlin.math.roundToInt
 
 @Composable
@@ -28,7 +26,6 @@ internal fun SearchResults(
     onOpenVideo: (VideoItem) -> Unit, onOpenUser: (SearchUser) -> Unit,
     onLoadMore: () -> Unit = {},
     onLoadMoreUsers: () -> Unit = {},
-    wideResultsBar: (@Composable (@Composable () -> Unit) -> Unit)? = null,
 ) {
     val tab = ui.tab
     val filterOpen = ui.filterOpen
@@ -45,7 +42,7 @@ internal fun SearchResults(
     // Tab 栏跟随手指方向收起/露出：往上滑隐藏，往下滑重新出现，减少对内容的遮挡。
     val pageState = com.aritxonly.teak.common.chrome.LocalTeakPageScrollState.current
     val tabsAway by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (wideResultsBar == null) pageState.scrollAway else 0f,
+        targetValue = pageState.scrollAway,
         animationSpec = androidx.compose.animation.core.tween(220),
         label = "searchTabsAway",
     )
@@ -53,7 +50,7 @@ internal fun SearchResults(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .layerBackdrop(presentation.backdrop),
+                .teakBackdropRecording(presentation.backdrop),
         ) {
             SearchResultPager(presentation, content, onOpenVideo, onOpenUser, onLoadMore, onLoadMoreUsers)
         }
@@ -69,8 +66,6 @@ internal fun SearchResults(
                     filters = filters,
                     onFiltersChange = onFiltersChange,
                     onApplyFilters = onApplyFilters,
-                    // 宽屏单行搜索的 header 在搜索框右侧动作区里，不能再按搜索框左缘偏移。
-                    alignToSearchField = wideResultsBar == null,
                     modifier = extra.fillMaxWidth().graphicsLayer {
                         // 恢复原来“滚上去”的运动，但整条画在独立 Popup 里，
                         // 不进入顶栏 progressive blur 的录制层，因此不会被模糊。
@@ -80,7 +75,6 @@ internal fun SearchResults(
                 )
             }
             SearchResultsChrome(
-                wideResultsBar = wideResultsBar,
                 header = header,
                 filterMenu = filterMenu,
                 filterMenuVisible = filterMenuVisible,
@@ -95,13 +89,11 @@ internal fun SearchResults(
 /**
  * 搜索结果页顶栏与筛选形变菜单宿主。
  *
- * 宿主必须和 anchor 在同一个窗口坐标系里：窄屏 header 画在独立 Popup 中（避免进入顶栏
- * progressive blur 录制层），宿主就摆在同一 Popup 的整屏区域内；宽屏 header 在主窗口顶栏里，
- * 宿主放页面根部（和收藏页 menuOverlay 同层），同一窗口且画在顶栏之上。
+ * 宿主必须和 anchor 在同一个窗口坐标系里：header 画在独立 Popup 中（避免进入顶栏
+ * progressive blur 录制层），宿主就摆在同一 Popup 的整屏区域内。
  */
 @Composable
 private fun SearchResultsChrome(
-    wideResultsBar: (@Composable (@Composable () -> Unit) -> Unit)?,
     header: @Composable (Modifier) -> Unit,
     filterMenu: SearchFilterMenuController,
     filterMenuVisible: Boolean,
@@ -109,22 +101,6 @@ private fun SearchResultsChrome(
     onFiltersChange: (SearchFilterState) -> Unit,
     onApplyFilters: (SearchFilterState) -> Unit,
 ) {
-    if (wideResultsBar != null) {
-        com.aritxonly.teak.common.chrome.ProgressiveTopBarMaterial() {
-            Box(Modifier.statusBarsPadding()) { wideResultsBar { header(Modifier) } }
-        }
-        SearchFilterMorphHost(
-            visible = filterMenuVisible,
-            state = filterMenu.state,
-            onDismiss = filterMenu::requestClose,
-            filters = filters,
-            onFiltersChange = onFiltersChange,
-            onApplyFilters = onApplyFilters,
-            modifier = Modifier.fillMaxSize(),
-            onExitFinished = filterMenu::onExitFinished,
-        )
-        return
-    }
     // 独立窗口承载 segment：位置不变，但不在 layerBackdrop 的录制树里。
     // Popup 本身从顶栏下沿开始，而不是盖住整条顶栏：Popup 窗口会吞掉范围内所有触摸，
     // 若从 y=0 开始，结果页上方的返回键和搜索框就点不动了。

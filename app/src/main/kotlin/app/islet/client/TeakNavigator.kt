@@ -42,6 +42,11 @@ fun openSearch(context: Context, keyword: String) {
     )
 }
 
+/** 不带关键词打开搜索页：首页顶栏和宽屏底栏的搜索入口走这里。 */
+fun openSearchPage(context: Context) {
+    context.startActivity(Intent(context, SearchActivity::class.java))
+}
+
 fun navigateToSubscribedSeasons(context: Context) {
     context.startActivity(Intent(context, SubscribedSeasonsActivity::class.java))
 }

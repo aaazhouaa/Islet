@@ -25,7 +25,7 @@ import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import com.aritxonly.teak.common.search.TeakSearchTransitionDefaults
 import com.aritxonly.teak.common.search.teakSearchUnderlay
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.blur.layerBackdrop
+import com.aritxonly.teak.common.material.teakBackdropRecording
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -155,7 +155,7 @@ private fun SettingsPaneBody(session: SettingsBrowserSession, values: Map<String
     CompositionLocalProvider(LocalTeakBackdrop provides backdrop) {
         Scaffold(containerColor = Color.Transparent, contentWindowInsets = WindowInsets(0, 0, 0, 0)) {
             Box(Modifier.fillMaxSize().background(background)) {
-                Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
+                Box(Modifier.fillMaxSize().teakBackdropRecording(backdrop)) {
                     Box(Modifier.fillMaxSize().settingsUnderlay(session.navigation.searching, motion)) {
                         if (categories) SettingsCategoryList(session, Modifier.fillMaxSize(), runtime)
                         else SettingsCategoryContent(session, values, runtime, controller, Modifier.fillMaxSize())

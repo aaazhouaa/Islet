@@ -20,7 +20,7 @@ import app.islet.client.feature.video.presentation.CommentEditorScrim
 import app.islet.client.ui.CommentReplyBar
 import app.islet.client.ui.LocalVideoPageState
 import app.islet.client.ui.TeakActivityScaffold
-import top.yukonga.miuix.kmp.blur.layerBackdrop
+import com.aritxonly.teak.common.material.teakBackdropRecording
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 @Composable
@@ -53,7 +53,7 @@ internal fun FeedDetailContent(
                     val threadVisible = pageState.commentThreadVisible
                     val threadBackdrop = rememberLayerBackdrop { drawContent() }
                     if (threadVisible) {
-                        Box(Modifier.fillMaxSize().layerBackdrop(threadBackdrop)) {
+                        Box(Modifier.fillMaxSize().teakBackdropRecording(threadBackdrop)) {
                             app.islet.client.ui.CommentThreadOverlaySlot()
                         }
                     } else {

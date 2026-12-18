@@ -32,7 +32,7 @@ import com.aritxonly.teak.common.chrome.TrackTeakPageScroll
 import com.aritxonly.teak.common.material.TeakGlassButton
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import androidx.compose.runtime.CompositionLocalProvider
-import top.yukonga.miuix.kmp.blur.layerBackdrop
+import com.aritxonly.teak.common.material.teakBackdropRecording
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -64,7 +64,7 @@ private fun UpdateCheckContent(current: String, state: UpdateUiState, download: 
     val surface = MiuixTheme.colorScheme.surface
     val backdrop = rememberLayerBackdrop { drawRect(surface); drawContent() }
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().layerBackdrop(backdrop).verticalScroll(scroll)
+        Column(Modifier.fillMaxSize().teakBackdropRecording(backdrop).verticalScroll(scroll)
             .padding(horizontal = 24.dp)
             .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp,
                 bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 170.dp),

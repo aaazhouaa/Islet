@@ -6,15 +6,13 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teak.common.theme.TeakUiStyle
 import app.islet.client.feature.settings.presentation.SettingsBindings
-import app.islet.client.ui.UiSwapDurationMs
-import app.islet.client.ui.rememberManualProgress
 import app.islet.client.ui.rememberSpringFloat
 import app.islet.client.ui.BackgroundPlayback
 import app.islet.client.ui.rememberDiscPlacement
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class MainBottomNavigationVisual(
-    val tabBarCovered: Boolean, val tabBarAlpha: Float, val barSelectedColor: Color,
+    val barSelectedColor: Color,
     val discSlot: Float, val discShift: androidx.compose.ui.unit.Dp,
     val discEndPadding: androidx.compose.ui.unit.Dp, val discBottomOffset: androidx.compose.ui.unit.Dp,
     /** 宽屏下唱片画在右下角搜索键的位置（B 站布局）。 */
@@ -23,14 +21,8 @@ internal data class MainBottomNavigationVisual(
 
 @Composable
 internal fun rememberMainBottomNavigationVisual(
-    settings: SettingsBindings, dark: Boolean, wideNavigation: Boolean, searchVisible: Boolean, itemCount: Int,
+    settings: SettingsBindings, dark: Boolean, wideNavigation: Boolean, itemCount: Int,
 ): MainBottomNavigationVisual {
-    // 视频详情页隐藏底栏，避免遮挡播放器控件
-    val tabBarCovered = searchVisible
-    val tabBarAlpha = rememberManualProgress(
-        if (tabBarCovered) 0f else 1f,
-        UiSwapDurationMs,
-    )
     // 品牌色分支走色板 primary：浅色下与 BrandPink 等价，深色下自动应用 80% 不透明度。
     val barSelectedColor = if (settings.colorStyle == 1) {
         // 深色下跟随主题的亮色文字槽位（已统一降到 80%），纯白在 OLED 上过亮。
@@ -39,12 +31,12 @@ internal fun rememberMainBottomNavigationVisual(
         MiuixTheme.colorScheme.primary
     }
 
-    // 搜索页不能出现唱片；搜索覆盖层打开时和底栏一起立即隐藏。
+    // 搜索页不能出现唱片。
     // 宽屏：B 站布局（0）唱片占右下角搜索键的位置；
     // 经典布局宽屏走贴边底栏，不参与这套。
     val discWide = wideNavigation && !TeakUiStyle.current.layout.edgeNavigation &&
         settings.interfaceStyle == 0
-    val discVisible = !searchVisible && settings.showDiscAfterVideo && BackgroundPlayback.active &&
+    val discVisible = settings.showDiscAfterVideo && BackgroundPlayback.active &&
         (!wideNavigation || discWide)
     val discSlot = rememberSpringFloat(
         target = if (discVisible) 1f else 0f,
@@ -81,7 +73,7 @@ internal fun rememberMainBottomNavigationVisual(
     val discBottomOffset = discPlacement.bottomOffset
 
     return MainBottomNavigationVisual(
-        tabBarCovered, tabBarAlpha, barSelectedColor, discSlot, discShift, discEndPadding, discBottomOffset,
+        barSelectedColor, discSlot, discShift, discEndPadding, discBottomOffset,
         discWide = discWide,
     )
 }

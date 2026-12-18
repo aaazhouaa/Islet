@@ -18,7 +18,7 @@ import app.islet.client.ui.showToast
  * 进入 UP 页后这条顶栏整条让位（淡出）：那一页的顶栏是头像行本身，
  * 分类分段不再存在。退出 UP 页时同一条时间线淡回来。
  *
- * 搜索过渡与首页三段共用 [MainTopBarChrome]，不再单独维护一份参数。
+ * 顶栏与首页三段共用 [MainTopBarChrome]，不再单独维护一份参数。
  */
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.MainFeedChrome(
@@ -39,12 +39,9 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainFeedChrome(
     }
     val showSegments by remember(barAlpha) { derivedStateOf { barAlpha() > 0.01f } }
     MainTopBarChrome(
-        shell = shell,
         pageIndex = 1,
         pageFloat = pageFloat,
         surface = shell.chrome.dynamic,
-        // 动态页顶栏没有搜索框，搜索页盖上来时跟着搜索进度淡掉，不要硬切。
-        fadesWhenSearchOpens = true,
         extraAlpha = barAlpha,
     ) {
         // 完全淡透后把分段栏整条撤掉：graphicsLayer 的 alpha 不影响命中测试，

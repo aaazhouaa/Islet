@@ -18,7 +18,6 @@ import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teak.common.navigation.TeakFloatingTabItem
 import com.aritxonly.teak.common.navigation.TeakFloatingTabLayout
 import app.islet.client.feature.settings.presentation.SettingsBindings
-import com.aritxonly.teak.common.interaction.blockTouches
 
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.MainFloatingNavigation(
@@ -38,10 +37,8 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainFloatingNavigation(
             .align(Alignment.BottomCenter)
             .fillMaxWidth()
             .graphicsLayer {
-                alpha = visual.tabBarAlpha
                 translationX = -visual.discSlot * visual.discShift.toPx()
             }
-            .blockTouches(visual.tabBarCovered)
             .navigationBarsPadding()
             .padding(
                 start = if (wideFold) 12.dp else 16.dp,

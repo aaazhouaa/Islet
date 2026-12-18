@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import app.islet.client.feature.settings.presentation.SettingsBindings
@@ -21,10 +20,10 @@ import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teak.common.theme.TeakUiStyle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-/** 仅为竖屏悬浮底栏提供内容渐隐；与底栏共用显隐层，不进入玻璃采样树。 */
+/** 仅为竖屏悬浮底栏提供内容渐隐；不进入玻璃采样树。 */
 @Composable
 internal fun BoxScope.MainBottomNavigationShade(
-    settings: SettingsBindings, wideNavigation: Boolean, barAlpha: Float,
+    settings: SettingsBindings, wideNavigation: Boolean,
 ) {
     val window = LocalWindowInfo.current.containerSize
     // 经典底栏是贴边不透明栏，不需要内容渐隐（窄屏与宽屏一致）。
@@ -36,7 +35,6 @@ internal fun BoxScope.MainBottomNavigationShade(
     val background = MiuixTheme.colorScheme.background
     Box(
         Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(height)
-            .graphicsLayer { alpha = barAlpha }
             .background(Brush.verticalGradient(listOf(background.copy(alpha = 0f), background))),
     )
 }

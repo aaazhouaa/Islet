@@ -64,14 +64,13 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainHomeChrome(
 
     // 哔哩哔哩布局：分段条随手指方向收起/露出。
     val tabsAway = androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (settings.interfaceStyle == 0 && !ui.showSearch) activeChrome.scrollAway else 0f,
+        targetValue = if (settings.interfaceStyle == 0) activeChrome.scrollAway else 0f,
         animationSpec = androidx.compose.animation.core.tween(220),
         label = "homeTabsAway",
     )
     // 哔哩哔哩/经典布局把分段条另起一行，顶栏内容比单行高 40dp；渐进模糊仍按单行铺，
     // 否则首页的模糊/染色会多往下糊一截。
-    if (!(ui.showSearch && ui.searchSubmitted != null && app.islet.client.ui.useSingleRowSearchResults())) MainTopBarChrome(
-        shell = shell,
+    MainTopBarChrome(
         pageIndex = 0,
         pageFloat = pageFloat,
         surface = activeChrome,

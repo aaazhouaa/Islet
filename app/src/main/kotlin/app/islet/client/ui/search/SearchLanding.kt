@@ -25,11 +25,6 @@ internal fun SearchLanding(
     suggestions: List<String>,
     onPickKeyword: (String) -> Unit,
     onClearHistory: () -> Unit,
-    /**
-     * 每次从外面打开搜索页会变化。搜索页关闭后列表可能还没被回收（收起动画期间），
-     * 再打开时会带着上次的位置；这里按这个 key 把列表顶回顶部。
-     */
-    resetKey: Int = 0,
     /** 版式差异（媒体库搜索与首页搜索的差别），合并成一个参数控制。 */
     style: SearchLandingStyle = SearchLandingStyle(),
     /** 首页搜索的记录编辑态；为 null 时不支持长按删除。 */
@@ -50,7 +45,7 @@ internal fun SearchLanding(
     // 锚定，列表看起来就停在了热搜中间。所以打开页面后、数据到齐时各顶一次。
     // 这里用落盘的 history.size（编辑态下它不会随草稿变化），
     // 删除某条只是换了渲染的数据源，不会把列表顶回顶部。
-    LaunchedEffect(resetKey, hot.size, discovery.size, history.size) {
+    LaunchedEffect(hot.size, discovery.size, history.size) {
         listState.scrollToItem(0)
     }
     TeakScrollContainer(listState, Modifier.fillMaxSize()) {

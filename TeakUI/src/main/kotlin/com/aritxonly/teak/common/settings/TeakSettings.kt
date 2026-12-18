@@ -80,11 +80,12 @@ import com.aritxonly.teak.common.chrome.TeakPageChrome
 import com.aritxonly.teak.common.chrome.TeakPageScrollState
 import com.aritxonly.teak.common.chrome.TrackTeakPageScroll
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
+import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import com.aritxonly.teak.common.material.TeakGlassPanel
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Switch
-import top.yukonga.miuix.kmp.blur.layerBackdrop
+import com.aritxonly.teak.common.material.teakBackdropRecording
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
@@ -134,7 +135,7 @@ fun TeakSettingsPage(
                 state = listState,
                 modifier = modifier
                     .fillMaxSize()
-                    .layerBackdrop(settingsBackdrop),
+                    .teakBackdropRecording(settingsBackdrop),
                 contentPadding = PaddingValues(
                     start = contentPadding.calculateLeftPadding(androidx.compose.ui.platform.LocalLayoutDirection.current),
                     end = contentPadding.calculateRightPadding(androidx.compose.ui.platform.LocalLayoutDirection.current),
@@ -283,8 +284,9 @@ fun TeakSettingsDropdownRow(
         return
     }
     // 设置页的二级菜单统一使用玻璃版；没有可采样背景时由组件自己退化为纯色。
-    // 经典样式不采样玻璃，直接退化为纯色菜单。
-    val backdrop = if (TeakUiStyle.isClassic) null else LocalTeakBackdrop.current
+    // 经典样式或关闭模糊时不采样玻璃，直接退化为纯色菜单。
+    val materialEnabled = LocalTeakMaterialSpec.current.enabled
+    val backdrop = LocalTeakBackdrop.current.takeUnless { TeakUiStyle.isClassic || !materialEnabled }
     GlassDropdownPreference(
         onSelectedIndexChange = onSelected,
         items = options,

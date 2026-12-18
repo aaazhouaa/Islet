@@ -23,7 +23,7 @@ import com.aritxonly.teak.common.chrome.rememberTeakPageScrollState
 import com.aritxonly.teak.common.interaction.blockTouches
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import com.aritxonly.teak.common.search.TeakSearchTransitionDefaults
-import top.yukonga.miuix.kmp.blur.layerBackdrop
+import com.aritxonly.teak.common.material.teakBackdropRecording
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -87,7 +87,7 @@ internal fun LibrarySearchPage(
                 LocalTeakBackdrop provides backdrop,
                 LocalTeakPageScrollState provides scrollState,
             ) {
-                Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
+                Box(Modifier.fillMaxSize().teakBackdropRecording(backdrop)) {
                     if (!state.committed) {
                         SearchLanding(
                             history = content.history,

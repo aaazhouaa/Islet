@@ -61,7 +61,7 @@ internal fun SearchResultList(
             end = 12.dp,
             // 顶栏 + Tab 栏 + 一点间距
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() +
-                HomeTopBarHeight + if (useSingleRowSearchResults()) 6.dp else 54.dp,
+                HomeTopBarHeight + 54.dp,
             bottom = 32.dp,
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),

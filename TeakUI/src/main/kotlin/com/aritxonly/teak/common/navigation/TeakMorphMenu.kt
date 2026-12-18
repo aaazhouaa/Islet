@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.chrome.LocalProgressiveTopBarMaterialHosted
 import com.aritxonly.teak.common.chrome.LocalTopBarButtonMaterialProgress
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
+import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import com.aritxonly.teak.common.material.LocalTeakGlassShadowSuppressed
 import com.aritxonly.teak.common.material.LocalTopBarGlassShadowHost
 import com.aritxonly.teak.common.theme.TeakUiStyle
@@ -170,7 +171,8 @@ fun TeakMorphMenuHost(
     onExitFinished: () -> Unit = {},
     content: @Composable ColumnScope.(dismiss: (after: () -> Unit) -> Unit) -> Unit,
 ) {
-    val backdrop = LocalTeakBackdrop.current.takeUnless { TeakUiStyle.isClassic }
+    val materialEnabled = LocalTeakMaterialSpec.current.enabled
+    val backdrop = LocalTeakBackdrop.current.takeUnless { TeakUiStyle.isClassic || !materialEnabled }
     val scope = rememberCoroutineScope()
 
     val dismiss: (after: () -> Unit) -> Unit = remember(scope) {

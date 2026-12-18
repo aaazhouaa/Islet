@@ -48,7 +48,7 @@ import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurDefaults
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import top.yukonga.miuix.kmp.blur.layerBackdrop
+import com.aritxonly.teak.common.material.teakBackdropRecording
 import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
@@ -550,7 +550,7 @@ fun TeakPageScaffold(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .layerBackdrop(backdrop)
+                    .teakBackdropRecording(backdrop)
                     .teakSearchUnderlay(underlayProgress, underlayAlpha, underlayBlurProgress)
                     .then(if (underlayProgress > 0.001f) Modifier.blockTouches(true) else Modifier),
             ) {

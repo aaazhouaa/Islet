@@ -48,7 +48,6 @@ internal fun MainTabPager(
     session: UserProfile?, settings: SettingsBindings, dynamicRefreshTick: Int,
     mineList: androidx.compose.foundation.lazy.LazyListState,
     homeSection: Int = 0,
-    homeInteractive: Boolean = true,
     onHomeSectionChange: (Int) -> Unit = {},
     onHomeSectionPositionChange: (Float) -> Unit = {},
     dynamic: DynamicTabPagerBindings = DynamicTabPagerBindings(),
@@ -88,7 +87,7 @@ internal fun MainTabPager(
                     session = session,
                     settings = settings,
                     topBarHeight = topBarHeight,
-                    interactive = homeInteractive && pager.settledPage == 0 && !pager.isScrollInProgress,
+                    interactive = pager.settledPage == 0 && !pager.isScrollInProgress,
                     context = context,
                     homeAutoPlay = homeAutoPlay,
                 ) }

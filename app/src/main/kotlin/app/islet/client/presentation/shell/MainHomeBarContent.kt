@@ -13,66 +13,27 @@ import app.islet.client.ui.rememberTeakHaptics
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellState, tabsCollapseProgress: () -> Float = { 0f }, resultActions: (@Composable () -> Unit)? = null) {
+internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellState, tabsCollapseProgress: () -> Float = { 0f }) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val ui = shell.ui
     val channels = app.islet.client.core.domain.HomeChannelPolicy.ordered(settings.homeChannels, settings.homeChannelOrder)
     val channelIndex = channels.indexOfFirst { it.ordinal == ui.homeSection }.coerceAtLeast(0)
-    val input = shell.searchInput()
     val session = shell.feeds.session
     val tabPagerState = shell.navigation.pager
     val appScope = shell.navigation.scope
-    val searchChrome = shell.chrome.search
     val haptics = rememberTeakHaptics()
     val tabs = homeBarTabs(
         settings = settings, channels = channels, channelIndex = channelIndex,
         position = ui.homeSectionPosition,
     ) { haptics.tap(); ui.homeSection = channels[it].ordinal }
-    // 搜索框里贴视频链接时直接跳视频；普通关键词才进入搜索结果。
-    val submitWord = rememberSearchLinkSubmitter(context) { word ->
-        settings.addSearchHistory(word)
-        input.changeSubmitted(word)
-        keyboard?.hide()
-    }
     HomeTopBar(
         content = HomeTopBarContent(
             profile = session,
             unreadCount = shell.feeds.unreadMessageCount,
         ),
-        search = HomeTopBarSearch(
-            active = input.active,
-            query = input.query,
-            reveal = input.reveal,
-            resultsVisible = input.active && input.submitted != null,
-        ),
+        search = HomeTopBarSearch(),
         actions = HomeTopBarActions(
-            onQueryChange = { input.changeQuery(it) },
-            onSubmitSearch = {
-            val word = input.query.trim()
-            if (word.isNotEmpty()) submitWord(word)
-        },
-            onCancelSearch = {
-            // 返回顺序：结果页 → 保留关键词的联想页 → 清空关键词的热搜首页 → 退出搜索。
-            when {
-                input.submitted != null -> input.changeSubmitted(null)
-                input.query.isNotEmpty() -> input.changeQuery("")
-                else -> input.close()
-            }
-        },
-            onClearQuery = { input.changeQuery("") },
-            onSearch = {
-            searchChrome.reset()
-            ui.showSearch = true
-            input.changeQuery("")
-            input.changeSubmitted(null)
-        },
-            onOpenSearchPage = {
-            // 结果页再点搜索框：回到搜索首页继续编辑，保留已输入的关键词（与官方客户端一致），
-            // 联想按当前关键词展示；清空只走右侧清除按钮。
-            input.changeSubmitted(null)
-            keyboard?.show()
-        },
+            onSearch = { openSearchPage(context) },
             onOpenMessages = { haptics.tap(); navigateToMessages(context) },
             onOpenProfile = {
             if (session == null) navigateToLogin(context) else appScope.launch {
@@ -84,7 +45,6 @@ internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellStat
         },
         ),
         tabs = tabs,
-        resultActions = resultActions,
         tabsCollapseProgress = tabsCollapseProgress,
         officialIcons = settings.interfaceStyle == 0,
         modifier = Modifier,

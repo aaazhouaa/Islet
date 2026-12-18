@@ -81,7 +81,7 @@ internal fun SpaceSearchOverlay(runtime: SpaceScreenRuntime, chrome: SpaceChrome
                     .imePadding(),
             ) {
                 HomeTopBar(HomeTopBarContent(null),
-                    HomeTopBarSearch(active = true, query = state.query, reveal = 1f,
+                    HomeTopBarSearch(active = true, query = state.query,
                         resultsVisible = ui.submitted, placeholder = "搜索此空间的视频、动态"),
                     HomeTopBarActions(onSearch = {}, onOpenMessages = {}, onOpenProfile = {},
                         onQueryChange = controller::query, onSubmitSearch = submit,

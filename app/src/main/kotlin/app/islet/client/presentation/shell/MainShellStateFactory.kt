@@ -19,8 +19,6 @@ import com.aritxonly.teak.common.icons.rememberAntialiasedIconPainter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.size
 import com.aritxonly.teak.common.navigation.TeakFloatingTabItem
-import app.islet.client.ui.UiSwapDurationMs
-import app.islet.client.ui.rememberManualProgress
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 @Composable
@@ -35,14 +33,11 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     val cinemaChrome = rememberTeakPageScrollState()
     val popularChrome = rememberTeakPageScrollState()
     val dynamicChrome = rememberTeakPageScrollState()
-    val searchChrome = rememberTeakPageScrollState()
     val mineChrome = rememberTeakPageScrollState()
     val mineList = androidx.compose.foundation.lazy.rememberLazyListState()
     // 登录态放在进程级单例，LoginActivity 登录成功后直接写，这里立即刷新
     val session by AppGraph.session
     val ui = rememberMainShellUi(AppGraph.settings.homeChannels, AppGraph.settings.homeChannelOrder)
-    // 搜索页渐变进度：和头像/消息那两个插槽的切换速率完全一致
-    val searchReveal = rememberManualProgress(if (ui.showSearch) 1f else 0f, UiSwapDurationMs)
 
     // 再次点击当前底栏项 → 触发该页刷新
     val appScope = rememberCoroutineScope()
@@ -85,11 +80,6 @@ internal fun rememberMainShellState(background: Color): MainShellState {
         bangumiChrome, cinemaChrome, popularChrome, dynamicChrome, mineChrome)
     // 参考 HyperIsland 的做法：整屏一块 backdrop，录制时先铺一层 surface 再画内容
     val backdrop = rememberLayerBackdrop { drawRect(background); drawContent() }
-    // 搜索页自己一块：首页顶栏的渐变模糊和筛选菜单都采样它，复用同一套页面结构。
-    val searchBackdrop = rememberLayerBackdrop {
-        drawRect(background)
-        drawContent()
-    }
     val tabItems = destinations.map { destination ->
         TeakFloatingTabItem(
             key = destination.key,
@@ -106,10 +96,9 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     val wideNavigation = isWideFoldTopBar() && LocalConfiguration.current.screenWidthDp >= 600
     return MainShellState(
         ui, MainShellNavigation(tabPagerState, destinations, tabItems, appScope),
-        MainShellChrome(homeChrome, liveChrome, bangumiChrome, cinemaChrome, popularChrome, dynamicChrome, searchChrome, mineChrome, mineList),
+        MainShellChrome(homeChrome, liveChrome, bangumiChrome, cinemaChrome, popularChrome, dynamicChrome, mineChrome, mineList),
         MainShellFeeds(session, homeFeed, dynamicFeed, unreadMessageCount),
-        MainShellBackdrops(backdrop, searchBackdrop, wideNavigation), searchReveal,
-        { AppGraph.searchStateHolder() },
+        MainShellBackdrops(backdrop, wideNavigation),
     )
 }
 

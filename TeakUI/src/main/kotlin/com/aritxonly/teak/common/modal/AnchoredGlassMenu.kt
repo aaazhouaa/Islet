@@ -24,6 +24,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
+import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import com.aritxonly.teak.common.settings.hostActivity
 import com.aritxonly.teak.common.settings.matchSystemBars
 import com.aritxonly.teak.common.theme.TeakUiStyle
@@ -60,6 +61,7 @@ fun TeakAnchoredGlassMenu(
     if (!mounted) return
 
     val backdrop = LocalTeakBackdrop.current
+    val materialEnabled = LocalTeakMaterialSpec.current.enabled
     val orientation = LocalConfiguration.current.orientation
     key(orientation) {
         Dialog(
@@ -111,7 +113,7 @@ fun TeakAnchoredGlassMenu(
                         show = visible,
                         onDismissRequest = onDismiss,
                         anchorBounds = anchor,
-                        backdrop = if (TeakUiStyle.isClassic) null else backdrop,
+                        backdrop = backdrop.takeUnless { TeakUiStyle.isClassic || !materialEnabled },
                         modifier = modifier,
                         sizing = GlassPopupSizing(minWidth = minWidth, maxWidth = maxWidth, maxHeight = maxHeight),
                         content = content,

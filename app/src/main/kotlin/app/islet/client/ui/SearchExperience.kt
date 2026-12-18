@@ -17,15 +17,11 @@ internal fun SearchOverlay(
     submitted: String?,
     /** 当前输入框里的词；未提交时用它拉搜索联想。 */
     query: String = "",
-    reveal: Float,
     onPickKeyword: (String) -> Unit,
     onOpenVideo: (VideoItem) -> Unit,
     onOpenUser: (SearchUser) -> Unit,
     controllerFactory: () -> app.islet.client.feature.search.application.SearchStateHolder,
     modifier: Modifier = Modifier,
-    /** 每次打开搜索页由入口递增；搜索首页据此把列表顶回顶部。 */
-    landingResetKey: Int = 0,
-    wideResultsBar: (@Composable (@Composable () -> Unit) -> Unit)? = null,
 ) {
     val controller = remember { controllerFactory() }
     val content by controller.state.collectAsState()
@@ -42,11 +38,9 @@ internal fun SearchOverlay(
         }
     }
 
-    SearchRevealFrame(submitted, reveal, modifier) {
+    SearchPageFrame(modifier) {
         SearchOverlayContent(settings, submitted, query, ui, content, onPickKeyword, onOpenVideo, onOpenUser,
             onLoadMore = { scope.launch { controller.loadMore() } },
-            onLoadMoreUsers = { scope.launch { controller.loadMoreUsers() } },
-            landingResetKey = landingResetKey,
-            wideResultsBar = wideResultsBar)
+            onLoadMoreUsers = { scope.launch { controller.loadMoreUsers() } })
     }
 }

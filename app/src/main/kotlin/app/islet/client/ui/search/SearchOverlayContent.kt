@@ -16,8 +16,6 @@ internal fun SearchOverlayContent(
     onPickKeyword: (String) -> Unit, onOpenVideo: (VideoItem) -> Unit, onOpenUser: (SearchUser) -> Unit,
     onLoadMore: () -> Unit = {},
     onLoadMoreUsers: () -> Unit = {},
-    landingResetKey: Int = 0,
-    wideResultsBar: (@Composable (@Composable () -> Unit) -> Unit)? = null,
 ) {
     val rememberKeyword: (String) -> Unit = { word ->
         settings.addSearchHistory(word)
@@ -47,7 +45,6 @@ internal fun SearchOverlayContent(
                 settings.clearSearchHistory()
                 ui.history = emptyList()
             },
-            resetKey = landingResetKey,
             historyEdit = if (settings.showSearchHistory) HistoryEditSlots(
                 editing = editState.editing,
                 visible = editState.visible,
@@ -72,6 +69,6 @@ internal fun SearchOverlayContent(
             ) else null,
         )
     } else {
-        SearchResults(content, ui, onOpenVideo, onOpenUser, onLoadMore, onLoadMoreUsers, wideResultsBar)
+        SearchResults(content, ui, onOpenVideo, onOpenUser, onLoadMore, onLoadMoreUsers)
     }
 }

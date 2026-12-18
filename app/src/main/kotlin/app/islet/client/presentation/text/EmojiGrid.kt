@@ -1,5 +1,6 @@
 package app.islet.client.ui
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
+import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.glass.glassPanel
 import androidx.compose.foundation.combinedClickable
@@ -36,7 +37,9 @@ import app.islet.client.core.application.*
 internal fun EmojiGlassPanel(layout: EmojiGridLayout, spring: Float, onPick: (String) -> Unit,
     tabs: @Composable () -> Unit) {
     val panelHeight = layout.panelHeight
-    val backdrop = LocalTeakBackdrop.current
+    // Miuix 自带的 glassPanel 不认 Teak 的材质开关：这里显式跟随，关模糊时走 fallback 平面底。
+    val materialEnabled = LocalTeakMaterialSpec.current.enabled
+    val backdrop = LocalTeakBackdrop.current?.takeIf { materialEnabled }
     val shape = remember {
         GlassShape(
             androidx.compose.foundation.shape.CornerSize(24.dp),

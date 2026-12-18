@@ -28,7 +28,7 @@ import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
 import com.aritxonly.teak.common.chrome.LocalTeakPageScrollState
 import com.aritxonly.teak.common.chrome.rememberTeakPageScrollState
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import top.yukonga.miuix.kmp.blur.layerBackdrop
+import com.aritxonly.teak.common.material.teakBackdropRecording
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 /**
@@ -65,6 +65,8 @@ private fun SearchScreen(settings: SettingsBindings, initialKeyword: String, onB
             keyboard?.hide()
         }
     }
+    // 输入本身就是站内视频链接时直接打开视频（原首页搜索框的行为），否则才当关键词搜。
+    val submitTyped = rememberSearchLinkSubmitter(context, submit)
 
     TeakBareTheme(settings) { _, materialColors ->
         val background = materialColors.background
@@ -75,7 +77,7 @@ private fun SearchScreen(settings: SettingsBindings, initialKeyword: String, onB
         BackHandler(onBack = onBack)
         Box(Modifier.fillMaxSize().background(background)) {
             // 搜索内容录进 backdrop，顶栏玻璃只采样内容层，不会采到自己。
-            Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
+            Box(Modifier.fillMaxSize().teakBackdropRecording(backdrop)) {
                 CompositionLocalProvider(
                     LocalTeakPageScrollState provides chrome,
                     LocalTopBarScrollProgress provides chrome.materialProgress,
@@ -84,7 +86,6 @@ private fun SearchScreen(settings: SettingsBindings, initialKeyword: String, onB
                         settings = settings,
                         submitted = submitted,
                         query = query,
-                        reveal = 1f,
                         onPickKeyword = { word ->
                             query = word
                             submit(word)
@@ -102,7 +103,6 @@ private fun SearchScreen(settings: SettingsBindings, initialKeyword: String, onB
                     search = HomeTopBarSearch(
                         active = true,
                         query = query,
-                        reveal = 1f,
                         resultsVisible = submitted != null,
                     ),
                     actions = HomeTopBarActions(
@@ -110,7 +110,7 @@ private fun SearchScreen(settings: SettingsBindings, initialKeyword: String, onB
                         onOpenMessages = {},
                         onOpenProfile = {},
                         onQueryChange = { query = it },
-                        onSubmitSearch = { submit(query.trim()) },
+                        onSubmitSearch = { submitTyped(query.trim()) },
                         onCancelSearch = onBack,
                         onClearQuery = { query = "" },
                         onOpenSearchPage = { submitted = null },

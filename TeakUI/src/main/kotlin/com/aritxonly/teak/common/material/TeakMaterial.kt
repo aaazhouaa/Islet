@@ -16,6 +16,8 @@ import top.yukonga.miuix.kmp.blur.BlurBlendMode
 import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.BlurDefaults
 import top.yukonga.miuix.kmp.blur.BlurDefaults.blurColors
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
 
 @Immutable
@@ -96,3 +98,13 @@ fun Modifier.advancedTextureBlur(
 val LocalTeakMaterialSpec = staticCompositionLocalOf { TeakMaterialSpec() }
 
 val LocalTeakBackdrop = staticCompositionLocalOf<Backdrop?> { null }
+
+/**
+ * 只在材质真的会采样 backdrop 时把内容录进图层。
+ *
+ * `layerBackdrop` 会在每次绘制时把同一块内容再录一遍；模糊关闭时所有玻璃面都退化为平面
+ * 底色、不再采样，这份录制没有任何消费者，只剩整屏重绘和一块整屏显存开销。
+ */
+@Composable
+fun Modifier.teakBackdropRecording(backdrop: LayerBackdrop): Modifier =
+    if (LocalTeakMaterialSpec.current.enabled) layerBackdrop(backdrop) else this

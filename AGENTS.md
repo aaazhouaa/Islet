@@ -52,7 +52,7 @@ gradlew.bat :danmaku-engine:test
 
 | 位置 | 内容 | 状态 |
 |---|---|---|
-| `app/src/main/kotlin/app/islet/client/*.kt` | 25 个 Activity + `IsletApp`(39 行) + `AppGraph`(104 行) + 导航/深链入口 | 生命周期、旋转、画中画、媒体键、下载、一镜到底退出 |
+| `app/src/main/kotlin/app/islet/client/*.kt` | 25 个 Activity + `IsletApp`(39 行) + `AppGraph`(104 行) + 导航/深链入口 | 生命周期、旋转、画中画、媒体键、下载、厂商转场 |
 | `.../client/presentation/` | 487 文件 / 38,900 行，23 个子域 | 新的展示落点，**新页面写这里** |
 | `.../blfun/feature/` | 65 文件 / 6,218 行，15 个业务 | 已按四层组织但**尚未物理成模块**，待搬进 `feature:*` |
 | `.../client/ui/` | 93 文件 / 8,309 行（`ui/*.kt` 51 个 + 子目录 42 个） | 旧代码，只出不进 |
@@ -291,3 +291,6 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-18 | 「我的」头图支持本地更换 + 关于页开发者/贡献者两列排布 + 关于页群组文案与帮助中心入口调整 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-18 | 移除小窗期间对最近任务的改动：不再排除任何任务，避免主任务被裁剪后连带移除小窗 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-18 | 搜索结果筛选按钮左移对齐返回键 + 版本 1.1.3 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-18 | 删除自绘一镜到底（对齐上游 bdFun 1.2.3）：非厂商系统统一用系统默认转场 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-19 | 首页搜索改为独立 SearchActivity（删除 shell 内搜索层与整页翻页进度） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-19 | 玻璃关闭时不再录制整页 backdrop，Miuix 原生玻璃跟随材质开关 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

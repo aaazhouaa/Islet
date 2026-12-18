@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.dp
 import app.islet.client.core.model.video.VideoItem
 import app.islet.client.feature.settings.presentation.SettingsBindings
 import app.islet.client.ui.BackgroundPlayDisc
-import com.aritxonly.teak.common.interaction.blockTouches
 import com.aritxonly.teak.common.material.TeakGlassIconButton
 import com.aritxonly.teak.common.navigation.TeakFloatingTabBar
 import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
@@ -35,8 +34,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
     val discReplacesSearch = visual.discWide && settings.interfaceStyle == 0
     Row(
         modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-            .padding(MainWideNavigationEdgePadding)
-            .graphicsLayer { alpha = visual.tabBarAlpha }.blockTouches(visual.tabBarCovered),
+            .padding(MainWideNavigationEdgePadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TeakFloatingTabBar(

@@ -16,7 +16,6 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
     val tabItems = shell.navigation.items
     val appScope = shell.navigation.scope
     val selected = tabPagerState.currentPage
-    val searchChrome = shell.chrome.search
     val wideNavigation = shell.backdrops.wideNavigation
     val haptics = rememberTeakHaptics()
     val onBarItem: (TeakFloatingTabItem) -> Unit = { item ->
@@ -39,15 +38,9 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
         }
     }
     MainBottomNavigation(
-        settings, dark, wideNavigation, ui.showSearch, tabItems, destinations[selected].key,
+        settings, dark, wideNavigation, tabItems, destinations[selected].key,
         onBarItem = onBarItem,
-        onSearch = {
-            appScope.launch { tabPagerState.scrollToPage(0) }
-            searchChrome.reset()
-            ui.showSearch = true
-            ui.searchQuery = ""
-            ui.searchSubmitted = null
-        },
+        onSearch = { openSearchPage(context) },
         onOpenVideo = { navigateToVideo(context, it) },
     )
 

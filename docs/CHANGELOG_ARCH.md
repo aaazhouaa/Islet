@@ -4,6 +4,28 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-19 首页搜索改为独立 SearchActivity（对齐关键词搜索页）
+
+- **现象/目标**：首页内搜索层是同一窗口里的自绘翻页（300ms 手动补间 + 同窗口双整屏 + 顶栏玻璃采样移动中的 backdrop），关键词搜索页却是独立 Activity 的系统转场，两者流畅度差距明显。
+- **改动**：新增 `openSearchPage()`，首页顶栏搜索框与宽屏底栏搜索键都改为直接打开 `SearchActivity`；删除 `MainSearchLayer` / `MainSearchInput`、shell 内的 `showSearch/searchQuery/searchSubmitted`，以及 300ms 整页翻页进度（`searchReveal`）。
+- **连带清理**：`wideResultsBar` / `resultActions`（宽屏单行结果栏）、`tabBarAlpha` / `tabBarCovered`（搜索时底栏淡出）、`HomeTopBarSearch.reveal`、`SearchLanding.resetKey`、`MainTabPager.homeInteractive`、`SearchResultLayout.useSingleRowSearchResults`。搜索框内贴视频链接直接开视频的行为移到 `SearchActivity`。
+- **范围**：宽屏（横屏 ≥600dp）首页搜索结果改为与关键词搜索一致的顶栏搜索框 + 结果 Tab/筛选 Popup，不再使用单行结果栏。
+
+## 2026-12-19 玻璃关闭时不再录制整页 backdrop
+
+- **背景**：每个页面都无条件 `layerBackdrop`，而 `layerBackdrop` 每次绘制会把同一块内容再录一遍（内容画两遍 + 一块整屏显存纹理）；模糊开关默认关闭时没有任何玻璃面采样，这份录制是纯开销。
+- **改动**：新增 `Modifier.teakBackdropRecording`，按 `LocalTeakMaterialSpec.enabled` 决定是否挂 `layerBackdrop`；接入 10 个页面级录制点（`TeakPageScaffold`、`MainScaffold`、`SearchActivity`、`SearchResults`、`TeakSettings`、`SettingsBrowserPane`、`FeedDetailContent`、`LibrarySearchPage`、`UpdatePage`、`GuidePageFrame`）。
+- **跟随材质开关**：Miuix 原生玻璃不受 Teak 的材质开关控制，关模糊时会给它们传 `null` backdrop（`AnchoredGlassMenu`、`TeakMorphMenu`、设置下拉菜单、表情面板），由组件自带的纯色 fallback 渲染。
+
+## 2026-12-18 删除自绘一镜到底（对齐上游 bdFun 1.2.3）
+
+- **删除代码**：删除 `app/src/main/kotlin/app/islet/client/OneTakeExit.kt`（364 行：finish 前 PixelCopy 抓整屏、在源页面缩回卡片的自绘退出动画）与 `OneTakeExitActivity.kt`（finish 交接守卫）。上游 bdFun 在 `08526eb4`（1.2.3）已做同样删除，CHANGELOG 写作「删除 自绘一镜到底，未接入一镜到底动画的系统统一使用系统默认转场」。
+- **打开路径**：`TeakOneTake` 删掉公开缩略图路径 `startPublic`（`ActivityOptions.makeThumbnailScaleUpAnimation`）与 `Bitmap.withDisplayCorners`；没有厂商转场的系统直接普通跳转，打开与关闭都用系统默认动画。小米私有 `makeScaleUpDown`（`ANIM_SCALED_THUMB = 103`）保留。
+- **连带清理**：`AppGraph.ensure` 去掉 `OneTakeExit.install`；`VideoActivity`、`FeedDetailActivity` 基类回到 `IsletActivity`；`ui/DeviceCornerRadius.kt` 删除只给自绘退出用的 `viewCornerRadiusPx`。
+- **注释**：后台保活、播放交接、卡片锚点、搜索结果/媒体库中“系统一镜到底退出动画/由系统动画自己启动”的表述改为“系统退出转场/厂商转场”，不再描述已删除的行为。
+- **影响**：非小米机型打开视频不再有缩略图放大、退出不再缩回卡片，改用 ROM 默认转场；小米机型仍由系统播厂商动画。画中画与后台播放逻辑未改。
+- **验证**：`:app:compileDebugKotlin` 通过；容器无设备，未做装机观感验证（需在非小米真机看打开/退出转场）。
+
 ## 2026-12-18 「我的」头图支持本地更换 + 关于页成员两列排布
 
 - **我的页头图**：`MineHero` 新增本地自定义背景：点击整块头图（卡片上沿的重叠区域由卡片自己接）走系统图片选择器，URI 存到新增的 `AppearanceSettings.mineBanner`（pref 键 `mine_banner`），Coil 解码后替代账号网络头图；长按已自定义的头图清空并 Toast「已恢复默认头图」。未设置时行为与原来一致，加载失败回退账号头图。

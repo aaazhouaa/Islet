@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import com.aritxonly.teak.common.search.teakSearchUnderlay
 import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
 import app.islet.client.feature.settings.presentation.SettingsBindings
-import top.yukonga.miuix.kmp.blur.layerBackdrop
+import com.aritxonly.teak.common.material.teakBackdropRecording
 
 @Composable
 internal fun MainScaffold(settings: SettingsBindings, shell: MainShellState, dark: Boolean, background: Color) {
@@ -42,14 +42,13 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .layerBackdrop(backdrop),
+                    .teakBackdropRecording(backdrop),
             ) {
                 // 三个 tab：横向相连的 pager（可拖拽，切换是同一套非线性动画）
                 // 外面包一层更大的触摸阈值，手指轻抖不会误翻页。
                 MainTabPager(tabPagerState, homeFeed, shell.feeds.session, settings, ui.dynamicRefreshTick,
                     shell.chrome.mineList,
                         homeSection = ui.homeSection,
-                    homeInteractive = !ui.showSearch,
                     onHomeSectionChange = { ui.homeSection = it },
                     onHomeSectionPositionChange = { ui.homeSectionPosition.floatValue = it },
                     dynamic = DynamicTabPagerBindings(
@@ -66,15 +65,12 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
             Box(Modifier.fillMaxSize()) {
                 ScrollTopButton(
                     settings,
-                    bottomObstruction = if (ui.showSearch) 0.dp else
-                    TeakFloatingTabBarDefaults.CurrentHeight + when {
+                    bottomObstruction = TeakFloatingTabBarDefaults.CurrentHeight + when {
                         wideNavigation -> MainWideNavigationEdgePadding
                         settings.bottomBarRaise -> floatingBottomSpacing + TeakChromeDefaults.RaisedBottomBarExtra
                         else -> floatingBottomSpacing
                     },
                 )
-
-                MainSearchLayer(settings, shell)
             }
         }
         // 点顶栏回顶：常开。画在顶栏之前（下面），搜索框 / 分段 / 图标照常优先拿到点击。
@@ -101,7 +97,7 @@ private fun androidx.compose.foundation.layout.BoxScope.MainPagerChrome(
 }
 
 /**
- * 点顶栏回顶：取当前可见页自己的滚动容器（搜索页用搜索列表的状态）。
+ * 点顶栏回顶：取当前可见页自己的滚动容器。
  * 只铺状态栏 + 顶栏高度，并且画在顶栏按钮之前，点击优先级不变。
  */
 @Composable
@@ -113,7 +109,6 @@ private fun MainStatusBarScrollToTop(shell: MainShellState) {
     val upPage = page == 1 && AppGraph.dynamicFeedStateFor(ui.dynamicTab).filterMid != null
     com.aritxonly.teak.common.chrome.TeakStatusBarScrollToTop(
         pageState = when {
-            ui.showSearch -> shell.chrome.search
             page == 1 -> shell.chrome.dynamic
             page == 2 -> shell.chrome.mine
             // 首页每一段都有自己的列表：漏掉一段就会回落到首页的滚动状态，状态栏点了像没反应。

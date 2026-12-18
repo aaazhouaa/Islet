@@ -7,9 +7,6 @@ import androidx.compose.runtime.setValue
 import com.aritxonly.teak.common.navigation.TeakFloatingTabItem
 
 internal class MainShellUiStateHolder {
-    var showSearch by mutableStateOf(false)
-    var searchQuery by mutableStateOf("")
-    var searchSubmitted by mutableStateOf<String?>(null)
     var dynamicRefreshTick by mutableIntStateOf(0)
     // 首页顶部分段：0 推荐 / 1 直播 / 2 番剧 / 3 热门 / 4 影视。
     // 放在 shell 而不是 feature:home，是因为顶栏（shell chrome）和页面内容（pager）分属两层，
@@ -32,12 +29,6 @@ internal class MainShellUiStateHolder {
      */
     val dynamicUpProgress = mutableFloatStateOf(0f)
     val dynamicTabPosition = mutableFloatStateOf(0f)
-
-    /**
-     * 只关页面，不立即清空输入/结果状态：收起动画期间查询内容还要继续绘制，
-     * 否则会先闪一下空白的搜索页再退出。下次打开时入口会主动重置。
-     */
-    fun closeSearch() { showSearch = false }
 }
 internal data class MainShellNavigation(
     val pager: androidx.compose.foundation.pager.PagerState, val destinations: List<Destination>,
@@ -50,7 +41,6 @@ internal data class MainShellChrome(
     val cinema: com.aritxonly.teak.common.chrome.TeakPageScrollState,
     val popular: com.aritxonly.teak.common.chrome.TeakPageScrollState,
     val dynamic: com.aritxonly.teak.common.chrome.TeakPageScrollState,
-    val search: com.aritxonly.teak.common.chrome.TeakPageScrollState,
     val mine: com.aritxonly.teak.common.chrome.TeakPageScrollState,
     val mineList: androidx.compose.foundation.lazy.LazyListState,
 )
@@ -62,10 +52,9 @@ internal data class MainShellFeeds(
 )
 internal data class MainShellBackdrops(
     val main: top.yukonga.miuix.kmp.blur.LayerBackdrop,
-    val search: top.yukonga.miuix.kmp.blur.LayerBackdrop, val wideNavigation: Boolean,
+    val wideNavigation: Boolean,
 )
 internal data class MainShellState(
     val ui: MainShellUiStateHolder, val navigation: MainShellNavigation, val chrome: MainShellChrome,
-    val feeds: MainShellFeeds, val backdrops: MainShellBackdrops, val searchReveal: Float,
-    val searchFactory: () -> app.islet.client.feature.search.application.SearchStateHolder,
+    val feeds: MainShellFeeds, val backdrops: MainShellBackdrops,
 )
