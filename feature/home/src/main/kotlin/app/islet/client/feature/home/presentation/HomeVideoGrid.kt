@@ -45,7 +45,7 @@ internal fun HomeVideoGrid(
     val contentPadding = remember(host, statusBarTop, sectionGap) {
         PaddingValues(
             start = 12.dp,
-            top = host.topBarHeight + statusBarTop + 6.dp + sectionGap,
+            top = host.topBarHeight + statusBarTop + 3.dp + sectionGap * 0.5f,
             end = 12.dp,
             // 让最后一排卡片能滚出悬浮底栏
             bottom = 104.dp,
@@ -67,7 +67,7 @@ internal fun HomeVideoGrid(
             // contentPadding.top 会让加载项整体下移，这里把同样的距离补回给高度计算，
             // 让加载图标重新回到屏幕正中。
             homeFeedSkeletonItems(
-                extraTopInset = host.topBarHeight + statusBarTop + 12.dp + sectionGap * 2,
+                extraTopInset = host.topBarHeight + statusBarTop + 6.dp + sectionGap,
             )
         }
         // 在「最新内容」与「旧内容」之间插一条「上次浏览到这里」分割线。

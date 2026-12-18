@@ -53,7 +53,14 @@ internal fun GridVideoContent(
         label = "grid_undo_fade",
     )
 
-    Column(modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 7.dp, bottom = 3.dp)) {
+    // 有省略号时，20dp 触控区会让作者行比文字高约 3dp，底部不再叠加留白；无省略号时保留 3dp。
+    val hasMore = onMoreClick != null || moreMorphState != null
+    Column(
+        modifier = Modifier.padding(
+            start = 8.dp, end = 4.dp, top = 7.dp,
+            bottom = if (hasMore) 0.dp else 3.dp,
+        ),
+    ) {
         Box(Modifier.fillMaxWidth()) {
             // 撤销态保留整块正常文字（透明）占位，卡片高度和正常态逐像素一致，
             // 不会因为 UP 行被替换成固定高度而缩卡。
@@ -146,8 +153,7 @@ private fun GridVideoOwnerRow(
                     .clip(Capsule())
                     .clickable(interactionSource = null, indication = null) {
                         navigateToSpace(context, video.ownerMid)
-                    }
-                    .padding(vertical = 2.dp),
+                    },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (video.isFollowed) {
