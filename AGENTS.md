@@ -287,3 +287,4 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-08 | 长视频地址过期自动续播：403 改为读取 cause 的 HTTP 状态码 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-10 | 播放状态覆盖层分阶段显示（加载/缓冲/失败原因 + 重试） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-18 | 空降助手切换社区服务端 + 小窗播放摘出最近任务 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-18 | 搜索结果筛选按钮左移对齐返回键 + 版本 1.1.3 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

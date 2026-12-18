@@ -39,15 +39,15 @@ internal fun ResultsTabHeader(
             itemWidth = 58.dp,
             position = position,
             modifier = Modifier.align(if (wide) Alignment.CenterEnd else Alignment.Center)
-                .padding(end = if (wide) 64.dp else 0.dp),
+                .padding(end = if (wide) 12.dp else 0.dp),
         )
         // 漏斗：和收藏页同款的玻璃形变菜单，从按钮自身矩形长成筛选面板。
         TeakMorphMenuAnchor(
             state = filterMenu.state,
-            // 顶栏清空按钮的右边距也是 12dp，这里正好对齐。
+            // 和搜索态返回键同一条左边线：顶栏的 horizontal padding 就是 12dp。
             modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 12.dp),
+                .align(Alignment.CenterStart)
+                .padding(start = 12.dp),
             onClick = filterMenu::requestOpen,
             // 打开交给外部状态 effect：宿主窗口要先组合好，形变起点才有效。
             autoOpen = false,
