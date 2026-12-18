@@ -70,8 +70,11 @@ internal fun MainTabPager(
         HorizontalPager(
             state = pager,
             modifier = Modifier.fillMaxSize(),
-            // 保留相邻页组合状态，切 tab 时不重建整屏列表（卡顿主因）。
-            beyondViewportPageCount = 1,
+            // 3 个主 tab（首页/动态/我的）全部保活：从首页直接跳到「我的」时，
+            // 相邻侧页面只剩 1 页会 dispose 首页整屏列表、再首次组合我的页，
+            // 造成明显掉帧；把跨越距离设为 2（=页数-1）后任意两个 tab 之间切换
+            // 都不销毁/重建整屏页面，这是消除底栏切换延迟的关键。
+            beyondViewportPageCount = 2,
             // 主 tab（首页/动态/我的）只由底栏点击切换；左右滑动留给首页内部的
             // 推荐/直播/番剧分段，避免一次横划同时牵动两套分页。
             userScrollEnabled = false,
@@ -149,11 +152,18 @@ private fun HomeSectionPager(
         if (sectionPager.currentPage != target || sectionPager.currentPageOffsetFraction != 0f) {
             programmatic = true
             try {
-                // 和小米文件管理同一条：350ms 三次方减速，点 tab 与手滑一致。
-                sectionPager.animateScrollToPage(
-                    target,
-                    animationSpec = TeakPageSwitchSpec(),
-                )
+                if (kotlin.math.abs(target - sectionPager.currentPage) > 1) {
+                    // 跨多个频道（如推荐→影视）直接到位：animateScrollToPage 会逐页经过，
+                    // 途中把每个中间频道都组合出来并触发它们的首次加载，是顶栏点选卡顿的主因；
+                    // 相邻频道仍走动画，保持原有的弹性观感。
+                    sectionPager.scrollToPage(target)
+                } else {
+                    // 和小米文件管理同一条：350ms 三次方减速，点 tab 与手滑一致。
+                    sectionPager.animateScrollToPage(
+                        target,
+                        animationSpec = TeakPageSwitchSpec(),
+                    )
+                }
             } finally {
                 programmatic = false
             }
