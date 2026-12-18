@@ -1,6 +1,7 @@
 package app.islet.client.infra.bili.mapper
 
 import app.islet.client.core.model.user.QrState
+import app.islet.client.infra.bili.sponsorHashPrefix
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -141,12 +142,28 @@ class RemainingResponseMapperTest {
 
     @Test fun sponsorSegmentsFilterInvalidRangesAndKeepOriginalMilliseconds() {
         val segments = mapSponsorSegments("""[{}, {"segment":[1.25,2.5],"category":"sponsor"},
-            {"segment":[3,3]},{"segment":[1]}]""")
+            {"segment":[3,3]},{"segment":[1]}]""", "BV1test")
         assertEquals(1, segments.size)
         assertEquals(1250L, segments.single().startMs)
         assertEquals(2500L, segments.single().endMs)
         assertEquals("skip", segments.single().actionType)
         assertEquals(7L to "7人", mapVideoOnline(JSONObject("""{"count":7,"total":"7人"}""")))
+    }
+
+    @Test fun sponsorHashPrefixMatchesLiveServerSample() {
+        // 社区服务端实测：BV1bY4y1v7Mb 的片段在 /api/skipSegments/7520。
+        assertEquals("7520", sponsorHashPrefix("BV1bY4y1v7Mb"))
+    }
+
+    @Test fun hashedSponsorSegmentsKeepOnlyRequestedVideo() {
+        val segments = mapSponsorSegments("""[{"videoID":"BV1other","segments":[
+            {"segment":[0,1],"UUID":"a"}]},
+            {"videoID":"BV1test","segments":[{"segment":[2.5,4],"category":"sponsor",
+            "actionType":"skip","UUID":"b"}]}]""", "BV1test")
+        assertEquals(1, segments.size)
+        assertEquals(2500L, segments.single().startMs)
+        assertEquals(4000L, segments.single().endMs)
+        assertEquals("b", segments.single().uuid)
     }
     @Test fun progressiveFallbackCdnSampleAndCloudResumeUseOriginalFieldPaths() {
         assertEquals("first", readProgressiveFallback(JSONObject("""{"durl":[{"url":"first"},{"url":"second"}]}""")))

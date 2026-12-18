@@ -39,27 +39,41 @@ internal fun mapSubtitleCues(text: String): List<SubtitleCue> {
     }
 }
 
-internal fun mapSponsorSegments(text: String): List<SponsorSegment> {
+/**
+ * 单个视频查询返回片段数组；哈希前缀查询返回 `[{videoID, segments}]`，
+ * 且前缀会撞上其它视频，必须按 bvid 过滤。两种格式都认，自建服务端不必改协议。
+ */
+internal fun mapSponsorSegments(text: String, bvid: String): List<SponsorSegment> {
     val array = JSONArray(text)
     return buildList {
         for (i in 0 until array.length()) {
             val obj = array.optJSONObject(i) ?: continue
-            val segment = obj.optJSONArray("segment") ?: continue
-            if (segment.length() < 2) continue
-            val start = (segment.optDouble(0, 0.0) * 1000.0).toLong()
-            val end = (segment.optDouble(1, 0.0) * 1000.0).toLong()
-            if (end <= start) continue
-            add(
-                SponsorSegment(
-                    startMs = start,
-                    endMs = end,
-                    category = obj.optString("category"),
-                    actionType = obj.optString("actionType", "skip"),
-                    uuid = obj.optString("UUID"),
-                ),
-            )
+            val nested = obj.optJSONArray("segments")
+            if (nested != null) {
+                if (obj.s("videoID") != bvid) continue
+                addAll(nested.toSponsorSegments())
+            } else {
+                obj.toSponsorSegment()?.let(::add)
+            }
         }
     }
+}
+
+private fun JSONArray.toSponsorSegments(): List<SponsorSegment> = objects().mapNotNull { it.toSponsorSegment() }
+
+private fun JSONObject.toSponsorSegment(): SponsorSegment? {
+    val segment = optJSONArray("segment") ?: return null
+    if (segment.length() < 2) return null
+    val start = (segment.optDouble(0, 0.0) * 1000.0).toLong()
+    val end = (segment.optDouble(1, 0.0) * 1000.0).toLong()
+    if (end <= start) return null
+    return SponsorSegment(
+        startMs = start,
+        endMs = end,
+        category = optString("category"),
+        actionType = optString("actionType", "skip"),
+        uuid = optString("UUID"),
+    )
 }
 
 internal fun mapCdnSampleUrl(data: JSONObject, isMcdnResource: (String) -> Boolean): String? {

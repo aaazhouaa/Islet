@@ -4,6 +4,14 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-18 空降助手切换社区服务端 + 小窗播放摘出最近任务
+
+- **跳过广告不生效的根因**：原 BilibiliSponsorBlock 服务端 `bsbsb.top` 已于 2026-12-04 因合规通知停服，`/api/**` 全部返回 nginx 404；旧请求拿到非成功响应后按空片段处理，自动跳过与提示条都不会出现。
+- **服务端切换**：`sponsorSegments` 改用社区继任节点 `bsb.prts.cc`（主）与 `bsb.mugendaimewtype.com`（备），按 BVID 的 SHA-256 前 4 位请求 `/api/skipSegments/{hash}`；404 视为无标注并缓存空结果，网络错误/5xx 不写缓存，服务端恢复后重进视频可再试。
+- **响应解析**：`mapSponsorSegments` 同时接受旧的片段数组和哈希接口的 `[{videoID, segments}]`，并按请求的 bvid 过滤（哈希前缀会带出同前缀的其它视频）；类别、左闭右开与时长过滤规则不变。
+- **小窗任务卡片**：`VideoActivity.onPictureInPictureModeChanged` 进入画中画时调用 `ActivityManager.AppTask.setExcludeFromRecents(true)`，把本应用任务从最近任务摘掉；展开或关闭小窗时按进入前的任务 id 恢复，避免小窗常驻桌面时最近任务里还留一张可重复打开的应用卡片。
+- **验证**：`./gradlew :infra:bili:testDebugUnitTest` 通过（含 `sponsorHashPrefixMatchesLiveServerSample`、`hashedSponsorSegmentsKeepOnlyRequestedVideo`）；`:app:compileDebugKotlin` 通过；容器无设备，未做装机验证，PiP 任务卡片行为需在真机上手动确认。
+
 ## 2026-12-10 播放状态覆盖层分阶段显示 + 失败重试
 
 - **问题**：覆盖层把 ExoPlayer 的 `Idle` 与 `Buffering` 一起当作「正在缓冲」，播放器报错回到 `STATE_IDLE` 后「正在缓冲...」常驻；页面内没有重试入口，过期重取 3 次用尽后只能退出重进。

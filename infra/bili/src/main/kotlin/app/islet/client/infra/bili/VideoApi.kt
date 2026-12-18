@@ -254,27 +254,42 @@ internal suspend fun BiliApiContext.danmakuXml(cid: Long): List<DanmakuItem> = w
 }
 
 /**
- * 空降助手：从 BilibiliSponsorBlock 公共 API 拉取当前视频的片段。
- * 只在视频页进入时请求一次，结果缓存在内存里，不参与每帧逻辑。
+ * 空降助手：从 BilibiliSponsorBlock 社区服务端拉取当前视频的片段。
+ * 原 bsbsb.top 已于 2026-12 停服，这里改用社区继任节点；只在视频页进入时请求一次，
+ * 结果缓存在内存里，不参与每帧逻辑。查询用 BVID 的 SHA-256 前缀，服务端无法直接得知在看哪个视频。
  */
+private val SPONSOR_API_HOSTS = listOf("https://bsb.prts.cc", "https://bsb.mugendaimewtype.com")
+
+internal fun sponsorHashPrefix(bvid: String): String {
+    val digest = MessageDigest.getInstance("SHA-256").digest(bvid.toByteArray(Charsets.UTF_8))
+    return digest.take(2).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+}
 
 internal suspend fun BiliApiContext.sponsorSegments(bvid: String): List<SponsorSegment> = withContext(Dispatchers.IO) {
     if (bvid.isBlank()) return@withContext emptyList()
     sponsorSegments.get(bvid)?.let { return@withContext it }
-    val result = cancellableCatching {
-        val request = Request.Builder()
-            .url("https://www.bsbsb.top/api/skipSegments?videoID=$bvid")
-            .header("User-Agent", UA)
-            .get()
-            .build()
-        val text = http.await(request).use { response ->
-            if (!response.isSuccessful) return@cancellableCatching emptyList()
-            response.body?.string().orEmpty()
-        }
-        mapSponsorSegments(text)
-    }.getOrDefault(emptyList())
-    sponsorSegments.put(bvid, result)
-    result
+    val hash = sponsorHashPrefix(bvid)
+    var result: List<SponsorSegment>? = null
+    for (host in SPONSOR_API_HOSTS) {
+        result = cancellableCatching {
+            val request = Request.Builder()
+                .url("$host/api/skipSegments/$hash")
+                .header("User-Agent", UA)
+                .get()
+                .build()
+            http.await(request).use { response ->
+                when {
+                    response.isSuccessful -> mapSponsorSegments(response.body?.string().orEmpty(), bvid)
+                    // 404 = 该视频没有社区标注；缓存空结果，不必每次重新问。
+                    response.code == 404 -> emptyList()
+                    else -> null
+                }
+            }
+        }.getOrNull()
+        if (result != null) break
+    }
+    // 网络失败不写缓存：服务端恢复后重新进入视频还能再试一次。
+    result?.also { sponsorSegments.put(bvid, it) }.orEmpty()
 }
 
 internal suspend fun BiliApiContext.sendDanmaku(
