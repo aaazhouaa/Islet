@@ -7,9 +7,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.islet.client.core.domain.SearchFilterState
+import com.aritxonly.teak.common.chrome.TeakTopGlassButton
 import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.TeakGlassIconButton
 import com.aritxonly.teak.common.navigation.TeakMorphMenuAnchor
 import com.aritxonly.teak.common.navigation.TeakPagerTabs
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -52,18 +51,14 @@ internal fun ResultsTabHeader(
             // 打开交给外部状态 effect：宿主窗口要先组合好，形变起点才有效。
             autoOpen = false,
         ) { onClick ->
-            TeakGlassIconButton(
-                onClick = onClick,
-                size = 40.dp,
-                backdrop = LocalTeakBackdrop.current,
-            ) {
-                FunnelGlyph()
-            }
+            // 与搜索态返回键同一套顶栏按钮：紧凑竖屏 44dp、普通 40dp，经典样式只留图标。
+            TeakTopGlassButton(onClick = onClick) { FunnelGlyph() }
         }
     }
 }
 
 @Composable
 internal fun FunnelGlyph() {
-    AppGlyph(MiuixIcons.Filter, MiuixTheme.colorScheme.onBackgroundVariant, size = 17.dp)
+    // 顶栏动作图标统一 22dp，视觉尺寸与返回箭头一致。
+    AppGlyph(MiuixIcons.Filter, MiuixTheme.colorScheme.onBackgroundVariant, size = 22.dp)
 }
