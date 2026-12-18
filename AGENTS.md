@@ -202,6 +202,7 @@ infra:playback         ExoPlayer 适配、后台播放 Service、媒体通知、
 | `AppGraph.pendingXxx` | 隐式传参，少写一行就打开空白页。新代码禁止使用 |
 | R8 fullMode | `android.enableR8.fullMode=true`；反射/序列化相关改动要在 release 构建下验证 |
 | 浮层玻璃自采样 | 画在播放器/录制层之上的浮层（如全屏评论面板）若继续读 Activity 根部的 `LayerBackdrop`，`RenderNode` 会形成「底片里包含采样方」的自引用，`prepareTreeImpl` 递归到栈溢出直接 SIGSEGV。当前解法是面板内 `LocalTeakBackdrop provides null`（玻璃退化为平面底）；更好的解法是把浮层挂到 `layerBackdrop` 录制层之外 |
+| 画中画期间不要排除主任务 | `AppTask.setExcludeFromRecents(true)` 只给任务根 Intent 打 `FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS`，而 `RecentTasks#isInVisibleRange` 只保留「最近可见」的排除任务。如果把主任务也摘掉，小窗里主任务在桌面之下且全部页面已停止，切到别的 App 时 `trimInactiveRecentTasks()` 会把它裁掉，`ActivityTaskSupervisor#onRecentTaskRemoved` 随即 `removeTaskById` 销毁主任务，`Task#removeActivities` 里的 `clearPinnedTaskIfNeed()` 再把画中画根任务一起移除——小窗和 App 一起消失。只能排除画中画自己的任务（且带 `CATEGORY_LAUNCHER` 的主任务必须跳过）；主任务卡片本身是正常最近任务项 |
 | 测试稀疏 | 不再成立：当前 260 个测试类（`infra` 70 / `core` 74 / `app` 65 / `feature` 21 / `danmaku-engine` 21 / `TeakUI` 12）。真正的风险变成**装机行为验收**：大量 P1–P4 任务只做了“局部验证”，见 `docs/REFACTOR_COMPLETION_AUDIT.md` |
 
 ---
@@ -287,4 +288,6 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-08 | 长视频地址过期自动续播：403 改为读取 cause 的 HTTP 状态码 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-10 | 播放状态覆盖层分阶段显示（加载/缓冲/失败原因 + 重试） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-18 | 空降助手切换社区服务端 + 小窗播放摘出最近任务 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-18 | 「我的」头图支持本地更换 + 关于页开发者/贡献者两列排布 + 关于页群组文案与帮助中心入口调整 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-18 | 移除小窗期间对最近任务的改动：不再排除任何任务，避免主任务被裁剪后连带移除小窗 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-18 | 搜索结果筛选按钮左移对齐返回键 + 版本 1.1.3 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

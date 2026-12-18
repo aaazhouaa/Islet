@@ -34,6 +34,7 @@ private fun openSettingsDestination(context: ComponentActivity, destination: Set
         SettingsDestination.Changelog -> navigateToChangelog(context)
         SettingsDestination.Help -> navigateToHelp(context)
         SettingsDestination.Credits -> navigateToCredits(context)
+        SettingsDestination.UpstreamProject -> openSettingsWebLink(context, "https://github.com/QxTeak/bdFun")
         SettingsDestination.Project -> openSettingsWebLink(context, "https://github.com/aaazhouaa/Islet")
         SettingsDestination.Logs -> openLogs(context)
         SettingsDestination.LivePreview -> navigateToLiveRoom(context)

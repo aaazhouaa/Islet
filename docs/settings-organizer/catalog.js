@@ -934,7 +934,19 @@ window.SETTINGS_CATALOG = [
         ]
       },
       {
-        "title": "开发者",
+        "title": "原项目",
+        "settings": [
+          {
+            "pref_name": "upstream_project",
+            "type": "action",
+            "title": "原项目地址",
+            "storage": "none",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "title": "原项目开发者和贡献者",
         "settings": [
           {
             "pref_name": "developer_aritx",
@@ -949,12 +961,7 @@ window.SETTINGS_CATALOG = [
             "title": "Teak",
             "storage": "none",
             "default": ""
-          }
-        ]
-      },
-      {
-        "title": "贡献者",
-        "settings": [
+          },
           {
             "pref_name": "contributor_xubu",
             "type": "developer",
@@ -1003,14 +1010,14 @@ window.SETTINGS_CATALOG = [
           {
             "pref_name": "discussion",
             "type": "action",
-            "title": "加入 Telegram 群组",
+            "title": "加入原项目 Telegram 群组",
             "storage": "none",
             "default": ""
           },
           {
             "pref_name": "qq_group",
             "type": "action",
-            "title": "加入 QQ 群聊",
+            "title": "加入原项目 QQ 群",
             "storage": "none",
             "default": ""
           },
@@ -1031,7 +1038,7 @@ window.SETTINGS_CATALOG = [
           {
             "pref_name": "project",
             "type": "action",
-            "title": "项目地址",
+            "title": "当前项目地址",
             "storage": "none",
             "default": ""
           }

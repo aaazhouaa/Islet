@@ -1,12 +1,10 @@
 package app.islet.client.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -95,36 +93,22 @@ private fun HelpFeedbackRow() {
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "请加入 Telegram 群组，或在 GitHub 上提交 Issue。",
+            text = "请加入 Telegram 群组。",
             color = colors.onBackgroundVariant,
             fontSize = 13.sp,
             lineHeight = 19.sp,
         )
         Spacer(Modifier.height(8.dp))
-        Row {
-            Text(
-                text = "Telegram 群组",
-                color = colors.primary,
-                fontSize = 13.sp,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .clickable(interactionSource = null, indication = null) {
-                        open("https://t.me/+tQrDYf-hb702ZjM1")
-                    }
-                    .padding(horizontal = 6.dp, vertical = 3.dp),
-            )
-            Spacer(Modifier.width(10.dp))
-            Text(
-                text = "GitHub Issue",
-                color = colors.primary,
-                fontSize = 13.sp,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .clickable(interactionSource = null, indication = null) {
-                        open("https://github.com/aaazhouaa/Islet")
-                    }
-                    .padding(horizontal = 6.dp, vertical = 3.dp),
-            )
-        }
+        Text(
+            text = "Telegram 群组",
+            color = colors.primary,
+            fontSize = 13.sp,
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .clickable(interactionSource = null, indication = null) {
+                    open("https://t.me/+tQrDYf-hb702ZjM1")
+                }
+                .padding(horizontal = 6.dp, vertical = 3.dp),
+        )
     }
 }

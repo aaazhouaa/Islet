@@ -17,7 +17,8 @@ internal fun DeveloperRow(
     onOpen: (String) -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
-    top.yukonga.miuix.kmp.preference.ArrowPreference(
+    // 成员行不需要「可进入下一页」的右箭头，只用普通组件保持头像 + 名字的点击。
+    top.yukonga.miuix.kmp.basic.BasicComponent(
         title = name,
         startAction = {
             androidx.compose.foundation.Image(

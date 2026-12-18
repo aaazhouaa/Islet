@@ -23,9 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -144,10 +141,7 @@ private fun UpdateVersionHeader(current: String, state: UpdateUiState) {
     val colors = MiuixTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(top = 44.dp, bottom = 64.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(buildAnnotatedString {
-            append("BL")
-            withStyle(SpanStyle(color = colors.primary)) { append("Fun") }
-        }, fontSize = 52.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+        Text("Islet", fontSize = 52.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
             color = colors.onSurface, modifier = Modifier.padding(vertical = 16.dp))
         Spacer(Modifier.height(24.dp))
         Text(state.release?.version?.name ?: current.removeSuffix("-debug"), fontSize = 16.sp,

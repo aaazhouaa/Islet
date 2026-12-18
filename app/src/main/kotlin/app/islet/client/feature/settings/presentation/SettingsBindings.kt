@@ -120,6 +120,7 @@ open class SettingsBindings internal constructor(
     override var termsAckedVersion: String by projection.property("termsAckedVersionState", { controller.termsAckedVersion }, { controller.termsAckedVersion = it })
     override var lastSeenVersion: String by projection.property("lastSeenVersionState", { controller.lastSeenVersion }, { controller.lastSeenVersion = it })
     override var splashWallpaper: String by projection.property("splashWallpaperState", { controller.splashWallpaper }, { controller.splashWallpaper = it })
+    override var mineBanner: String by projection.property("mineBannerState", { controller.mineBanner }, { controller.mineBanner = it })
     override var loudnessEq: Boolean by projection.property("loudnessEqState", { controller.loudnessEq }, { controller.loudnessEq = it })
     override var resumePlayback: Boolean by projection.property("resumePlaybackState", { controller.resumePlayback }, { controller.resumePlayback = it })
     override var backgroundPip: Boolean by projection.property("backgroundPipState", { controller.backgroundPip }, { controller.backgroundPip = it })

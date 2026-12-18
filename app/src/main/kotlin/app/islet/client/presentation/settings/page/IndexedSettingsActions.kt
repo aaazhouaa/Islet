@@ -37,6 +37,7 @@ private fun SettingsDestinationAction(entry: Setting, runtime: SettingsPageRunti
         "qq_group" -> SettingsDestination.QqGroup
         "help" -> SettingsDestination.Help
         "credits" -> SettingsDestination.Credits
+        "upstream_project" -> SettingsDestination.UpstreamProject
         "project" -> SettingsDestination.Project
         "live_preview" -> SettingsDestination.LivePreview
         "logs" -> SettingsDestination.Logs

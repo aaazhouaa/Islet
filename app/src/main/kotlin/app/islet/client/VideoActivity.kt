@@ -47,37 +47,7 @@ class VideoActivity : OneTakeExitActivity() {
     private var pipBoundsJob: kotlinx.coroutines.Job? = null
     /** 小窗里的按钮跟着播放状态走；退出小窗就停。 */
     private var pipParamsJob: kotlinx.coroutines.Job? = null
-    /** 小窗期间被摘出最近任务的任务 id；展开或关闭小窗时按它恢复。 */
-    private var pipExcludedTaskIds: List<Int> = emptyList()
 
-    /**
-     * 小窗本身已在桌面常驻，最近任务里再留一张应用卡片只会让用户误以为开了两个页面。
-     * 进入小窗时把所有本应用任务摘出最近任务，退出时恢复。
-     */
-    private fun updatePipRecentsExclusion(exclude: Boolean) {
-        val manager = getSystemService(android.app.ActivityManager::class.java) ?: return
-        if (exclude) {
-            val tasks = runCatching { manager.appTasks }.getOrNull().orEmpty()
-            if (tasks.isEmpty()) return
-            pipExcludedTaskIds = tasks.mapNotNull { runCatching { it.taskInfo?.taskId }.getOrNull() }
-            runCatching { tasks.forEach { it.setExcludeFromRecents(true) } }
-            return
-        }
-        val ids = pipExcludedTaskIds
-        pipExcludedTaskIds = emptyList()
-        runCatching {
-            manager.appTasks.forEach { task ->
-                val id = runCatching { task.taskInfo?.taskId }.getOrNull()
-                if (id != null && id in ids) task.setExcludeFromRecents(false)
-            }
-        }
-        // 系统可能在展开时重建了任务，至少把当前任务恢复，避免下次还从最近任务里消失。
-        runCatching {
-            manager.appTasks.firstOrNull {
-                runCatching { it.taskInfo?.taskId }.getOrNull() == taskId
-            }?.setExcludeFromRecents(false)
-        }
-    }
 
     /**
      * 小窗期间只刷新参数（按钮图标 + 宽高比），不改渲染树。
@@ -315,7 +285,6 @@ class VideoActivity : OneTakeExitActivity() {
         pipMode = isInPictureInPictureMode
         val pages = AppGraph.pictureInPicturePages
         if (isInPictureInPictureMode) {
-            updatePipRecentsExclusion(true)
             // 记住从小窗进入时的播放器状态：手动入口与自动 PiP（onUserLeaveHint）都汇聚到这里。
             pipOriginFullscreen = PlayerUiState.fullscreen
             pipSourceRect = VideoPageBus.playerRect.toSourceRectHint()
@@ -330,7 +299,6 @@ class VideoActivity : OneTakeExitActivity() {
         pipParamsJob = null
         pipBoundsJob?.cancel()
         pipBoundsJob = null
-        updatePipRecentsExclusion(false)
         // 展开小窗（页面仍 STARTED，区别于点关闭时的 CREATED）：交回进入前的半屏/全屏。
         // 页面级 fullscreen 要当场写回：展开后的生命周期回调仍按它判断要不要锁竖屏；
         // 只靠页面重组不够，那之前 onConfigurationChanged 会把窗口锁回竖屏。

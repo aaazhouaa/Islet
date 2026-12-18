@@ -89,7 +89,8 @@ class JsonSettingsIndexCodecTest {
         // 同日新增「全屏显示快捷按钮」（+1），总数 83。
         // 2026-12-01：新增「自定义主题色」设置项（+1），总数 84。
         // 2026-12-08：新增「屏蔽充电视频」设置项。
-        assertEquals(88, index.settings.size)
+        // 2026-12-18：关于页新增「原项目地址」，总数 89。
+        assertEquals(89, index.settings.size)
         assertEquals("switch", index.settings.getValue("adaptive_buffering").type)
     }
 }

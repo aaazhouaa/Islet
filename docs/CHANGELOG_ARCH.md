@@ -4,6 +4,20 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-18 「我的」头图支持本地更换 + 关于页成员两列排布
+
+- **我的页头图**：`MineHero` 新增本地自定义背景：点击整块头图（卡片上沿的重叠区域由卡片自己接）走系统图片选择器，URI 存到新增的 `AppearanceSettings.mineBanner`（pref 键 `mine_banner`），Coil 解码后替代账号网络头图；长按已自定义的头图清空并 Toast「已恢复默认头图」。未设置时行为与原来一致，加载失败回退账号头图。
+- **关于页成员**：`SettingsIndexedGroup` 对全部 `type=developer` 的分组按每行两名排列（`chunked(2)`），「原项目开发者和贡献者」现在是 AritxOnly/Teak 一行、xu-bu/maochenyu-me 一行；成员行改用 `BasicComponent`（头像 + 名字整行点击），不再显示右箭头；其它分组仍是一行一项。
+- **文案/入口**：关于页群组入口改为「加入原项目 Telegram 群组」「加入原项目 QQ 群」；帮助中心反馈行删除 GitHub Issue 链接，只保留 Telegram 群组。
+- **验证**：`:app:testDebugUnitTest --tests "app.islet.client.feature.settings.application.SettingsRoundTripTest"`（含新增 `mineBanner` 用例）通过；`:app:assembleDebug` 通过。真机未验证：头图点选/长按、两列宽度与换行观感。
+
+## 2026-12-18 移除小窗期间对最近任务的改动（主任务被裁剪导致小窗与 App 一起消失）
+
+- **现象**：进入系统画中画后切到别的 App，本应用界面与小窗一起消失（用户报「闪退」）。
+- **根因**：`AppTask.setExcludeFromRecents(true)` 只是给任务根 Intent 打 `FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS`（AOSP `AppTaskImpl#setExcludeFromRecents`），而 `RecentTasks#isInVisibleRange` 只保留「最近可见的」排除任务；原实现把 `getAppTasks()` 返回的**所有**任务都摘掉，其中包括主任务。主任务在小窗期间位于桌面之下、所有页面已停止，`getTopVisibleActivity()` 为 null，一旦 `trimInactiveRecentTasks()`（任何新任务进入最近任务、即用户切到别的 App 时触发）跑一遍就被判为出界 → `ActivityTaskSupervisor#onRecentTaskRemoved(wasTrimmed=true)` 调 `removeTaskById(..., "recent-task-trimmed")` 把主任务整棵销毁；`Task#removeActivities` 先走 `clearPinnedTaskIfNeed()`，于是 `mChildPipActivity` 所在的画中画根任务也被 `removeRootTask` 移除。
+- **处理**：删除 `VideoActivity` 里的 `updatePipRecentsExclusion` 与两处调用，最近任务完全交给系统处理；不再碰任何任务的 `setExcludeFromRecents`，主任务不会被裁剪，也就不会连带移除画中画任务。
+- **验证**：`:app:compileDebugKotlin` 通过；容器无设备，未做装机验证（需真机：小窗 → 切到其它 App → 小窗与主页面都应在、点击可返回；展开/关闭小窗后主任务仍能从最近任务进入）。
+
 ## 2026-12-18 搜索结果筛选按钮左移对齐返回键 + 版本 1.1.3
 
 - **筛选按钮与 Tab 行**：搜索结果顶栏整行缩进到搜索框范围——漏斗图标左缘与搜索框左缘对齐，Tabs 在搜索框宽度内居中、右端不超出框缘；宽屏单行搜索的 header 挂在搜索框右侧动作区，保持原靠右布局。漏斗改用顶栏动作按钮 `TeakTopGlassButton`（紧凑竖屏 44dp / 其余 40dp，经典样式只留图标）与 22dp 图标；搜索框左右边界抽成 `homeSearchFieldBounds()`，与顶栏共用同一套边距，经典样式下 Tabs 再让出漏斗按钮位。
@@ -15,7 +29,7 @@
 - **跳过广告不生效的根因**：原 BilibiliSponsorBlock 服务端 `bsbsb.top` 已于 2026-12-04 因合规通知停服，`/api/**` 全部返回 nginx 404；旧请求拿到非成功响应后按空片段处理，自动跳过与提示条都不会出现。
 - **服务端切换**：`sponsorSegments` 改用社区继任节点 `bsb.prts.cc`（主）与 `bsb.mugendaimewtype.com`（备），按 BVID 的 SHA-256 前 4 位请求 `/api/skipSegments/{hash}`；404 视为无标注并缓存空结果，网络错误/5xx 不写缓存，服务端恢复后重进视频可再试。
 - **响应解析**：`mapSponsorSegments` 同时接受旧的片段数组和哈希接口的 `[{videoID, segments}]`，并按请求的 bvid 过滤（哈希前缀会带出同前缀的其它视频）；类别、左闭右开与时长过滤规则不变。
-- **小窗任务卡片**：`VideoActivity.onPictureInPictureModeChanged` 进入画中画时调用 `ActivityManager.AppTask.setExcludeFromRecents(true)`，把本应用任务从最近任务摘掉；展开或关闭小窗时按进入前的任务 id 恢复，避免小窗常驻桌面时最近任务里还留一张可重复打开的应用卡片。
+- **小窗任务卡片**：`VideoActivity` 在进入画中画时调 `ActivityManager.AppTask.setExcludeFromRecents(true)`（展开或关闭小窗时恢复），避免小窗常驻桌面时最近任务里还留一张可重复打开的应用卡片。**该做法已于同日回退**：它会让系统在主任务被最近任务裁剪时把主任务与画中画任务一起移除，见上方「回退」检查点。
 - **验证**：`./gradlew :infra:bili:testDebugUnitTest` 通过（含 `sponsorHashPrefixMatchesLiveServerSample`、`hashedSponsorSegmentsKeepOnlyRequestedVideo`）；`:app:compileDebugKotlin` 通过；容器无设备，未做装机验证，PiP 任务卡片行为需在真机上手动确认。
 
 ## 2026-12-10 播放状态覆盖层分阶段显示 + 失败重试

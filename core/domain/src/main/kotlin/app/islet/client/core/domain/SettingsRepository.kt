@@ -39,6 +39,8 @@ interface AppearanceSettings {
     var vibrationEnabled: Boolean
     var commentFontScale: Float
     var splashWallpaper: String
+    /** 「我的」页头图的自定义本地图片 URI；空串表示沿用账号的网络头图。 */
+    var mineBanner: String
     var fontScale: Float
     fun isScrollTopPageEnabled(page: String): Boolean
     fun setScrollTopPageEnabled(page: String, enabled: Boolean)

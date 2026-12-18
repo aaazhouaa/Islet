@@ -151,16 +151,36 @@ internal fun SettingsIndexedGroup(group: SettingsGroup, session: SettingsBrowser
         return
     }
     SettingsIndexGroupCard(group.title, aboutProgress) {
-        group.settings.forEach { setting ->
-            key(setting.prefName) {
-                val highlight = session.navigation.highlight == setting.prefName
-                val requester = remember { BringIntoViewRequester() }
-                LaunchedEffect(highlight) { if (highlight) { withFrameNanos { }; requester.bringIntoView() } }
-                Column(Modifier.bringIntoViewRequester(requester).then(
-                    if (highlight) Modifier.background(MiuixTheme.colorScheme.primary.copy(alpha = .1f)) else Modifier)) {
-                    IndexedSettingComponent(setting, values[setting.prefName], runtime, controller)
+        // 开发者/贡献者按两名一行排列；其余设置仍是一行一项。
+        if (group.settings.size > 1 && group.settings.all { it.type == "developer" }) {
+            group.settings.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth()) {
+                    pair.forEach { setting ->
+                        Box(Modifier.weight(1f)) {
+                            SettingsIndexedCell(setting, session, values, runtime, controller)
+                        }
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
+            return@SettingsIndexGroupCard
+        }
+        group.settings.forEach { setting ->
+            SettingsIndexedCell(setting, session, values, runtime, controller)
+        }
+    }
+}
+
+@Composable
+private fun SettingsIndexedCell(setting: Setting, session: SettingsBrowserSession, values: Map<String, SettingValue>,
+    runtime: SettingsPageRuntime, controller: IndexedSettingsStateHolder) {
+    key(setting.prefName) {
+        val highlight = session.navigation.highlight == setting.prefName
+        val requester = remember { BringIntoViewRequester() }
+        LaunchedEffect(highlight) { if (highlight) { withFrameNanos { }; requester.bringIntoView() } }
+        Column(Modifier.bringIntoViewRequester(requester).then(
+            if (highlight) Modifier.background(MiuixTheme.colorScheme.primary.copy(alpha = .1f)) else Modifier)) {
+            IndexedSettingComponent(setting, values[setting.prefName], runtime, controller)
         }
     }
 }
