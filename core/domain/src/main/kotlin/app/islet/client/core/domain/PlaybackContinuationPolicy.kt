@@ -23,9 +23,9 @@ enum class PlaybackContinuation {
  *
  * - 单集循环：一直重播当前集；
  * - 列表循环：先播完当前稿件的分 P，再进合集的下一集；合集放到最后一集后
- *   回到合集第一集重新循环（不会跳回来源列表，也不重播分 P）；
- * - 不循环：只接着播同一稿件的分 P（同一稿件不算“下一个视频”），
- *   合集属于别的稿件，不能插队，直接回到来源列表。
+ *   回到合集第一集重新循环；都不是合集/分 P 时才接来源列表里的下一条；
+ * - 不循环：只接着播同一稿件的分 P（同一稿件不算“下一个视频”）；
+ *   最后一 P 或单 P 视频播完就停在播完状态，不跳到来源列表。
  *
  * @param hasNextPage 分 P 或合集里还有下一项
  * @param hasNextPart 下一项仍是同一稿件的分 P（合集条目不算）
@@ -49,7 +49,6 @@ fun playbackContinuation(
     }
     else -> when {
         autoPlayNext && hasNextPart -> PlaybackContinuation.NextPage
-        autoPlayNext && hasNextInQueue -> PlaybackContinuation.NextInQueue
         else -> PlaybackContinuation.Stop
     }
 }

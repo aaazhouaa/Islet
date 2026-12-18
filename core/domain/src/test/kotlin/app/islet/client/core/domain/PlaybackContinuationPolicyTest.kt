@@ -51,16 +51,20 @@ class PlaybackContinuationPolicyTest {
     }
 
     @Test
-    fun noLoopGoesToQueueInsteadOfCollection() {
-        // 不循环：视频属于合集（下一项是合集里的别的稿件）时不能插队，走来源列表。
-        assertEquals(
-            PlaybackContinuation.NextInQueue,
-            playbackContinuation(0, autoPlayNext = true, hasNextPage = true, hasNextPart = false, hasNextInQueue = true, hasCollection = true),
-        )
-        // 合集且来源列表也没了 → 停，不回合集开头（回合集开头只属于列表循环）。
+    fun noLoopStopsAtTheEndInsteadOfQueue() {
+        // 不循环：视频播完就停在播完状态，不跳到来源列表（合集/单 P / 多 P 都一样）。
         assertEquals(
             PlaybackContinuation.Stop,
-            playbackContinuation(0, autoPlayNext = true, hasNextPage = false, hasNextPart = false, hasNextInQueue = false, hasCollection = true),
+            playbackContinuation(0, autoPlayNext = true, hasNextPage = true, hasNextPart = false, hasNextInQueue = true, hasCollection = true),
+        )
+        assertEquals(
+            PlaybackContinuation.Stop,
+            playbackContinuation(0, autoPlayNext = true, hasNextPage = false, hasNextPart = false, hasNextInQueue = true, hasCollection = false),
+        )
+        // 播到最后一 P 也不破例：最后一 P 后面就算挂着队列也不走。
+        assertEquals(
+            PlaybackContinuation.Stop,
+            playbackContinuation(0, autoPlayNext = true, hasNextPage = false, hasNextPart = false, hasNextInQueue = true, hasCollection = true),
         )
     }
 
