@@ -53,7 +53,7 @@ internal fun GridVideoContent(
         label = "grid_undo_fade",
     )
 
-    Column(modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 7.dp, bottom = 8.dp)) {
+    Column(modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 7.dp, bottom = 3.dp)) {
         Box(Modifier.fillMaxWidth()) {
             // 撤销态保留整块正常文字（透明）占位，卡片高度和正常态逐像素一致，
             // 不会因为 UP 行被替换成固定高度而缩卡。
