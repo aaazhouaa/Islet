@@ -124,7 +124,8 @@ internal suspend fun BiliApiContext.webRecommend(freshIndex: Int): List<VideoIte
             "fresh_idx" to freshIndex.toString(),
             "brush" to "0",
             "homepage_ver" to "1",
-            "ps" to "12",
+            // 10 条里通常混着 2 张广告卡，过滤后剩 8 条，正好一屏。
+            "ps" to "10",
         ),
         signed = true,
     )
@@ -159,7 +160,8 @@ internal suspend fun BiliApiContext.appRecommend(freshIndex: Int): List<VideoIte
             "network" to "wifi",
             "platform" to "android",
             "player_net" to "1",
-            "ps" to "12",
+            // 10 条里会混入竖屏短视频卡，过滤后约 8 条，正好一屏。
+            "ps" to "10",
             "pull" to if (freshIndex == 0) "true" else "false",
             "qn" to "32",
             "recsys_mode" to "0",
