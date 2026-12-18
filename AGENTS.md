@@ -202,7 +202,8 @@ infra:playback         ExoPlayer 适配、后台播放 Service、媒体通知、
 | `AppGraph.pendingXxx` | 隐式传参，少写一行就打开空白页。新代码禁止使用 |
 | R8 fullMode | `android.enableR8.fullMode=true`；反射/序列化相关改动要在 release 构建下验证 |
 | 浮层玻璃自采样 | 画在播放器/录制层之上的浮层（如全屏评论面板）若继续读 Activity 根部的 `LayerBackdrop`，`RenderNode` 会形成「底片里包含采样方」的自引用，`prepareTreeImpl` 递归到栈溢出直接 SIGSEGV。当前解法是面板内 `LocalTeakBackdrop provides null`（玻璃退化为平面底）；更好的解法是把浮层挂到 `layerBackdrop` 录制层之外 |
-| 画中画期间不要排除主任务 | `AppTask.setExcludeFromRecents(true)` 只给任务根 Intent 打 `FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS`，而 `RecentTasks#isInVisibleRange` 只保留「最近可见」的排除任务。如果把主任务也摘掉，小窗里主任务在桌面之下且全部页面已停止，切到别的 App 时 `trimInactiveRecentTasks()` 会把它裁掉，`ActivityTaskSupervisor#onRecentTaskRemoved` 随即 `removeTaskById` 销毁主任务，`Task#removeActivities` 里的 `clearPinnedTaskIfNeed()` 再把画中画根任务一起移除——小窗和 App 一起消失。只能排除画中画自己的任务（且带 `CATEGORY_LAUNCHER` 的主任务必须跳过）；主任务卡片本身是正常最近任务项。现行隐藏小窗期间卡片的做法不是排除任务，而是进小窗前结束同任务其它页面、让整个任务进 pinned（2026-12-19 检查点） |
+| 画中画期间不要排除主任务 | `AppTask.setExcludeFromRecents(true)` 只给任务根 Intent 打 `FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS`，而 `RecentTasks#isInVisibleRange` 只保留「最近可见」的排除任务。如果把主任务也摘掉，小窗里主任务在桌面之下且全部页面已停止，切到别的 App 时 `trimInactiveRecentTasks()` 会把它裁掉，`ActivityTaskSupervisor#onRecentTaskRemoved` 随即 `removeTaskById` 销毁主任务，`Task#removeActivities` 里的 `clearPinnedTaskIfNeed()` 再把画中画根任务一起移除——小窗和 App 一起消失。只能排除画中画自己的任务（且带 `CATEGORY_LAUNCHER` 的主任务必须跳过）；主任务卡片本身是正常最近任务项 |
+| 小窗期间不要结束同任务其它页面 | 想让小窗任务进 pinned（从而不进最近任务）必须让任务里只剩视频页；把首页等页面结束后，展开小窗按返回时下面已无页面，只能新建 `MainActivity`（带开屏动画，tab/滚动与导航栈全丢），用户看到的就是「重启软件」。PiliPlus 能兼得是因为整个 App 只有一个 Activity；Islet 的多 Activity 结构下「无卡片」与「返回时界面保留」不能兼得，2026-12-19 的「小窗即应用」尝试已回退 |
 | 测试稀疏 | 不再成立：当前 260 个测试类（`infra` 70 / `core` 74 / `app` 65 / `feature` 21 / `danmaku-engine` 21 / `TeakUI` 12）。真正的风险变成**装机行为验收**：大量 P1–P4 任务只做了“局部验证”，见 `docs/REFACTOR_COMPLETION_AUDIT.md` |
 
 ---
@@ -295,6 +296,6 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-19 | 首页搜索改为独立 SearchActivity（删除 shell 内搜索层与整页翻页进度） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 玻璃关闭时不再录制整页 backdrop，Miuix 原生玻璃跟随材质开关 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 合集当前集改用 cid + bvid 定位（多 P 集/稍后再看不再误报第一集）；详情加载失败不再无限转圈；多 P 集按合集位置排入选集顺序；连播目标不可见时 toast 后停住 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
-| 2026-12-19 | 小窗即应用任务：进小窗前结束同任务其它页面，最近任务不再显示应用卡片（对齐 PiliPlus） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 「我的」页移除头图，内容上移到设置按钮下方 20dp | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 播完不再跳来源列表：不循环时任何视频播完就停住（单 P 与最后一 P 一样），跨视频连播仅保留给列表循环 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-19 | 回退「小窗即应用」：小窗期间最近任务恢复显示应用卡片 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

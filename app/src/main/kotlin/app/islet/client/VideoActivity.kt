@@ -275,20 +275,6 @@ class VideoActivity : IsletActivity() {
     private fun exitVideoPage() =
         applyVideoExitPlayback(VideoPageBus.playerRect.toSourceRectHint()) { VideoPageBus.pauseFor(this) }
 
-    /**
-     * 结束视频页。
-     *
-     * 进小窗时同任务的其它页面都被结束了，展开小窗后视频页就是任务根；这时直接 finish
-     * 会退出 App，所以先拉起首页，返回键与退出入口都回到能继续浏览的位置。
-     * 进程里还有别的页面（小窗被系统放进子任务、主任务仍在）时不拉起，避免重复一份主界面。
-     */
-    internal fun finishVideoPage() {
-        if (!app.islet.client.playback.LiveActivities.hasOtherActivePage(this)) {
-            startActivity(android.content.Intent(this, MainActivity::class.java))
-        }
-        finish()
-    }
-
     /** 后台播放开启「默认画中画」时，用户离开 App 自动进画中画；退出视频页不触发。 */
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
@@ -407,15 +393,6 @@ class VideoActivity : IsletActivity() {
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 进小窗时同任务的其它页面都被结束了，展开小窗后视频页就是任务根：返回要先把首页
-        // 拉起来，否则 finish 会直接退出 App。注册得比 Compose 的 BackHandler 早，全屏退出、
-        // 弹层这些更靠内的返回仍优先消费。
-        onBackPressedDispatcher.addCallback(
-            this,
-            object : androidx.activity.OnBackPressedCallback(true) {
-                override fun handleOnBackPressed() = finishVideoPage()
-            },
-        )
         // 任何方式新开视频页，都先停掉后台播放器，避免两路声音。
         app.islet.client.ui.BackgroundPlayback.stopDetached()
         // 同理：旧视频页若还在画中画小窗里，新视频页打开时把它关掉。
