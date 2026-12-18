@@ -18,6 +18,7 @@ import app.islet.client.core.domain.fullscreenCommentPresentation
 import app.islet.client.data.Quality
 import app.islet.client.data.VideoPage
 import app.islet.client.data.SubtitleTrack
+import app.islet.client.playback.enterPictureInPictureAloneInTask
 import app.islet.client.playback.pictureInPictureParamsFor
 import app.islet.client.playback.toSourceRectHint
 import app.islet.client.feature.video.presentation.FullscreenActions
@@ -184,7 +185,7 @@ internal class VideoFullscreenActionBindings(
     private val onPictureInPicture: () -> Unit = {
         runCatching {
             if (android.os.Build.VERSION.SDK_INT >= 26) {
-                activity?.enterPictureInPictureMode(
+                activity?.enterPictureInPictureAloneInTask(
                     context.pictureInPictureParamsFor(
                         // 必须现场读一次：state 是上一次发布的值，刚出第一帧时可能还没带上解码尺寸，
                         // 拿它算宽高比会把竖屏视频开成 16:9 横窗，进小窗后才改回来。

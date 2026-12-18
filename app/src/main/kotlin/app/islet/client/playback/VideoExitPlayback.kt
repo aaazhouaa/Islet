@@ -12,19 +12,17 @@ internal fun VideoActivity.applyVideoExitPlayback(sourceRect: android.graphics.R
     if (!settings.continueAfterVideoExit) {
         BackgroundPlayback.cancelHandOff()
         pause()
-        finish()
+        finishVideoPage()
         return
     }
     BackgroundPlayback.startKeepAlive(this)
     if (settings.exitVideoControl == 0) {
-        val ok = runCatching {
-            enterPictureInPictureMode(
-                pictureInPictureParamsFor(AppGraph.backgroundPlayback.playbackSnapshot, sourceRect),
-            )
-        }.getOrDefault(false)
+        val ok = enterPictureInPictureAloneInTask(
+            pictureInPictureParamsFor(AppGraph.backgroundPlayback.playbackSnapshot, sourceRect),
+        )
         if (ok) return
     }
-    finish()
+    finishVideoPage()
 }
 
 /**
@@ -39,7 +37,7 @@ internal fun VideoActivity.tryEnterBackgroundPip(sourceRect: android.graphics.Re
     val session = BackgroundPlayback.state.value
     if (!session.active || !session.playback.playWhenReady) return
     runCatching {
-        enterPictureInPictureMode(
+        enterPictureInPictureAloneInTask(
             pictureInPictureParamsFor(AppGraph.backgroundPlayback.playbackSnapshot, sourceRect),
         )
     }

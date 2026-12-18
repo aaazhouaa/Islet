@@ -26,8 +26,14 @@ abstract class IsletActivity : ComponentActivity() {
         // 日志要先于依赖装配：装配期的失败也要留得下来。
         app.islet.client.data.LogCollector.init(applicationContext)
         AppGraph.ensure(applicationContext)
+        app.islet.client.playback.LiveActivities.add(this)
         applyWindowBackground()
         applyIdleOrientation()
+    }
+
+    override fun onDestroy() {
+        app.islet.client.playback.LiveActivities.remove(this)
+        super.onDestroy()
     }
 
     /**

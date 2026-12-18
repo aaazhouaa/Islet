@@ -11,6 +11,15 @@
 - **连带清理**：删掉 `AppearanceSettings.mineBanner`（`core:domain` 接口、`AppearanceSettingsStateHolder` 的 `mineBannerState` 与 `mine_banner` 读写、`SettingsBindings` 投影、`SettingsRoundTripTest` 用例）；用户已存的 `mine_banner` pref 值留在本地，不再读取。
 - **验证**：`:app:compileDebugKotlin`、`:app:testDebugUnitTest --tests "app.islet.client.feature.settings.application.SettingsRoundTripTest"` 通过；容器无设备，未做装机观感验证（需真机看资料卡与设置圆钮的 20dp 间距、宽屏两栏顶部对齐）。
 
+## 2026-12-19 小窗即应用任务：最近任务不再显示应用卡片（对齐 PiliPlus）
+
+- **现象**：进入系统画中画后，最近任务里仍有一张 Islet 卡片（首页）；参考项目 PiliPlus 同一操作下没有任何本应用卡片。
+- **根因**：系统只把处于 `WINDOWING_MODE_PINNED` 的任务排除在最近任务之外（`RecentTasks#isVisibleRecentTask`）。PiliPlus 是单 Activity 应用，小窗在任务根 Activity 上进入，整个任务切成 pinned；Islet 的视频页叠在 `MainActivity` 之上，进小窗时任务里未结束的页面多于一个，系统会另建一个 pinned 子任务装视频页（`RootWindowContainer#moveActivityToPinnedRootTask` 的 `singleActivity` 分支），原任务照常出现在最近任务。
+- **改动**：新增 `LiveActivities`（`app/.../playback/PictureInPictureEntry.kt`）登记进程内存活的应用内页面，`IsletActivity` 创建/销毁时维护；三处进小窗入口（退出视频页进小窗、后台播放自动小窗、全屏快捷「小窗」）统一改走 `enterPictureInPictureAloneInTask`：先结束同一任务里的其它页面，再 `enterPictureInPictureMode`。`finish()` 同步打到系统服务端，任务里只剩视频页，系统把整个任务切成 pinned，不再出现在最近任务。注意这不是 `setExcludeFromRecents`——`docs/CHANGELOG_ARCH.md:47` 记录的主任务被裁剪问题不适用。
+- **展开/返回**：视频页因此成为任务根，新增 `VideoActivity.finishVideoPage()`：进程里已没有其它未结束页面时先拉起首页再结束，「退出视频页」与未被 Compose BackHandler 消费的返回都走它，不会一退就退出 App；小窗被系统放进子任务（回退到多页面形态）、主任务仍在时不拉起，避免重复一份主界面。
+- **失败兜底**：设备不支持画中画时直接返回 false，不会先结束页面；系统若仍按多页面处理，行为退回改动前（多一张卡片），小窗本身不受影响。
+- **验证**：`:app:compileDebugKotlin`、`:app:assembleDebug` 通过。容器无设备，未做装机验证，需真机确认：小窗期间最近任务无 Islet 卡片、切到其它 App 小窗与播放仍在、展开小窗回到视频页、展开后返回键回到首页、点桌面图标时小窗与播放不被清掉（这条依赖系统对 pinned 任务的图标启动行为）。
+
 ## 2026-12-19 合集当前集改用 cid + bvid 定位；详情加载失败不再无限转圈
 
 - **现象**：部分合集把正在播放的那一集显示成「当前第 1 集」，面板列表不高亮也不定位；另有时自动连播播完最后一 P 会打开一个「稿件不可见」的视频页，页面同时显示「正在加载…」。
