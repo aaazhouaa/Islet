@@ -13,9 +13,11 @@ internal fun SpaceScreenBody(
     content: SpaceScreenContent, layout: SpaceScreenLayout, actions: SpaceScreenActions,
 ) {
     val banner = content.banner
-    val loading = content.snapshot.profile.loading || !content.banner.ready
+    // 只等资料本身，不再等头图解码：头图没到就先画占位底色，
+    // 否则资料已经回来却还要为一个纯装饰的图片再卡一帧，进入页面的空白会明显变长。
+    val loading = content.snapshot.profile.space == null && content.snapshot.profile.loading
     val wideSpace = layout.wideSpace
-    if (loading || !banner.ready) {
+    if (loading) {
         SpaceLoadingContent(content, layout, actions)
         return
     }

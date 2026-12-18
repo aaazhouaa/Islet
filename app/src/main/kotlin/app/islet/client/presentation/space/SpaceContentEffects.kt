@@ -36,16 +36,23 @@ internal fun SpaceContentEffects(
             controller.load(isSelf, loggedIn, force = true)
         }
     }
+    // 上次落盘的头图不等资料请求，先直接上屏：返回看过的空间页时头图区不会空一块，
+    // 网络头图随后照常拉取并覆盖。
+    LaunchedEffect(content.mid, banner) {
+        if (banner.bitmap != null || content.mid <= 0L) return@LaunchedEffect
+        val cached = app.islet.client.ui.ProfileImageCache(context).loadBanner(content.mid)
+        // 资料请求可能已经先把网络头图放上去了，不要用旧缓存把它盖掉。
+        if (cached != null && banner.bitmap == null) {
+            banner.bitmap = cached
+            banner.ready = true
+        }
+    }
     LaunchedEffect(controller, snapshot.profile.settled, profile) {
         if (!snapshot.profile.settled && profile == null) return@LaunchedEffect
         val urls = (listOf(profile?.banner.orEmpty()) + profile?.bannerFallbacks.orEmpty() + DEFAULT_SPACE_BANNER)
             .filter { it.isNotBlank() }.distinct()
         val imageCache = app.islet.client.ui.ProfileImageCache(context)
         val mid = content.mid
-        // 上次落盘的头图先上屏；网络请求照常保留，成功后覆盖缓存。
-        if (banner.bitmap == null && mid > 0L) {
-            imageCache.loadBanner(mid)?.let { banner.bitmap = it }
-        }
         var bitmap: android.graphics.Bitmap? = null
         for (url in urls) {
             val isDefault = app.islet.client.ui.isDefaultSpaceBanner(url)
