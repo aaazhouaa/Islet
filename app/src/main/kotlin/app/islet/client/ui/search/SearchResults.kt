@@ -69,6 +69,8 @@ internal fun SearchResults(
                     filters = filters,
                     onFiltersChange = onFiltersChange,
                     onApplyFilters = onApplyFilters,
+                    // 宽屏单行搜索的 header 在搜索框右侧动作区里，不能再按搜索框左缘偏移。
+                    alignToSearchField = wideResultsBar == null,
                     modifier = extra.fillMaxWidth().graphicsLayer {
                         // 恢复原来“滚上去”的运动，但整条画在独立 Popup 里，
                         // 不进入顶栏 progressive blur 的录制层，因此不会被模糊。

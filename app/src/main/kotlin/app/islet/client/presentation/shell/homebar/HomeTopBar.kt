@@ -30,6 +30,30 @@ import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 
 
 val HomeTopBarHeight: Dp = 64.dp
+/** 顶栏左右内边距：返回键、搜索框和搜索结果 Tab 行共用。 */
+internal val HomeTopBarRowPadding: Dp = 12.dp
+/** 返回键和搜索框之间的间距。 */
+internal val HomeTopBarSearchGap: Dp = 10.dp
+
+/**
+ * 搜索框在顶栏里的水平范围：左缘与宽度。
+ * 搜索结果 Tab 行按它缩进，避免和顶栏各算一套边距。
+ */
+@Composable
+internal fun homeSearchFieldBounds(): Pair<Dp, Dp> {
+    val windowWidth = with(androidx.compose.ui.platform.LocalDensity.current) {
+        androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    val start = HomeTopBarRowPadding +
+        com.aritxonly.teak.common.chrome.teakTopBarActionSize() + HomeTopBarSearchGap
+    val width = if (windowWidth >= 600.dp) {
+        (windowWidth * 0.45f).coerceIn(280.dp, 480.dp)
+    } else {
+        windowWidth - start - HomeTopBarRowPadding
+    }
+    return start to width
+}
+
 /** 经典风格下，频道分段条单独占的一行。 */
 val HomeTopBarTabsHeight: Dp = 40.dp
 val HomeTopBarHeightWithTabs: Dp = HomeTopBarHeight + HomeTopBarTabsHeight
@@ -248,10 +272,10 @@ private fun HomeTopBarSearchRow(
     actions: HomeTopBarActions, material: HomeTopBarMaterial,
     resultActions: (@Composable () -> Unit)? = null,
 ) {
-    Row(Modifier.fillMaxWidth().height(HomeTopBarHeight).padding(horizontal = 12.dp),
+    Row(Modifier.fillMaxWidth().height(HomeTopBarHeight).padding(horizontal = HomeTopBarRowPadding),
         verticalAlignment = Alignment.CenterVertically) {
         HomeTopBarLeft(content, search, actions)
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(HomeTopBarSearchGap))
         HomeSearchSurface(search, actions, material)
         if (resultActions != null) {
             Spacer(Modifier.width(12.dp))
