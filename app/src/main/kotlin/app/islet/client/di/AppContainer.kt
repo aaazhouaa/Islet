@@ -281,6 +281,10 @@ internal class AppContainer(
     private val courseRepository = app.islet.client.infra.bili.BiliCourseRepository(api::pugvSeason, api::pugvSeasonByEpisode)
     fun courseStateHolder(seasonId: Long, epId: Long) =
         app.islet.client.feature.course.application.CourseStateHolder(courseRepository, seasonId, epId)
+    private val spaceCollectionRepository =
+        app.islet.client.infra.bili.BiliSpaceCollectionRepository(api::spaceCollectionPage)
+    fun collectionStateHolder(mid: Long, seasonId: Long) =
+        app.islet.client.feature.collection.application.CollectionStateHolder(spaceCollectionRepository, mid, seasonId)
     private val privateChatRepository = app.islet.client.infra.bili.BiliPrivateChatRepository(api)
     fun privateChatStateHolder(session: MessageSession): app.islet.client.feature.message.application.PrivateChatStateHolder {
         val identity = sessionController.identity

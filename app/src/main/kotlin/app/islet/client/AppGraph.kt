@@ -49,6 +49,8 @@ object AppGraph {
         checkNotNull(container) { "AppGraph 尚未初始化" }.articleStateHolder(cvid)
     internal fun courseStateHolder(seasonId: Long, epId: Long) =
         checkNotNull(container) { "AppGraph 尚未初始化" }.courseStateHolder(seasonId, epId)
+    internal fun collectionStateHolder(mid: Long, seasonId: Long) =
+        checkNotNull(container) { "AppGraph 尚未初始化" }.collectionStateHolder(mid, seasonId)
     internal fun privateChatStateHolder(session: app.islet.client.data.MessageSession) =
         checkNotNull(container) { "AppGraph 尚未初始化" }.privateChatStateHolder(session)
     internal fun searchStateHolder() = checkNotNull(container) { "AppGraph 尚未初始化" }.searchStateHolder()

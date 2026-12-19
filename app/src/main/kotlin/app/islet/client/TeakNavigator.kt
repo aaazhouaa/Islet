@@ -218,6 +218,8 @@ suspend fun openBiliOrExternal(context: Context, url: String) {
                 ArticleActivity.open(context, target.cvid, target.commentRoot, target.commentTarget)
             is app.islet.client.core.domain.BiliInternalLink.Course ->
                 CourseActivity.open(context, target.seasonId, target.epId)
+            is app.islet.client.core.domain.BiliInternalLink.SpaceCollection ->
+                CollectionActivity.open(context, target.mid, target.seasonId)
         }
         return
     }

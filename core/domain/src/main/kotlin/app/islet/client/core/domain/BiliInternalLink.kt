@@ -30,6 +30,8 @@ sealed interface BiliInternalLink {
     ) : BiliInternalLink
     /** 课程（PUGV）：`cheese/play/ss{seasonId}` 或 `cheese/play/ep{epId}`。 */
     data class Course(val seasonId: Long, val epId: Long) : BiliInternalLink
+    /** 空间合集（season）：`space.bilibili.com/{mid}/lists/{sid}` 或 `channel/collectiondetail?sid=`。 */
+    data class SpaceCollection(val mid: Long, val seasonId: Long) : BiliInternalLink
 }
 
 /** 只在 B 站主域名下识别，避免把 `bilibili.com.evil.com` 之类误判成站内。 */
@@ -52,6 +54,10 @@ private val commentH5Regex = Regex("(?i)^https?://(?:(?:www|m)\\.)?bilibili\\.co
 private val articleCvRegex = Regex("(?i)^https?://(?:(?:www|m)\\.)?bilibili\\.com/read/cv(\\d+)")
 private val noteAppRegex = Regex("(?i)^https?://(?:(?:www|m)\\.)?bilibili\\.com/(?:note|note-app)/(?:view/?)?(?:[/?#]|$)")
 private val cheesePlayRegex = Regex("(?i)^https?://(?:www\\.)?bilibili\\.com/cheese/play/(ss|ep)(\\d+)")
+private val spaceListsRegex = Regex("(?i)^https?://space\\.bilibili\\.com/(\\d+)/lists/(\\d+)")
+private val spaceCollectionDetailRegex = Regex(
+    "(?i)^https?://space\\.bilibili\\.com/(\\d+)/channel/collectiondetail\\?(?:.*?&)?sid=(\\d+)",
+)
 private val searchHostRegex = Regex("(?i)^https?://search\\.bilibili\\.com(?:[/?#]|$)")
 private val favFolderRegex = Regex(
     "(?i)^https?://(?:(?:www|m)\\.)?bilibili\\.com/medialist/(?:play/|detail/)?(?:ml)?(\\d+)",
@@ -107,6 +113,22 @@ fun biliInternalLink(url: String): BiliInternalLink? {
         val mid = queryParameter(normalized, "mid")?.toLongOrNull() ?: return null
         val fans = queryParameter(normalized, "type").equals("fans", ignoreCase = true)
         return BiliInternalLink.Relation(mid, fans)
+    }
+    // 合集（type=season）先于通用空间规则；type=series 是旧版视频列表，暂按空间主页打开。
+    spaceListsRegex.find(normalized)?.let { match ->
+        val mid = match.groupValues[1].toLongOrNull()
+        val seasonId = match.groupValues[2].toLongOrNull()
+        val series = queryParameter(normalized, "type").equals("series", ignoreCase = true)
+        if (mid != null && seasonId != null && !series) {
+            return BiliInternalLink.SpaceCollection(mid, seasonId)
+        }
+    }
+    spaceCollectionDetailRegex.find(normalized)?.let { match ->
+        val mid = match.groupValues[1].toLongOrNull()
+        val seasonId = match.groupValues[2].toLongOrNull()
+        if (mid != null && seasonId != null) {
+            return BiliInternalLink.SpaceCollection(mid, seasonId)
+        }
     }
     spaceMidRegex.find(normalized)?.groupValues?.getOrNull(1)?.toLongOrNull()?.let {
         return BiliInternalLink.Space(it)

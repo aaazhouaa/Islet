@@ -57,6 +57,7 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun pugvSeason(seasonId: Long) = api.pugvSeason(seasonId)
     suspend fun pugvSeasonByEpisode(epId: Long) = api.pugvSeasonByEpisode(epId)
     suspend fun pugvVideoDetail(epId: Long, seasonId: Long = 0L) = api.pugvVideoDetail(epId, seasonId)
+    suspend fun spaceCollectionPage(mid: Long, seasonId: Long, page: Int) = api.spaceCollectionPage(mid, seasonId, page)
     suspend fun pgcVideoDetail(epId: Long, seasonId: Long = 0L) = api.pgcVideoDetail(epId, seasonId)
     suspend fun nav() = api.nav()
     suspend fun myInfo() = api.myInfo()

@@ -117,6 +117,23 @@ class BiliInternalLinkTest {
     }
 
     @Test
+    fun spaceCollectionLinksMapToCollection() {
+        assertEquals(
+            BiliInternalLink.SpaceCollection(37737161L, 1227671L),
+            biliInternalLink("https://space.bilibili.com/37737161/lists/1227671?type=season"),
+        )
+        assertEquals(
+            BiliInternalLink.SpaceCollection(37737161L, 1227671L),
+            biliInternalLink("https://space.bilibili.com/37737161/channel/collectiondetail?sid=1227671"),
+        )
+        // 旧版视频列表不进合集页，回落空间主页。
+        assertEquals(
+            BiliInternalLink.Space(37737161L),
+            biliInternalLink("https://space.bilibili.com/37737161/lists/1227671?type=series"),
+        )
+    }
+
+    @Test
     fun schemeLessAndProtocolRelativeLinksStillResolve() {
         assertEquals(BiliInternalLink.Space(123456L), biliInternalLink("space.bilibili.com/123456"))
         assertEquals(BiliInternalLink.Live(7777L), biliInternalLink("//live.bilibili.com/7777"))
