@@ -28,6 +28,8 @@ sealed interface BiliInternalLink {
     data class Article(
         val cvid: Long, val commentRoot: Long = 0L, val commentTarget: Long = 0L,
     ) : BiliInternalLink
+    /** 课程（PUGV）：`cheese/play/ss{seasonId}` 或 `cheese/play/ep{epId}`。 */
+    data class Course(val seasonId: Long, val epId: Long) : BiliInternalLink
 }
 
 /** 只在 B 站主域名下识别，避免把 `bilibili.com.evil.com` 之类误判成站内。 */
@@ -49,6 +51,7 @@ private val opusPathRegex = Regex(
 private val commentH5Regex = Regex("(?i)^https?://(?:(?:www|m)\\.)?bilibili\\.com/h5/comment/sub(?:[/?#]|$)")
 private val articleCvRegex = Regex("(?i)^https?://(?:(?:www|m)\\.)?bilibili\\.com/read/cv(\\d+)")
 private val noteAppRegex = Regex("(?i)^https?://(?:(?:www|m)\\.)?bilibili\\.com/(?:note|note-app)/(?:view/?)?(?:[/?#]|$)")
+private val cheesePlayRegex = Regex("(?i)^https?://(?:www\\.)?bilibili\\.com/cheese/play/(ss|ep)(\\d+)")
 private val searchHostRegex = Regex("(?i)^https?://search\\.bilibili\\.com(?:[/?#]|$)")
 private val favFolderRegex = Regex(
     "(?i)^https?://(?:(?:www|m)\\.)?bilibili\\.com/medialist/(?:play/|detail/)?(?:ml)?(\\d+)",
@@ -120,6 +123,16 @@ fun biliInternalLink(url: String): BiliInternalLink? {
     }
     bangumiEpRegex.find(normalized)?.groupValues?.getOrNull(1)?.toLongOrNull()?.let {
         return BiliInternalLink.Bangumi(seasonId = 0L, epId = it)
+    }
+    cheesePlayRegex.find(normalized)?.let { match ->
+        val id = match.groupValues[2].toLongOrNull()
+        if (id != null) {
+            return if (match.groupValues[1].equals("ss", ignoreCase = true)) {
+                BiliInternalLink.Course(seasonId = id, epId = 0L)
+            } else {
+                BiliInternalLink.Course(seasonId = 0L, epId = id)
+            }
+        }
     }
     if (searchHostRegex.containsMatchIn(normalized)) {
         val keyword = queryParameter(normalized, "keyword")

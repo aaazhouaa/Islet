@@ -51,7 +51,7 @@ internal fun VideoActivityContent(
         androidx.compose.runtime.CompositionLocalProvider(
             LocalCommentThreadOverlayHost provides commentThreadOverlayHost,
         ) {
-            val scene = VideoActivityScene(video, commentRequest, route?.epId ?: 0L, route?.seasonId ?: 0L)
+            val scene = VideoActivityScene(video, commentRequest, route?.epId ?: 0L, route?.seasonId ?: 0L, route?.pugv ?: false)
             // 小窗与普通播放走同一棵骨架：播放器（ExoPlayer / PlayerView）必须在同一条组合链路上，
             // 否则进/出小窗会卸载整棵子树、销毁播放器再重建——窗口先按 16:9、出帧后再改比例，
             // 展开时新 Surface 未就绪又会先黑一下。小窗只是把页面其余部分藏起来（各层按 pictureInPicture 跳过），

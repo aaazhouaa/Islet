@@ -8,4 +8,6 @@ internal data class VideoActivityScene(
     /** PGC 入口的 ep_id；普通稿件为 0。 */
     val epId: Long = 0L,
     val seasonId: Long = 0L,
+    /** 课程（PUGV）入口。 */
+    val pugv: Boolean = false,
 )

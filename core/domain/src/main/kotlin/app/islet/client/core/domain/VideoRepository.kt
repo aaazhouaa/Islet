@@ -20,6 +20,10 @@ interface VideoRepository {
     suspend fun pgcEpisode(epId: Long, seasonId: Long = 0L): Outcome<VideoDetail> =
         Outcome.Failure(AppError.Unknown("当前数据源不支持番剧"))
 
+    /** 课程（PUGV）课时：epId 是课程课时 id，评论 type=33、播放走 ogv 接口。 */
+    suspend fun pugvEpisode(epId: Long, seasonId: Long = 0L): Outcome<VideoDetail> =
+        Outcome.Failure(AppError.Unknown("当前数据源不支持课程"))
+
     /**
      * UGC 合集是否已订阅。
      *

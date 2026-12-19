@@ -339,10 +339,10 @@ class VideoDetailViewActions(
 
     fun shareVideo() {
         val d = detail
-        val url = if (d?.isPgc == true) {
-            "https://www.bilibili.com/bangumi/play/ep${d.epId}"
-        } else {
-            "https://www.bilibili.com/video/${d?.bvid ?: video.bvid}"
+        val url = when {
+            d?.isPugv == true -> "https://www.bilibili.com/cheese/play/ep${d.epId}"
+            d?.isPgc == true -> "https://www.bilibili.com/bangumi/play/ep${d.epId}"
+            else -> "https://www.bilibili.com/video/${d?.bvid ?: video.bvid}"
         }
         host.share("${d?.title ?: video.title} $url")
         interactionController.recordShare()

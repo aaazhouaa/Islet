@@ -101,7 +101,7 @@ internal class AppContainer(
     val playbackTrackingRepository = app.islet.client.infra.bili.BiliPlaybackTrackingRepository(api)
     val videoEntryRepository: VideoEntryRepository = app.islet.client.infra.bili.BiliVideoEntryRepository(api::view, api::viewByAid)
     val videoRepository: VideoRepository = BiliVideoRepository(
-        api::view, api::related, api::pgcVideoDetail, api::seasonFavState, api::setSeasonFav,
+        api::view, api::related, api::pgcVideoDetail, api::pugvVideoDetail, api::seasonFavState, api::setSeasonFav,
         // 带默认参数的函数引用无法适配二参回调，显式用 lambda 绑定 pageSize。
         { mid, page -> api.subscribedSeasons(mid, page) },
         { seasonId, page -> api.subscribedSeasonVideos(seasonId, page) },
@@ -278,6 +278,9 @@ internal class AppContainer(
     suspend fun dynamicDetailForLink(id: String) = dynamicDetailRepository.detail(id)
     private val articleRepository = app.islet.client.infra.bili.BiliArticleRepository(api::articleDetail)
     fun articleStateHolder(cvid: Long) = app.islet.client.feature.article.application.ArticleStateHolder(articleRepository, cvid)
+    private val courseRepository = app.islet.client.infra.bili.BiliCourseRepository(api::pugvSeason, api::pugvSeasonByEpisode)
+    fun courseStateHolder(seasonId: Long, epId: Long) =
+        app.islet.client.feature.course.application.CourseStateHolder(courseRepository, seasonId, epId)
     private val privateChatRepository = app.islet.client.infra.bili.BiliPrivateChatRepository(api)
     fun privateChatStateHolder(session: MessageSession): app.islet.client.feature.message.application.PrivateChatStateHolder {
         val identity = sessionController.identity

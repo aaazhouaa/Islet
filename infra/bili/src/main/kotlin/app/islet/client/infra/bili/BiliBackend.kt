@@ -54,6 +54,9 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
         api.pgcIndex(page, pageSize, seasonType)
     suspend fun pgcTimeline(types: Int) = api.pgcTimeline(types)
     suspend fun pgcSeason(seasonId: Long) = api.pgcSeason(seasonId)
+    suspend fun pugvSeason(seasonId: Long) = api.pugvSeason(seasonId)
+    suspend fun pugvSeasonByEpisode(epId: Long) = api.pugvSeasonByEpisode(epId)
+    suspend fun pugvVideoDetail(epId: Long, seasonId: Long = 0L) = api.pugvVideoDetail(epId, seasonId)
     suspend fun pgcVideoDetail(epId: Long, seasonId: Long = 0L) = api.pgcVideoDetail(epId, seasonId)
     suspend fun nav() = api.nav()
     suspend fun myInfo() = api.myInfo()
@@ -75,7 +78,10 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun ranking(rid: Int = 0) = api.ranking(rid)
     suspend fun view(bvid: String) = api.view(bvid)
     suspend fun viewByAid(aid: Long) = api.viewByAid(aid)
-    suspend fun playInfo( detail: VideoDetail, preferredQuality: Int, cid: Long = detail.cid, durationSec: Int = detail.duration, codecPreference: String = "auto", cdnService: String = "base", ) = if (detail.isPgc) {
+    suspend fun playInfo( detail: VideoDetail, preferredQuality: Int, cid: Long = detail.cid, durationSec: Int = detail.duration, codecPreference: String = "auto", cdnService: String = "base", ) = if (detail.isPugv) {
+        // 课程（PUGV）必须有 biz_type=pugv 的 ogv playurl；番剧接口会把课程当成无权限内容。
+        api.pugvPlayInfo(detail, preferredQuality, cid, durationSec, codecPreference, cdnService)
+    } else if (detail.isPgc) {
         // 番剧/影视走 PGC 专用 playurl；普通 /x/player/playurl 对 PGC 只给低清或直接失败。
         api.pgcPlayInfo(detail, preferredQuality, cid, durationSec, codecPreference, cdnService)
     } else {

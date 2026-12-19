@@ -15,6 +15,7 @@ class BiliVideoRepository(
     private val detail: suspend (String) -> VideoDetail,
     private val relatedVideos: suspend (String) -> List<VideoItem>,
     private val pgcDetail: suspend (Long, Long) -> VideoDetail = { _, _ -> throw UnsupportedOperationException("未配置番剧数据源") },
+    private val pugvDetail: suspend (Long, Long) -> VideoDetail = { _, _ -> throw UnsupportedOperationException("未配置课程数据源") },
     private val seasonFav: suspend (String, Long) -> Boolean = { _, _ -> throw UnsupportedOperationException("未配置合集订阅") },
     private val setSeasonFav: suspend (Long, Boolean) -> Unit = { _, _ -> throw UnsupportedOperationException("未配置合集订阅") },
     private val loadSubscribedSeasons: suspend (Long, Int) -> Pair<List<SubscribedSeason>, Boolean> =
@@ -25,6 +26,7 @@ class BiliVideoRepository(
     override suspend fun videoDetail(bvid: String) = biliOutcome { detail(bvid) }
     override suspend fun related(bvid: String) = biliOutcome { relatedVideos(bvid) }
     override suspend fun pgcEpisode(epId: Long, seasonId: Long) = biliOutcome { pgcDetail(epId, seasonId) }
+    override suspend fun pugvEpisode(epId: Long, seasonId: Long) = biliOutcome { pugvDetail(epId, seasonId) }
     override suspend fun seasonFavState(bvid: String, aid: Long) = biliOutcome { seasonFav(bvid, aid) }
     override suspend fun seasonFav(seasonId: Long, fav: Boolean) = biliOutcome { setSeasonFav(seasonId, fav) }
     override suspend fun subscribedSeasons(mid: Long, page: Int) = biliOutcome { loadSubscribedSeasons(mid, page) }

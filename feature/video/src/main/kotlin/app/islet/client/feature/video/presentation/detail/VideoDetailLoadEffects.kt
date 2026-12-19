@@ -10,7 +10,7 @@ import app.islet.client.feature.video.application.forPlaybackPart
 
 @Composable
 fun LoadInitialVideo(
-    video: VideoItem, defaultQuality: Int, epId: Long, seasonId: Long,
+    video: VideoItem, defaultQuality: Int, epId: Long, seasonId: Long, pugv: Boolean,
     controllers: VideoDetailControllers, ui: VideoDetailUiStateHolder,
     ports: VideoDetailLoadPorts,
 ) {
@@ -18,7 +18,7 @@ fun LoadInitialVideo(
     val readCache = controllers.readCache
     val detailController = controllers.detail
     val selectionController = controllers.selection
-    LaunchedEffect(video.bvid, epId, seasonId) {
+    LaunchedEffect(video.bvid, epId, seasonId, pugv) {
         ui.metaReady.value = false
         // 入口只有 bvid 时，selection 里已经按本地记录选好了上次看的分 P；后续加载与恢复都以它为准。
         val requestedCid = selectionController.state.value.cid
@@ -80,6 +80,7 @@ fun LoadInitialVideo(
             },
             epId = epId,
             seasonId = seasonId,
+            pugv = pugv,
         )
         if (!loadedSuccessfully) return@LaunchedEffect
         val loaded = detailController.state.value

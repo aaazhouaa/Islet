@@ -14,6 +14,8 @@ data class VideoScreenRequest(
     /** PGC 入口：直接按 ep_id 取详情/播放源，评论也用 ep_id。普通稿件为 0。 */
     val epId: Long = 0L,
     val seasonId: Long = 0L,
+    /** 课程（PUGV）：详情/播放/评论走课程接口。 */
+    val pugv: Boolean = false,
 )
 
 data class VideoScreenPresentation(

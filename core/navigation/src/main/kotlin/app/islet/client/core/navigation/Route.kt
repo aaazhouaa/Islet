@@ -13,6 +13,8 @@ sealed interface Route {
         val commentRoot: Long = 0, val commentTarget: Long = 0, val seekMs: Long = 0,
         /** PGC 入口：ep_id 决定播放源与评论区身份；普通稿件为 0。 */
         val epId: Long = 0, val seasonId: Long = 0,
+        /** 课程（PUGV）入口：详情、播放与评论都走课程接口（type=33）。 */
+        val pugv: Boolean = false,
     ) : Route
     data class Space(val mid: Long) : Route
     data class Feed(

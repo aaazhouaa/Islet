@@ -31,10 +31,12 @@ data class VideoDetail(
     val seasonTitle get() = info.seasonTitle
     /** 1 = 原创，2 = 转载；接口缺失时为 0。 */
     val copyright get() = info.copyright
-    /** PGC 当前集 ID；普通稿件为 0。 */
+    /** PGC 当前集 ID；普通稿件为 0。课程（PUGV）也用这个字段存课程课时 id。 */
     val epId get() = info.epId
     val seasonId get() = info.seasonId
-    val isPgc get() = info.epId > 0L
+    val isPugv get() = info.pugv
+    /** 番剧/影视；课程虽然也带 epId，但详情/播放/评论接口都不同。 */
+    val isPgc get() = info.epId > 0L && !info.pugv
     /**
      * UGC 合集：带 season_id 且确实有多集。
      *
@@ -76,10 +78,12 @@ data class VideoDetailInfo(
     val seasonTitle: String = "",
     /** 1 = 原创，2 = 转载；老缓存/缺失时为 0。 */
     val copyright: Int = 0,
-    /** PGC 当前集 ID；普通稿件为 0。 */
+    /** PGC 当前集 ID；普通稿件为 0。课程（PUGV）也用这个字段存课程课时 id。 */
     val epId: Long = 0L,
     /** PGC 所属 season_id；普通稿件为 0。 */
     val seasonId: Long = 0L,
+    /** 课程（PUGV）：详情与播放走 `/pugv`、评论 type=33，不能按番剧处理。 */
+    val pugv: Boolean = false,
 )
 
 data class VideoDetailInteraction(

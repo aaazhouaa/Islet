@@ -194,15 +194,20 @@ class VideoDetailStateHolder(
         requestedCid: Long = 0L,
         epId: Long = 0L,
         seasonId: Long = 0L,
+        pugv: Boolean = false,
     ) = coroutineScope {
         val request = ++revision
         val stream = ++streamRevision
         val commentsVersion = ++danmakuRevision
         publish { it.copy(loading = true, error = null, playError = null) }
         try {
-            // PGC 只能按 ep_id/season_id 取详情：既要 64 位新 aid，也要拿整季剧集供合集列表使用。
-            val result = if (epId > 0L || seasonId > 0L) repository.pgcEpisode(epId, seasonId)
-            else repository.videoDetail(bvid)
+            // PGC 只能按 ep_id/season_id 取详情；课程（PUGV）接口与评论 type 都不同，
+            // 必须走单独的 pugvEpisode，不能当番剧处理。
+            val result = when {
+                pugv && (epId > 0L || seasonId > 0L) -> repository.pugvEpisode(epId, seasonId)
+                epId > 0L || seasonId > 0L -> repository.pgcEpisode(epId, seasonId)
+                else -> repository.videoDetail(bvid)
+            }
             if (request != revision) return@coroutineScope false
             if (result is Outcome.Failure) {
                 publish { it.copy(error = result.error) }

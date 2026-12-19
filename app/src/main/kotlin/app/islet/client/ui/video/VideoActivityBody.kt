@@ -69,6 +69,7 @@ internal fun VideoActivityBody(
                 initialSeekMs = commentRequest.third,
                 epId = scene.epId,
                 seasonId = scene.seasonId,
+                pugv = scene.pugv,
             ),
             presentation = app.islet.client.feature.video.presentation.VideoScreenPresentation(
                 paneLayout = paneLayout,

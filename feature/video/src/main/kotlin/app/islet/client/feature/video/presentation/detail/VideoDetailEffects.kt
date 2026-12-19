@@ -38,7 +38,7 @@ fun BindVideoDetailEffects(
             else -> actions.leaveVideo()
         }
     }
-    LoadInitialVideo(request.video, request.defaultQuality, request.epId, request.seasonId, controllers, ui, load)
+    LoadInitialVideo(request.video, request.defaultQuality, request.epId, request.seasonId, request.pugv, controllers, ui, load)
     BindVideoPageMetadata(detail, currentCid, content.loggedIn, holders.metadata, controllers.interaction,
         controllers.detail, ui)
     RegisterVideoDanmakuSender(detail, currentCid, holders.metadata, controllers.detail, ports)
