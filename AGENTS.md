@@ -302,3 +302,4 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-19 | 楼中楼「查看对话」进层定位到目标回复并闪灰 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 站内链接路由扩容（动态/搜索/收藏夹/关系页/评论定位/裸 av）与专栏原生页 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 课程 PUGV 原生页：课时详情/播放/评论 type=33（M3） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-19 | 空间合集原生页与原生投票页（M6 + M5 投票） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

@@ -4,6 +4,13 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-19 空间合集与原生投票页（M6 + M5 投票）
+
+- **空间合集**：`BiliInternalLink.SpaceCollection` 识别 `space.bilibili.com/{mid}/lists/{sid}`（type=season）与 `channel/collectiondetail?sid=`；新 `CollectionActivity` 拉 `/x/polymer/web-space/seasons_archives_list`（meta + archives 复用既有 mapper），列表分页、点视频进现有播放页；type=series 旧列表仍回空间主页。
+- **投票**：`BiliInternalLink.Vote` 识别 `vote/h5/index?vote_id=` 与 `/h5/vote`；新 `VoteActivity` 拉 `/x/vote/vote_info`（未登也可看）、登录后 POST `/x/vote/do_vote`（JSON + csrf，选 opt_idx）；文章正文投票卡片改为直达投票页。
+- **验证**：`SpaceCollectionMapperTest`、`VoteMapperTest`、`:core:domain:test`、`:app:compileDebugKotlin`、`:app:assembleDebug` 通过；投票详情接口用真实样本 `vote_id=4947171` 验证，合集接口用官方文档示例验证；容器无设备，未做装机验收（投票提交需登录态）。
+- **尚未完成**：音频/音乐（`audio/music-service` REST 已废弃、PiliPlus 已转 gRPC）；话题页（`/x/topic/web/details/top` + 话题动态流）；播放列表；这些链接仍走系统浏览器。
+
 ## 2026-12-19 课程 PUGV 原生页与播放链路（M3）
 
 - **链路**：`VideoDetailInfo.pugv` 与 `isPugv` 把课程从番剧里拆开；详情走 `/pugv/view/web/season`（season_id / ep_id 双入口），播放走 `biz_type=pugv` 的 `/ogv/player/playview`（WBI 签名，失败回退 `/pugv/player/web/playurl`），评论按 PiliPlus 约定用课时 id + type=33。
