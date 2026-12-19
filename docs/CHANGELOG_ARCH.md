@@ -4,6 +4,13 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-19 课程 PUGV 原生页与播放链路（M3）
+
+- **链路**：`VideoDetailInfo.pugv` 与 `isPugv` 把课程从番剧里拆开；详情走 `/pugv/view/web/season`（season_id / ep_id 双入口），播放走 `biz_type=pugv` 的 `/ogv/player/playview`（WBI 签名，失败回退 `/pugv/player/web/playurl`），评论按 PiliPlus 约定用课时 id + type=33。
+- **页面**：新增 `CourseActivity` + 课程详情/课时列表页；点课时以 `Route.Video(pugv=true, epId, seasonId, aid, snapshot)` 进现有视频页；`cheese/play/ep{id}` 链接落地后自动打开对应课时，返回仍在课程页。
+- **路由**：`BiliInternalLink.Course` 识别 `cheese/play/ss|ep`；分享课程链接改成课程地址。
+- **验证**：`CourseMapperTest`（2 例）、`VideoCommentTargetTest` PUGV 用例、`:infra:storage:testDebugUnitTest`、`:core:domain:test`、`:app:assembleDebug` 通过；`:feature:video:testDebugUnitTest` 139 例中 `cachedRecommendationsAreAvailableBeforeNetwork` 失败，但 `git show HEAD` 核对该实现与测试在本次改动前就是同一段代码，属已有失败；容器无设备，PUGV 真实鉴权/播放未装机验证。
+
 ## 2026-12-19 站内链接路由扩容与专栏原生页（M1/M2）
 
 - **路由扩容**：`BiliInternalLink` 新增动态/opus、搜索、收藏夹 `medialist`、空间关系页、评论 h5（视频/动态/专栏）、专栏 `read/cv` 与 `note-app?cvid=`；`bareAvAid` 支持评论里的裸 `av123`；host 门禁补 `search.bilibili.com`，scheme-less 与 `//` 链接统一补协议。
