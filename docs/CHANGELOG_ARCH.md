@@ -4,6 +4,10 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-19 版本升级 1.1.6
+
+- **版本**：本地 tag 升到 `1.1.6`（`1.1.4`/`1.1.5` 未发布），构建时 versionName 取 tag、versionCode 为 10106。
+
 ## 2026-12-19 长按点赞改为三图标蓄力进度，一键三连改用服务端接口
 
 - **长按特效**：删除 `LikeRipple`（整页截图 + RuntimeShader 水波纹）及 `rippleHolding`/`rippleBurst` 状态，互动栏不再依赖 Activity 窗口截图；`VideoMetadataSlots.activity`、`ActionStat`/`VideoActionVisual` 的 `activity` 参数一并移除。

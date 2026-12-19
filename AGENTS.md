@@ -258,6 +258,7 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 
 | 日期 | 变更 | 位置 |
 |---|---|---|
+| 2026-12-19 | 版本升级 1.1.6（本地 tag，versionCode 10106） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 长按点赞改为三图标蓄力进度；一键三连改用服务端 triple 接口，修复部分失效 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 全屏推荐跳转保持全屏，全屏/半屏随跳转链回写 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 视频页顶部 Tab（简介/评论 + 发弹幕）常显；首页顶部分段恢复跟手、快连滑不再被打断 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
