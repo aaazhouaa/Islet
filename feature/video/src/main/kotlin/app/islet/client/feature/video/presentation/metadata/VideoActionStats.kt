@@ -22,8 +22,10 @@ internal fun ActionStat(
     label: String,
     value: Long,
     kind: ActionKind,
-    iconRes: Int, accentColor: Color, activity: android.app.Activity?,
+    iconRes: Int, accentColor: Color,
     active: Boolean = false,
+    /** 传入即在这项图标上显示三连蓄力进度；传 null 的项不参与三连。 */
+    charge: TripleChargeStateHolder? = null,
     onClick: () -> Unit,
     onLongPress: (() -> Unit)? = null,
 ) {
@@ -44,8 +46,10 @@ internal fun ActionStat(
         ),
         label = "action-tint",
     )
-    VideoActionLongPress(state, onLongPress)
-    VideoActionVisual(modifier, label, value, iconRes, onClick, onLongPress != null, state, animatedTint, activity)
+    if (onLongPress != null && charge != null) {
+        VideoActionTripleCharge(state, charge, onLongPress)
+    }
+    VideoActionVisual(modifier, label, value, iconRes, onClick, state, animatedTint, charge)
 }
 
 internal enum class ActionKind { ThumbUp, ThumbDown, Coin, Star, Download, WatchLater, Share }

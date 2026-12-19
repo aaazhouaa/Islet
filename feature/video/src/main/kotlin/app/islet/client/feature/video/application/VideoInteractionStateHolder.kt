@@ -276,37 +276,40 @@ class VideoInteractionStateHolder(private val repository: VideoActionsRepository
     }
 
     suspend fun tripleAction(): String? = perform { before, version ->
-        val aid = before.detail!!.aid
-        var ok = true
-        if (!before.liked) {
-            val result = repository.like(aid, true)
-            if (result is Outcome.Success && version == revision) mutableState.update {
-                it.copy(liked = true, likeCount = it.likeCount + 1, disliked = false)
-            } else ok = false
+        val detail = before.detail!!
+        // 服务端一次性完成赞/币/藏，并按自己的规则处理投币上限（转载只能 1 币、已投过币等），
+        // 避免客户端连发三个请求时明明已生效却报“部分失败”。
+        val result = repository.triple(detail.aid, if (detail.isPgc) detail.epId else 0L)
+        val triple = when (result) {
+            is Outcome.Success -> result.value
+            is Outcome.Failure -> return@perform result.error.messageOr("一键三连失败")
         }
         if (version != revision) return@perform ""
-        if (!before.coined) {
-            val result = repository.coin(aid, 2)
-            if (result is Outcome.Success && version == revision) mutableState.update {
-                it.copy(coined = true, coinCount = it.coinCount + 2)
-            } else ok = false
+        val newLike = !before.liked && triple.liked
+        val newCoin = !before.coined && triple.coinCount > 0
+        val newFavorite = !before.favorited && triple.favorited
+        mutableState.update {
+            it.copy(
+                liked = it.liked || triple.liked,
+                disliked = if (triple.liked) false else it.disliked,
+                likeCount = it.likeCount + if (newLike) 1 else 0,
+                coined = it.coined || newCoin,
+                coinCount = it.coinCount + if (newCoin) triple.coinCount else 0,
+                favorited = it.favorited || triple.favorited,
+                favoriteCount = it.favoriteCount + if (newFavorite) 1 else 0,
+            )
         }
-        if (version != revision) return@perform ""
-        if (!before.favorited) {
-            val folder = before.folders.firstOrNull() ?: (repository.folders() as? Outcome.Success)?.value?.firstOrNull()
-            if (folder != null && version == revision) {
-                val result = repository.setFavorite(aid, folder.id, true)
-                if (result is Outcome.Success && version == revision) mutableState.update {
-                    it.copy(
-                        favorited = true,
-                        favorites = it.favorites.copy(
-                            folderIds = it.folderIds + folder.id,
-                        ),
-                        favoriteCount = it.favoriteCount + 1,
-                    )
-                } else ok = false
-            } else ok = false
+        if (newFavorite) {
+            // 三连收藏进的是服务端默认收藏夹，把本地勾选状态补齐。
+            val ids = repository.folderIds(detail.aid)
+            if (ids is Outcome.Success && version == revision) mutableState.update {
+                it.copy(favorites = it.favorites.copy(
+                    folderIds = it.folderIds + ids.value,
+                    favoritesLoaded = true,
+                ))
+            }
         }
-        if (ok) "已一键三连" else "一键三连部分失败"
+        val current = mutableState.value
+        if (current.liked && current.coined && current.favorited) "已一键三连" else "一键三连部分失败"
     }
 }

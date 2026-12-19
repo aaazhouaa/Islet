@@ -8,6 +8,7 @@ import app.islet.client.core.model.video.VideoDetailCounts
 
 import app.islet.client.core.common.*
 import app.islet.client.core.domain.VideoActionsRepository
+import app.islet.client.core.domain.VideoTripleResult
 import app.islet.client.core.model.library.FavoriteFolder
 import app.islet.client.core.model.video.VideoDetail
 import kotlinx.coroutines.*
@@ -49,11 +50,15 @@ class VideoInteractionStateHolderTest {
         var favoriteAction: suspend () -> Outcome<Boolean> = { Outcome.Success(true) }
         var foldersAction: suspend () -> Outcome<List<FavoriteFolder>> = { Outcome.Success(listOf(FavoriteFolder(1, "默认", 0, ""))) }
         var coinResult: Outcome<Unit> = Outcome.Success(Unit)
+        var tripleResult: Outcome<VideoTripleResult> = Outcome.Success(
+            VideoTripleResult(liked = true, coinCount = 2, favorited = true),
+        )
         var calls = 0
         var removals = mutableListOf<Long>()
         override suspend fun like(aid: Long, enabled: Boolean): Outcome<Unit> { calls++; return likeAction() }
         override suspend fun dislike(aid: Long, enabled: Boolean) = likeAction()
         override suspend fun coin(aid: Long, count: Int, alsoLike: Boolean) = coinResult
+        override suspend fun triple(aid: Long, epId: Long) = tripleResult
         override suspend fun follow(mid: Long, enabled: Boolean) = likeAction()
         var watchLaterAction: suspend (Long, Boolean) -> Outcome<Boolean> = { _, _ -> Outcome.Success(true) }
         override suspend fun watchLater(aid: Long, enabled: Boolean) = watchLaterAction(aid, enabled)
@@ -174,7 +179,11 @@ class VideoInteractionStateHolderTest {
     }
 
     @Test fun tripleKeepsSuccessfulPartsWhenCoinFails() = runBlocking {
-        val fake = Fake().apply { coinResult = Outcome.Failure(AppError.Network("offline")) }
+        val fake = Fake().apply {
+            tripleResult = Outcome.Success(
+                VideoTripleResult(liked = true, coinCount = 0, favorited = true),
+            )
+        }
         val holder = holder(fake)
         assertEquals("一键三连部分失败", holder.tripleAction())
         assertTrue(holder.state.value.liked)
@@ -182,6 +191,29 @@ class VideoInteractionStateHolderTest {
         assertTrue(holder.state.value.favorited)
         assertEquals(11L, holder.state.value.likeCount)
         assertEquals(3L, holder.state.value.coinCount)
+    }
+
+    @Test fun tripleSkipsCountsForPartsAlreadyDone() = runBlocking {
+        val fake = Fake().apply {
+            tripleResult = Outcome.Success(
+                VideoTripleResult(liked = true, coinCount = 2, favorited = true),
+            )
+        }
+        val holder = VideoInteractionStateHolder(fake).apply { bind(detail.copy(
+            interaction = detail.interaction.copy(liked = true, coined = true, favorited = true),
+        )) }
+        assertEquals("已一键三连", holder.tripleAction())
+        assertEquals(10L, holder.state.value.likeCount)
+        assertEquals(3L, holder.state.value.coinCount)
+        assertEquals(4L, holder.state.value.favoriteCount)
+    }
+
+    @Test fun tripleFailureKeepsLocalState() = runBlocking {
+        val fake = Fake().apply { tripleResult = Outcome.Failure(AppError.Network("offline")) }
+        val holder = holder(fake)
+        assertEquals("offline", holder.tripleAction())
+        assertFalse(holder.state.value.liked)
+        assertFalse(holder.state.value.busy)
     }
 
     @Test fun declinedWatchLaterDoesNotReportSuccess() = runBlocking {

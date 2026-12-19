@@ -4,6 +4,13 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-19 长按点赞改为三图标蓄力进度，一键三连改用服务端接口
+
+- **长按特效**：删除 `LikeRipple`（整页截图 + RuntimeShader 水波纹）及 `rippleHolding`/`rippleBurst` 状态，互动栏不再依赖 Activity 窗口截图；`VideoMetadataSlots.activity`、`ActionStat`/`VideoActionVisual` 的 `activity` 参数一并移除。
+- **蓄力进度**：新增 `TripleChargeStateHolder`，点赞/投币/收藏三个图标同时画环形进度（按住 200ms 后开始蓄力、1s 走满，松手 160ms 回弹；短按仍是点赞，走满触发三连），与 PiliPlus 的三连动画一致；环只在绘制阶段读取进度，不带动整项重组。
+- **三连请求**：`VideoActionsRepository` 新增 `triple(aid, epId)`，UGC 走 `/x/web-interface/archive/like/triple`、PGC 走 `/pgc/season/episode/like/triple`，按服务端返回的 like/coin/fav/multiply 回写本地状态；不再由客户端连发点赞/投币/收藏三个请求，转载稿件只能投 1 币、已投过币等场景不会再被误判成「部分失败」。收藏成功后补拉一次 `folderIds` 对齐本地勾选。
+- **验证**：`:app:compileDebugKotlin`、`:app:assembleDebug` 通过；`:feature:video:testDebugUnitTest` 141 例中仅 `cachedRecommendationsAreAvailableBeforeNetwork` 失败（改动前既有失败，见 2026-12-19 课程 PUGV 检查点）；三连用例补了「已三连不重复计数」「整体失败保持本地状态」。容器无设备，进度环与长按手感未做装机验收。
+
 ## 2026-12-19 删除玻璃/高级材质管线，首页横滑改为落页同步
 
 - **删除**：TeakUI 的 `TeakMaterial`/`TeakGlassSurface`/`TeakGlassIconButton`/`TeakGlassButton`/`TeakGlassPanel`/`TeakGlassShadow`、`GlassMaterialSpec/Modifier`、折射/采样/阴影、`OfficialMiuixGlassMaterial`、`TopBarGlassShadowHost`、`AdvancedMaterialDialogBlur`、`WindowGlassBackdropHost`；app 侧的整屏 `LayerBackdrop` 录制、`LocalTeakBackdrop`/`LocalTeakMaterialSpec`、渐进模糊与所有 `backdrop` 参数。

@@ -3,6 +3,7 @@ package app.islet.client.feature.video.presentation
 import app.islet.client.core.common.formatCount
 import com.aritxonly.teak.common.icons.ResourceGlyph
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -18,7 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,8 +37,10 @@ internal fun Modifier.videoActionPressInput(
         val down = awaitFirstDown(requireUnconsumed = false)
         val startX = down.position.x
         val startY = down.position.y
-        // 所有按钮按住期间都保持压满状态
+        // 所有按钮按住期间都保持压满状态；长按标记在按下时就重置，
+        // 否则上一次三连后的快速点按可能被抬手逻辑吞掉。
         state.isPressing = true
+        state.longPressFired = false
         state.press = 1f
         var canceled = false
         while (true) {
@@ -58,7 +64,8 @@ internal fun Modifier.videoActionPressInput(
 @Composable
 internal fun VideoActionVisual(
     modifier: Modifier, label: String, value: Long, iconRes: Int,
-    onClick: () -> Unit, hasLongPress: Boolean, state: VideoActionPressStateHolder, animatedTint: Color, activity: android.app.Activity?,
+    onClick: () -> Unit, state: VideoActionPressStateHolder, animatedTint: Color,
+    charge: TripleChargeStateHolder? = null,
 ) {
     Column(
         modifier = modifier
@@ -72,12 +79,23 @@ internal fun VideoActionVisual(
             modifier = Modifier.size(25.dp),
             contentAlignment = Alignment.Center,
         ) {
-            if (hasLongPress) {
-                LikeRipple(
-                    holding = state.rippleHolding,
-                    activity = activity,
-                    burst = state.rippleBurst,
-                )
+            if (charge != null) {
+                // 进度只在绘制阶段读取，蓄力时只重绘这一圈，不带着整项重组。
+                val ringColor = animatedTint
+                Canvas(Modifier.size(25.dp)) {
+                    val progress = charge.progress
+                    if (progress <= 0f) return@Canvas
+                    val stroke = 1.8.dp.toPx()
+                    drawArc(
+                        color = ringColor,
+                        startAngle = -90f,
+                        sweepAngle = 360f * progress,
+                        useCenter = false,
+                        topLeft = Offset(stroke / 2f, stroke / 2f),
+                        size = Size(size.width - stroke, size.height - stroke),
+                        style = Stroke(width = stroke),
+                    )
+                }
             }
             Box(
                 modifier = Modifier

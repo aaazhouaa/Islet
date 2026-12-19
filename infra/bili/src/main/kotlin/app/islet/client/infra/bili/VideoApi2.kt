@@ -84,13 +84,37 @@ internal suspend fun BiliApiContext.coinVideo(aid: Long, count: Int, alsoLike: B
         true
     }
 
-internal suspend fun BiliApiContext.triple(aid: Long): Boolean = withContext(Dispatchers.IO) {
-    postRequest(
-        "/x/web-interface/archive/like/triple",
-        mapOf("aid" to aid.toString(), "csrf" to csrf),
-    )
-    true
-}
+/**
+ * 一键三连。UGC 走 `/x/web-interface/archive/like/triple`，PGC 剧集走 `/pgc/season/episode/like/triple`；
+ * 两个接口都由服务端一次性完成赞/币/藏，并回传各项是否真的成功，
+ * 比客户端连发三个请求可靠（转载稿件只能投 1 币、已投过币等情况不会再误报失败）。
+ */
+internal suspend fun BiliApiContext.triple(aid: Long, epId: Long = 0L): VideoTripleResult =
+    withContext(Dispatchers.IO) {
+        if (epId > 0L) {
+            val data = postRequest(
+                "/pgc/season/episode/like/triple",
+                mapOf("ep_id" to epId.toString(), "csrf" to csrf),
+            )
+            VideoTripleResult(
+                liked = data.optInt("like", 0) == 1,
+                coinCount = if (data.optInt("coin", 0) == 1) 2 else 0,
+                favorited = data.optInt("favorite", 0) == 1,
+            )
+        } else {
+            val data = postRequest(
+                "/x/web-interface/archive/like/triple",
+                mapOf("aid" to aid.toString(), "csrf" to csrf),
+            )
+            VideoTripleResult(
+                liked = data.optBoolean("like", false),
+                coinCount = if (data.optBoolean("coin", false)) {
+                    data.optInt("multiply", 2).coerceIn(0, 2)
+                } else 0,
+                favorited = data.optBoolean("fav", false),
+            )
+        }
+    }
 
 /** 该视频已收藏在哪些收藏夹里（用于判断取消）。接口异常时返回空集合。 */
 

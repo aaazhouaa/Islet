@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 
 /** 互动栏的一项；图标尺寸统一由 [ActionStat] 决定。 */
@@ -26,9 +27,11 @@ private class InteractionItem(
 @Composable
 internal fun VideoMetadataInteractions(
     interaction: app.islet.client.feature.video.application.VideoInteractionState,
-    actions: VideoMetadataActions, appearance: VideoMetadataAppearance, slots: VideoMetadataSlots,
+    actions: VideoMetadataActions, appearance: VideoMetadataAppearance,
 ) {
     val icons = appearance.icons
+    // 蓄力进度由点赞驱动，投币 / 收藏只跟着显示，所以状态放在互动栏这一层。
+    val charge = remember { TripleChargeStateHolder() }
     val items = listOf(
         InteractionItem("点赞", interaction.likeCount, ActionKind.ThumbUp, icons.like(interaction.liked), interaction.liked,
             { actions.toggleLike() }, { actions.tripleAction() }),
@@ -57,8 +60,11 @@ internal fun VideoMetadataInteractions(
                 kind = item.kind,
                 iconRes = item.iconRes,
                 accentColor = appearance.accentColor,
-                activity = slots.activity,
                 active = item.active,
+                charge = when (item.kind) {
+                    ActionKind.ThumbUp, ActionKind.Coin, ActionKind.Star -> charge
+                    else -> null
+                },
                 onClick = item.onClick,
                 onLongPress = item.onLongPress,
             )

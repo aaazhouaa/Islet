@@ -258,6 +258,7 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 
 | 日期 | 变更 | 位置 |
 |---|---|---|
+| 2026-12-19 | 长按点赞改为三图标蓄力进度；一键三连改用服务端 triple 接口，修复部分失效 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 楼中楼统一输入框 / 输入文字淡入淡出 / 开始页播放设置 / 直播弹幕字号独立（上游 1.0.8） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 移除半屏 720P 清晰度上限与双播放器接力（上游 1.0.8） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-01 | 动态评论通知跳转楼层（上游 1.0.8） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

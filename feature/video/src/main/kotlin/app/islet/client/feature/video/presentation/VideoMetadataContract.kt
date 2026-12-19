@@ -1,6 +1,5 @@
 package app.islet.client.feature.video.presentation
 
-import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,7 +18,7 @@ data class VideoMetadataAppearance(val accentColor: Color, val icons: VideoActio
 /** 缓存键沿用原标题映射，保留原remember失效边界，注解与导航策略由app装配。 */
 class VideoDescriptionLinks(val cacheKey: Any?, val annotate: (String) -> AnnotatedString)
 
-/** 只提供既有图片/图标/链接策略及窗口，不持有业务状态或另一个Activity实例。 */
+/** 只提供既有图片/图标/链接策略，不持有业务状态或另一个 Activity 实例。 */
 class VideoMetadataSlots(
     val avatar: @Composable (String, Modifier) -> Unit,
     val metric: @Composable (Boolean, Color, Dp) -> Unit,
@@ -27,5 +26,4 @@ class VideoMetadataSlots(
     val copyDescription: (String) -> Unit,
     /** 长按 BV 号等短文本：直接整段复制，不进入文字选择模式。 */
     val copyText: (String) -> Unit = copyDescription,
-    val activity: Activity?,
 )

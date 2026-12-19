@@ -3,8 +3,8 @@ package app.islet.client.feature.video.presentation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
@@ -14,9 +14,13 @@ internal class VideoActionPressStateHolder {
     var isPressing by mutableStateOf(false)
     var press by mutableFloatStateOf(0f)
     var longPressFired by mutableStateOf(false)
-    var rippleHolding by mutableStateOf(false)
-    var rippleBurst by mutableIntStateOf(0)
 }
+
+/** 三连蓄力进度（0..1）：点赞 / 投币 / 收藏三个图标同时显示同一个进度。 */
+internal class TripleChargeStateHolder {
+    var progress by mutableFloatStateOf(0f)
+}
+
 @Composable
 internal fun VideoActionPressDecay(state: VideoActionPressStateHolder, kind: ActionKind) {
     val pressDecayMs = if (kind == ActionKind.Coin) 230f else 160f
@@ -39,40 +43,54 @@ internal fun VideoActionPressDecay(state: VideoActionPressStateHolder, kind: Act
     }
 }
 
+/**
+ * 长按点赞蓄力三连：先等过点按窗口再开始走进度，走满触发三连；
+ * 松手时进度快速回弹，短按仍按普通点赞处理。
+ */
 @Composable
-internal fun VideoActionLongPress(state: VideoActionPressStateHolder, onLongPress: (() -> Unit)?) {
+internal fun VideoActionTripleCharge(
+    state: VideoActionPressStateHolder,
+    charge: TripleChargeStateHolder,
+    onTriple: () -> Unit,
+) {
+    val triple by rememberUpdatedState(onTriple)
     val haptics = VideoActionHaptics(LocalContext.current, com.aritxonly.teak.common.theme.LocalHapticsEnabled.current)
-    LaunchedEffect(state.isPressing, onLongPress) {
+    LaunchedEffect(state.isPressing) {
         if (!state.isPressing) {
-            state.rippleHolding = false
+            val from = charge.progress
+            if (from <= 0f) return@LaunchedEffect
+            val startNanos = System.nanoTime()
+            while (true) {
+                val t = ((System.nanoTime() - startNanos) / 1_000_000f / TripleReleaseMs)
+                    .coerceIn(0f, 1f)
+                charge.progress = from * (1f - t)
+                if (t >= 1f) break
+                delay(8)
+            }
+            charge.progress = 0f
             return@LaunchedEffect
         }
-        state.longPressFired = false
-        if (onLongPress == null) return@LaunchedEffect
-        delay(280)
-        if (!state.isPressing) {
-            state.rippleHolding = false
-            return@LaunchedEffect
-        }
-        state.rippleHolding = true
-        val start = System.nanoTime()
-        var nextPulseNs = 0L
-        while (state.isPressing && !state.longPressFired) {
-            val now = System.nanoTime()
-            val elapsed = (now - start) / 1_000_000f
-            // 大震点必须落在小震的同一节拍上：小震在 0/320/640/960ms，
-            // 1280ms 先判完成、不再补小震，于是最后一下小震到大震正好也是 320ms。
-            if (elapsed >= 1280f) {
+        // 短按不闪圈：先等过点按窗口，再开始蓄力。
+        delay(TripleHoldDelayMs)
+        if (!state.isPressing) return@LaunchedEffect
+        haptics.pulseVibrate()
+        val startNanos = System.nanoTime()
+        while (state.isPressing) {
+            val elapsed = (System.nanoTime() - startNanos) / 1_000_000f
+            val progress = (elapsed / TripleChargeMs).coerceIn(0f, 1f)
+            charge.progress = progress
+            if (progress >= 1f) {
                 state.longPressFired = true
-                state.rippleHolding = false
-                state.rippleBurst += 1
+                charge.progress = 0f
                 haptics.strongVibrate()
-                onLongPress()
-            } else if (now >= nextPulseNs) {
-                nextPulseNs = now + 320_000_000L
-                haptics.pulseVibrate()
+                triple()
+                return@LaunchedEffect
             }
             delay(16)
         }
     }
 }
+
+private const val TripleHoldDelayMs = 200L
+private const val TripleChargeMs = 1000f
+private const val TripleReleaseMs = 160f

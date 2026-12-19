@@ -16,7 +16,7 @@ internal class VideoActionHaptics(
         }
         return vibrator?.takeIf { it.hasVibrator() }
     }
-    /** 按住期间脉冲式的轻震动，和小水波同一个节奏（170ms 一下）。 */
+    /** 三连开始蓄力时的轻震动。 */
     fun pulseVibrate() {
         val vibrator = defaultVibrator() ?: return
         runCatching {

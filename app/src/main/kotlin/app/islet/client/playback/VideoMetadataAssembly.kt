@@ -61,7 +61,6 @@ internal fun rememberVideoMetadataAssembly(): VideoMetadataAssembly {
                 context.copyToClipboard("BV 号", text)
                 context.showToast("已复制")
             },
-            activity = context.findHostActivity(),
         )
     }
     return VideoMetadataAssembly(VideoMetadataAppearance(BrandPink, icons), slots)
