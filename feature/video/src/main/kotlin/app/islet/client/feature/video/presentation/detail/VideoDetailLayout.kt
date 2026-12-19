@@ -16,6 +16,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 fun VideoDetailLayout(
     presentation: VideoScreenPresentation, inlineLayout: VideoInlineLayout,
     pageUi: VideoDetailUiStateHolder, loading: Boolean, slots: VideoDetailLayoutSlots,
+    onStatusBarOnVideo: (Boolean) -> Unit = {},
 ) {
     val fullscreen by pageUi.fullscreen
     val ended by pageUi.ended
@@ -35,6 +36,12 @@ fun VideoDetailLayout(
         expandedPlayerHeight, collapsedPlayerHeight, animatedPlayerHeight, statusTop, immersiveStatusBar,
         fullscreen, pictureInPicture, splitPanes,
     ))
+    // 状态栏图标明暗看状态栏下面真正铺的什么：播放器展开（收起进度未过半）时
+    // 播放器容器连同状态栏区域一起铺满，画面/黑边都是深色，用浅色图标；
+    // 上滑收起后遮罩改成页面底色，图标跟页面深浅；分屏同理跟页面。
+    val statusBarOnVideo = !splitPanes &&
+        (fullscreen || viewport.collapseProgress < 0.5f)
+    androidx.compose.runtime.SideEffect { onStatusBarOnVideo(statusBarOnVideo) }
     Box(modifier = Modifier.fillMaxSize()) {
         // 小窗只有画面：pager / loading / 收起工具条都不进树，避免整页测量。
         if (!pictureInPicture) {

@@ -29,11 +29,16 @@ class VideoActivity : IsletActivity() {
 
 
     // ---- 自己监听传感器决定横竖屏 ----
-    private var splitSystemBars = false
+    /** 状态栏下面是否就是播放画面：决定状态栏图标用浅色还是跟页面深浅。 */
+    private var statusBarOnVideo = true
     private val windowState = app.islet.client.ui.VideoActivityWindowStateHolder()
     private var pipMode by windowState.pipMode
     /** 进入小窗前播放器是否处于全屏态：展开小窗时按它恢复原状态。 */
     private var pipOriginFullscreen = false
+    /** 首次进入按入口参数决定全屏；之后每次回到本页才套用跳转链上的状态。 */
+    private var resumedOnce = false
+    /** 打开本页的那个视频页；本页套完自己的交接后把它还给上一步，链式返回才能逐级跟随。 */
+    private var openedBy: Any? = null
     /**
      * 进入小窗那一刻的视频矩形（窗口坐标）。
      *
@@ -88,16 +93,18 @@ class VideoActivity : IsletActivity() {
         }
     }
 
-    private fun syncVideoSystemBars(split: Boolean = splitSystemBars) {
-        splitSystemBars = split
+    private fun syncVideoSystemBars(onVideo: Boolean = statusBarOnVideo) {
+        statusBarOnVideo = onVideo
         val dark = when (AppGraph.settings.darkMode) {
             1 -> false
             2 -> true
             else -> resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
                 android.content.res.Configuration.UI_MODE_NIGHT_YES
         }
+        // 画面铺在状态栏下（播放器展开/全屏）时用浅色图标；上滑收起后状态栏下是页面底色，
+        // 图标跟着页面深浅走。
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
-            .isAppearanceLightStatusBars = split && !dark
+            .isAppearanceLightStatusBars = !onVideo && !dark
     }
 
     private var orientationListener: android.view.OrientationEventListener? = null
@@ -244,7 +251,7 @@ class VideoActivity : IsletActivity() {
         // 从后台/相关推荐返回：只有此前是自动暂停的才续播，用户手动暂停不会被恢复。
         VideoPageBus.resumeIfPending()
         app.islet.client.ui.BackgroundPlayback.stopKeepAlive()
-        // Split panes use the page theme under system bars; stacked/fullscreen video uses light icons.
+        // 状态栏图标明暗跟状态栏下面的实际底色走：分屏/收起态是页面底色，展开时是画面。
         runCatching {
             syncVideoSystemBars()
         }
@@ -257,6 +264,30 @@ class VideoActivity : IsletActivity() {
             stopOrientationTracking()
 
         }
+        if (resumedOnce) adoptFullscreenHandoff()
+        resumedOnce = true
+    }
+
+    /**
+     * 从另一个视频页返回时套用它留下的全屏状态：在推荐视频里切回半屏，返回后这里也回到半屏。
+     *
+     * 只改页面状态还不够：窗口方向也要跟着变，否则页面已经算半屏、窗口还停在横屏分栏。
+     */
+    private fun adoptFullscreenHandoff() {
+        // 小窗里的 onResume 不改页面态：展开时的恢复请求由 onPictureInPictureModeChanged 负责。
+        if (pipMode) return
+        val handoff = VideoPageBus.dependencies.fullscreenHandoff
+        // 只套用自己直接打开的下一个视频页留下的状态；隔了空间页等中间页回来时不跟随。
+        if (handoff.openedFrom !== VideoPageBus) return
+        // 本页消费完后把交接还给上一步：多级推荐一路返回时，每一级都能跟随下一级的最终状态。
+        handoff.openedFrom = openedBy
+        val fullscreen = handoff.last ?: return
+        if (fullscreen == PlayerUiState.fullscreen) return
+        PlayerUiState.fullscreenRestore = app.islet.client.core.application.FullscreenRestore(
+            fullscreen = fullscreen,
+            nonce = (PlayerUiState.fullscreenRestore?.nonce ?: 0) + 1,
+        )
+        if (!fullscreen) applyIdleOrientation()
     }
 
     override fun onPause() {
@@ -309,6 +340,8 @@ class VideoActivity : IsletActivity() {
             fullscreen = pipOriginFullscreen,
             nonce = (PlayerUiState.fullscreenRestore?.nonce ?: 0) + 1,
         )
+        // 写进跳转链：展开小窗也算一次状态变化，返回上一个视频页时跟随同一个值。
+        VideoPageBus.dependencies.fullscreenHandoff.last = pipOriginFullscreen
         // 展开补间以「小窗现在所在的位置」为起点：用户拖动过小窗也要对得上。
         PlayerUiState.pipExpandFrom = pipWindowBounds
         pipWindowBounds = emptyList()
@@ -398,6 +431,9 @@ class VideoActivity : IsletActivity() {
         // 同理：旧视频页若还在画中画小窗里，新视频页打开时把它关掉。
         AppGraph.pictureInPicturePages.closeOthers(this)
         applyStatusBarStyle(AppGraph.settings.videoImmersiveStatusBar)
+        // enableEdgeToEdge 的 SystemBarStyle.dark 会把状态栏图标固定成浅色；
+        // 首帧前先按「非沉浸 → 跟页面深浅」纠正一次，不等页面上报。
+        runCatching { syncVideoSystemBars() }
         // 进小窗时窗口会重建一帧：底色必须一直是黑，否则会先露一帧浅色页面底。
         applyVideoWindowBackground()
         if (android.os.Build.VERSION.SDK_INT >= 33 && !AppGraph.settings.notifAsked) {
@@ -422,6 +458,9 @@ class VideoActivity : IsletActivity() {
             finishForMissingRoute("视频标识")
             return
         }
+        // 全屏推荐跳转：新页直接从全屏起步，页面与窗口朝向都以这个初始值为准。
+        if (route?.fullscreen == true) PlayerUiState.fullscreen = true
+        openedBy = VideoPageBus.dependencies.fullscreenHandoff.openedFrom
         setContent {
             app.islet.client.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled) {
             val morphMenu = androidx.compose.runtime.remember {

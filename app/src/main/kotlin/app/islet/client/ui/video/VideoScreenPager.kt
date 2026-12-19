@@ -38,7 +38,12 @@ internal fun androidx.compose.foundation.layout.BoxScope.VideoScreenPager(
             addWatchLater = actions::addWatchLater,
         ),
         onPage = actions::switchPage,
-        onRelated = { page.pauseAll(); navigateToVideo(context, it, fromVideoPage = true) },
+        onRelated = {
+            // 半屏推荐也不从全屏起步，但仍是本页直接打开下一个视频页：返回时要跟随它的状态。
+            page.dependencies.fullscreenHandoff.openedFrom = page
+            page.pauseAll()
+            navigateToVideo(context, it, fromVideoPage = true, fullscreen = page.playerUi.fullscreen)
+        },
         onToggleSeasonFav = actions::toggleSeasonFav,
     )
     VideoDetailContentPager(request, presentation, pager, inlineLayout, pageUi, description,

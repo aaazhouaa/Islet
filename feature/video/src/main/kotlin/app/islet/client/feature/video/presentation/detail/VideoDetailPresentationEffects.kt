@@ -41,8 +41,10 @@ fun BindVideoFullscreenState(
     val restoreNonce = restore?.nonce ?: 0
     // 恢复出来的全屏态要站住到姿态真的翻转：展开时窗口还是进小窗时那个姿态，
     // 按它重算得到的 false（竖屏视频全屏的配置也是竖屏）会把刚恢复的全屏又压回半屏。
+    // 首次组合就是全屏（全屏推荐跳转进来）时，同样算一次「恢复」：
+    // 此时窗口还停留在上一页的姿态，直接按配置重算会把它压回半屏。
     var restoredFullscreen by androidx.compose.runtime.remember {
-        androidx.compose.runtime.mutableStateOf<Boolean?>(null)
+        androidx.compose.runtime.mutableStateOf<Boolean?>(ui.fullscreen.value.takeIf { it })
     }
     var restoredLandscape by androidx.compose.runtime.remember {
         androidx.compose.runtime.mutableStateOf(landscape)

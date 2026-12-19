@@ -15,6 +15,8 @@ sealed interface Route {
         val epId: Long = 0, val seasonId: Long = 0,
         /** 课程（PUGV）入口：详情、播放与评论都走课程接口（type=33）。 */
         val pugv: Boolean = false,
+        /** 全屏推荐入口：新页直接以全屏起步，不再掉回半屏。 */
+        val fullscreen: Boolean = false,
     ) : Route
     data class Space(val mid: Long) : Route
     data class Feed(

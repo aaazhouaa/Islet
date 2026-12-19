@@ -28,5 +28,5 @@ internal fun VideoScreenLayout(
             loading = { modifier, color -> TeakLoading(modifier = modifier, color = color) },
             togglePlayback = background::togglePlayPause, playIcon = TeakIcon.PlayerPlay,
             onBack = { actions.leaveVideo() }, onHome = { actions.openHome() },
-        ))
+        ), onStatusBarOnVideo = events.onStatusBarOnVideo)
 }

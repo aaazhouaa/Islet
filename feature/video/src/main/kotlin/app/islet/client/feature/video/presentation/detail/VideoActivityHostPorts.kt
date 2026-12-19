@@ -6,6 +6,7 @@ import app.islet.client.core.model.video.VideoItem
 class VideoActivityHostActions(
     val onBack: () -> Unit, val finish: () -> Unit,
     val applyStatusBarStyle: (Boolean) -> Unit, val resyncSystemBars: () -> Unit,
+    /** 参数：状态栏下面是否就是播放画面，决定状态栏图标用浅色还是跟页面深浅。 */
     val syncSystemBars: (Boolean) -> Unit, val openVideo: (VideoItem) -> Unit,
     val openedFromVideoPage: () -> Boolean, val hasWindow: () -> Boolean,
     /** 当前是否蜂窝网络：默认清晰度按网络类型二选一，由 Activity 层注入系统读取。 */

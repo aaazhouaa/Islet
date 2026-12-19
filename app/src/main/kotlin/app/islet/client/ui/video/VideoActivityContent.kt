@@ -47,7 +47,7 @@ internal fun VideoActivityContent(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val paneLayout = resolveVideoPaneLayout(maxWidth.value, maxHeight.value, smallestWidthDp)
         val layout = VideoActivityLayout(paneLayout, statusBarDp, fullscreen, pipMode, alpha, playerTopInset)
-        androidx.compose.runtime.SideEffect { host.syncSystemBars(layout.splitPanes) }
+        // 状态栏图标明暗由 VideoDetailLayout 按实际画面位置上报（见 VideoScreenEvents.onStatusBarOnVideo）。
         androidx.compose.runtime.CompositionLocalProvider(
             LocalCommentThreadOverlayHost provides commentThreadOverlayHost,
         ) {

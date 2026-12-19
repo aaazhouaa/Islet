@@ -11,6 +11,25 @@
 - **三连请求**：`VideoActionsRepository` 新增 `triple(aid, epId)`，UGC 走 `/x/web-interface/archive/like/triple`、PGC 走 `/pgc/season/episode/like/triple`，按服务端返回的 like/coin/fav/multiply 回写本地状态；不再由客户端连发点赞/投币/收藏三个请求，转载稿件只能投 1 币、已投过币等场景不会再被误判成「部分失败」。收藏成功后补拉一次 `folderIds` 对齐本地勾选。
 - **验证**：`:app:compileDebugKotlin`、`:app:assembleDebug` 通过；`:feature:video:testDebugUnitTest` 141 例中仅 `cachedRecommendationsAreAvailableBeforeNetwork` 失败（改动前既有失败，见 2026-12-19 课程 PUGV 检查点）；三连用例补了「已三连不重复计数」「整体失败保持本地状态」。容器无设备，进度环与长按手感未做装机验收。
 
+## 2026-12-19 全屏推荐跳转保持全屏，全屏/半屏随跳转链回写
+
+- **现象**：全屏播放时从右下角推荐点开视频，新播放页掉回半屏；新页在上一页留下的横屏姿态下先按分栏/半屏组合，播放器在这段切换里没有正常起播。另有个别推荐视频点进去只有标题/简介、视频/评论/推荐都不出现的情况，那是该稿件详情接口本身失败，与跳转逻辑无关。
+- **入口**：`Route.Video` 新增 `fullscreen`，`navigateToVideo` 增加同名参数；全屏推荐把当前全屏状态带进新页（`VideoActivityBody`），`VideoActivity` 在组合前写入 `playerUi.fullscreen`；`BindVideoFullscreenState` 把「首次组合即全屏」当成一次恢复请求，姿态真正翻转前不按配置重算压回半屏。详情页尾部推荐仍从半屏起步。
+- **回写**：`VideoPageDependencies` 新增进程级 `VideoFullscreenHandoff`（`last` + `openedFrom`）；`publishFullscreen` 每次发布写交接值，画中画展开也写；两个推荐入口在跳转前把当前页记进 `openedFrom`。`VideoActivity` 在非首次 `onResume` 只由「自己直接打开的下一个视频页」消费交接值，写 `FullscreenRestore` 交给页面恢复（半屏时同时 `applyIdleOrientation` 锁回竖屏），并把交接还给自己的上一步，多级推荐逐级返回都能跟随；中间隔了空间页等非视频页时不跟随。这样在推荐视频里切回半屏，返回上一个视频页也保持半屏。
+- **验证**：`:app:compileDebugKotlin` 通过；`:infra:storage:testDebugUnitTest` 38 例中 `RouteJsonCodecTest` 通过，仅 `JsonSettingsIndexCodecTest.bundledIndexIsValid`（断言索引 89 项）失败，属改动前既有失败，与本次无关。容器无设备，未做装机验收。
+
+## 2026-12-19 动态页横滑改为落页回写、视频页状态栏图标跟随实际底色
+
+- **动态页横滑**：`FeedScreen.FeedPagerSync` 的选中分类回写改为 `settledPage` 触发，并记录本次由 pager 回写的 key；shell 写回再触发 `LaunchedEffect(initialTab)` 时跳过这一跳，不再在拖动/回弹中反向开 `animateScrollToPage` 抢同一个 scroll 会话。`MainTabPager` 移除包在主 pager 外层的 `rememberStricterSwipeConfiguration`：主 pager 已 `userScrollEnabled = false`，那层 1.7 倍 touchSlop 只是漏给内层分段 pager（首页分段 / 动态分类），让横滑起手发迟。
+- **视频页状态栏图标**：新增 `VideoScreenEvents.onStatusBarOnVideo`，由 `VideoDetailLayout` 按「沉浸展开且收起未过半、或全屏 → 画面压在状态栏下」上报；`VideoActivity.syncVideoSystemBars` 在画面不在状态栏下时改为 `!dark`（浅色页面用深色图标），修掉竖屏收起态与非沉浸播放时白图标压在白底上的问题。分屏行为保持原样（跟页面主题）。
+- **验证**：`:app:assembleDebug` 通过；容器无设备，未做装机帧率与状态栏视觉验收。
+
+## 2026-12-19 视频页顶部 Tab 常显 + 首页顶部分段恢复跟手
+
+- **视频页 Tab 消失**：`TeakPanel` 重构后 `TeakPagerTabs` 的默认 `materialAlphaProvider` 取的是顶栏材质进度，整块胶囊（含「简介 / 评论」文案）在页面顶部 alpha 为 0，要上滑滚出顶部才淡入；`VideoDanmakuControl` 同样把「点我发弹幕」绑在该进度上。现在两处都不再跟顶栏材质淡出，胶囊与文案始终可见；`VideoPageTabs` 里只为它们服务的 reveal/`LocalTopBar*` 提供一并删除。
+- **首页顶部分段慢半拍**：官方布局不再接 pager 连续位置，只在 `settledPage` 后由弹簧去追，横滑时指示器明显滞后；同时落页回写 `homeSection` 又反过来驱动 pager，与手指/回弹抢同一个 scroll 会话，快速连滑会被打断。现在两种界面风格都逐帧回写连续位置，并在点选通道用 `syncedSection` 跳过自己回写产生的那一跳。
+- **验证**：`:app:compileDebugKotlin` 通过；容器无设备，未做装机验收（需真机确认顶部 Tab 是否常显、快连滑是否连续）。
+
 ## 2026-12-19 删除玻璃/高级材质管线，首页横滑改为落页同步
 
 - **删除**：TeakUI 的 `TeakMaterial`/`TeakGlassSurface`/`TeakGlassIconButton`/`TeakGlassButton`/`TeakGlassPanel`/`TeakGlassShadow`、`GlassMaterialSpec/Modifier`、折射/采样/阴影、`OfficialMiuixGlassMaterial`、`TopBarGlassShadowHost`、`AdvancedMaterialDialogBlur`、`WindowGlassBackdropHost`；app 侧的整屏 `LayerBackdrop` 录制、`LocalTeakBackdrop`/`LocalTeakMaterialSpec`、渐进模糊与所有 `backdrop` 参数。

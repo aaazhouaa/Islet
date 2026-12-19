@@ -22,8 +22,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.chrome.LocalProgressiveTopBarMaterialHosted
-import com.aritxonly.teak.common.chrome.LocalTopBarButtonMaterialProgress
 import com.aritxonly.teak.common.material.TeakPanel
 import com.aritxonly.teak.common.material.teakControlShadow
 import com.kyant.shapes.Capsule
@@ -36,16 +34,11 @@ internal fun VideoDanmakuControl(
 ) {
     val colors = MiuixTheme.colorScheme
     val dark = colors.background.luminance() < 0.5f
-    val hostedAlpha = if (LocalProgressiveTopBarMaterialHosted.current) {
-        LocalTopBarButtonMaterialProgress.current
-    } else {
-        null
-    }
-    val alphaProvider = hostedAlpha?.let { state -> { state.value } }
+    // 胶囊与文案始终可见：跟随顶栏材质进度会在页面顶部连同文字一起淡没，
+    // 要上滑滚出顶部才重新出现。
     TeakPanel(
         modifier = Modifier.teakControlShadow(Capsule()).height(40.dp),
         shape = Capsule(),
-        alphaProvider = alphaProvider,
         color = com.aritxonly.teak.common.theme.LocalTeakContentColors.current.groupedBackground,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

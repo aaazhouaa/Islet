@@ -77,7 +77,11 @@ fun TeakPagerTabs(
      */
     plain: Boolean = false,
     materialProgress: Float = 1f,
-    materialAlphaProvider: (() -> Float)? = com.aritxonly.teak.common.chrome.topBarMaterialAlphaProvider(),
+    /**
+     * 底板透明度提供器。默认不跟顶栏材质进度：胶囊与文字始终可见，
+     * 跟进度会让整块 Tab（含文案）在页面顶部一起消失，要滚出顶部才显形。
+     */
+    materialAlphaProvider: (() -> Float)? = null,
     /**
      * 连续位置（0.0 = 第一项，1.5 = 正从第二项滑向第三项）。
      * 传入后指示器在布局阶段跟随手指移动，不再等页面切换结束才跳过去。

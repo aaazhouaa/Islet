@@ -259,6 +259,8 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 日期 | 变更 | 位置 |
 |---|---|---|
 | 2026-12-19 | 长按点赞改为三图标蓄力进度；一键三连改用服务端 triple 接口，修复部分失效 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-19 | 全屏推荐跳转保持全屏，全屏/半屏随跳转链回写 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-19 | 视频页顶部 Tab（简介/评论 + 发弹幕）常显；首页顶部分段恢复跟手、快连滑不再被打断 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 楼中楼统一输入框 / 输入文字淡入淡出 / 开始页播放设置 / 直播弹幕字号独立（上游 1.0.8） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-11-30 | 移除半屏 720P 清晰度上限与双播放器接力（上游 1.0.8） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-01 | 动态评论通知跳转楼层（上游 1.0.8） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
@@ -303,3 +305,4 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-19 | 课程 PUGV 原生页：课时详情/播放/评论 type=33（M3） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 空间合集原生页与原生投票页（M6 + M5 投票） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 删除玻璃/高级材质管线与 Miuix 玻璃弹层；首页横滑改落页同步、interactive 接分段 pager | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-19 | 动态页横滑改落页回写、去掉漏给内层分段的 1.7 倍 touchSlop；视频页状态栏图标跟随实际底色 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

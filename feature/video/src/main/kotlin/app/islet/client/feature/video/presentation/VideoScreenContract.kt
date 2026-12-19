@@ -35,4 +35,11 @@ class VideoScreenEvents(
     val onCommentCount: (Long) -> Unit = {},
     /** 播放器全屏推荐里点开相关视频（与详情页尾部推荐同一入口）。 */
     val onOpenRelated: (VideoItem) -> Unit = {},
+    /**
+     * 状态栏下面是否就是播放画面。
+     *
+     * 沉浸展开时画面铺到状态栏下，需要浅色图标；非沉浸、分屏、上滑收起后
+     * 状态栏下是页面底色，图标明暗要跟页面深浅走。
+     */
+    val onStatusBarOnVideo: (Boolean) -> Unit = {},
 )

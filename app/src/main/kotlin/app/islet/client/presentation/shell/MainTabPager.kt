@@ -15,7 +15,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,8 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalViewConfiguration
-import app.islet.client.ui.rememberStricterSwipeConfiguration
 import app.islet.client.core.model.user.UserProfile
 import app.islet.client.feature.settings.presentation.SettingsBindings
 import app.islet.client.ui.FeedScreen
@@ -65,51 +62,50 @@ internal fun MainTabPager(
         )
     }
     val topBarHeight = homeTopBarHeight(settings.interfaceStyle)
-    CompositionLocalProvider(
-        LocalViewConfiguration provides rememberStricterSwipeConfiguration(),
-    ) {
-        HorizontalPager(
-            state = pager,
-            modifier = Modifier.fillMaxSize(),
-            // 3 个主 tab（首页/动态/我的）全部保活：从首页直接跳到「我的」时，
-            // 相邻侧页面只剩 1 页会 dispose 首页整屏列表、再首次组合我的页，
-            // 造成明显掉帧；把跨越距离设为 2（=页数-1）后任意两个 tab 之间切换
-            // 都不销毁/重建整屏页面，这是消除底栏切换延迟的关键。
-            beyondViewportPageCount = 2,
-            // 主 tab（首页/动态/我的）只由底栏点击切换；左右滑动留给首页内部的
-            // 推荐/直播/番剧分段，避免一次横划同时牵动两套分页。
-            userScrollEnabled = false,
-            // 到头/到尾再滑不出现任何回弹动画
-            overscrollEffect = null,
-        ) { page ->
-            when (page) {
-                0 -> androidx.compose.runtime.key(settings.homeChannels, settings.homeChannelOrder) { HomeSectionPager(
-                    homeSection = homeSection,
-                    onSectionChange = onHomeSectionChange,
-                    onSectionPositionChange = onHomeSectionPositionChange,
-                    homeFeed = homeFeed,
-                    session = session,
-                    settings = settings,
-                    topBarHeight = topBarHeight,
-                    context = context,
-                    homeAutoPlay = homeAutoPlay,
-                ) }
+    // 主 pager 的横滑已由 userScrollEnabled = false 关掉，不需要再包一层更严格的触摸阈值；
+    // 那层阈值会一并漏给内层分段 pager（首页分段 / 动态分类），手指要先拖过 1.7 倍 touchSlop
+    // 才开始跟手，快速连滑的起手就会明显发迟。
+    HorizontalPager(
+        state = pager,
+        modifier = Modifier.fillMaxSize(),
+        // 3 个主 tab（首页/动态/我的）全部保活：从首页直接跳到「我的」时，
+        // 相邻侧页面只剩 1 页会 dispose 首页整屏列表、再首次组合我的页，
+        // 造成明显掉帧；把跨越距离设为 2（=页数-1）后任意两个 tab 之间切换
+        // 都不销毁/重建整屏页面，这是消除底栏切换延迟的关键。
+        beyondViewportPageCount = 2,
+        // 主 tab（首页/动态/我的）只由底栏点击切换；左右滑动留给首页内部的
+        // 推荐/直播/番剧分段，避免一次横划同时牵动两套分页。
+        userScrollEnabled = false,
+        // 到头/到尾再滑不出现任何回弹动画
+        overscrollEffect = null,
+    ) { page ->
+        when (page) {
+            0 -> androidx.compose.runtime.key(settings.homeChannels, settings.homeChannelOrder) { HomeSectionPager(
+                homeSection = homeSection,
+                onSectionChange = onHomeSectionChange,
+                onSectionPositionChange = onHomeSectionPositionChange,
+                homeFeed = homeFeed,
+                session = session,
+                settings = settings,
+                topBarHeight = topBarHeight,
+                context = context,
+                homeAutoPlay = homeAutoPlay,
+            ) }
 
-                1 -> FeedScreen(
-                    loggedIn = session != null,
-                    onNeedLogin = { navigateToLogin(context) },
-                    onOpenVideo = { navigateToVideo(context, it) },
-                    onOpenFeed = { navigateToFeed(context, it) },
-                    refreshTick = dynamicRefreshTick,
-                    initialTab = dynamic.tab,
-                    tabClickTick = dynamic.clickTick,
-                    onTabChange = dynamic.onTabChange,
-                    onTabPositionChange = dynamic.onPositionChange,
-                    onUpProgress = onDynamicUpProgress,
-                )
+            1 -> FeedScreen(
+                loggedIn = session != null,
+                onNeedLogin = { navigateToLogin(context) },
+                onOpenVideo = { navigateToVideo(context, it) },
+                onOpenFeed = { navigateToFeed(context, it) },
+                refreshTick = dynamicRefreshTick,
+                initialTab = dynamic.tab,
+                tabClickTick = dynamic.clickTick,
+                onTabChange = dynamic.onTabChange,
+                onTabPositionChange = dynamic.onPositionChange,
+                onUpProgress = onDynamicUpProgress,
+            )
 
-                else -> MainMineTab(session, settings, mineList)
-            }
+            else -> MainMineTab(session, settings, mineList)
         }
     }
 }
@@ -145,9 +141,14 @@ private fun HomeSectionPager(
     )
     // 顶栏点选触发的滚动期间，不要把手滑经过的中间页当成用户选择同步回去。
     var programmatic by remember { mutableStateOf(false) }
+    // shell 的选中态有一部分是从 pager 落页回写的。那份回写会再次触发下面这个
+    // snapshotFlow，如果拿它反向驱动 pager，落页那一刻就会和手指/回弹抢同一个
+    // scroll 会话，快速连续横滑会被打断。记下最后一次由 pager 回写的值，跳过这一跳。
+    var syncedSection by remember { androidx.compose.runtime.mutableIntStateOf(initialSection) }
     // 顶部胶囊点选：只改 shell 状态，这里统一负责动画过去。
     LaunchedEffect(sectionPager) {
         snapshotFlow { homeSection.value }.collectLatest { section ->
+            if (section == syncedSection) return@collectLatest
             val target = channels.indexOfFirst { it.ordinal == section }.coerceAtLeast(0)
             if (sectionPager.currentPage != target || sectionPager.currentPageOffsetFraction != 0f) {
                 programmatic = true
@@ -168,22 +169,25 @@ private fun HomeSectionPager(
                     programmatic = false
                 }
             }
+            syncedSection = section
         }
     }
     // 松手落页后才把选中态同步回 shell：拖动中途不触发整壳重组。
     LaunchedEffect(sectionPager) {
         snapshotFlow { sectionPager.settledPage }.collect { page ->
             val id = channels[page].ordinal
-            if (!programmatic && id != homeSection.value) latestOnSectionChange(id)
+            if (!programmatic && id != homeSection.value) {
+                syncedSection = id
+                latestOnSectionChange(id)
+            }
         }
     }
-    // 经典样式的下划线指示器要跟手指走；官方布局没有连续指示器，不逐帧回写。
-    if (settings.interfaceStyle == 1) {
-        LaunchedEffect(sectionPager) {
-            snapshotFlow {
-                (sectionPager.currentPage + sectionPager.currentPageOffsetFraction).coerceIn(0f, channels.lastIndex.toFloat())
-            }.collect { latestOnPositionChange(it) }
-        }
+    // 顶栏分段要跟手指走：官方与经典布局都逐帧回写连续位置，
+    // 只等落页再由弹簧去追会明显慢半拍，快速连滑还容易被回写打断。
+    LaunchedEffect(sectionPager) {
+        snapshotFlow {
+            (sectionPager.currentPage + sectionPager.currentPageOffsetFraction).coerceIn(0f, channels.lastIndex.toFloat())
+        }.collect { latestOnPositionChange(it) }
     }
     HorizontalPager(
         state = sectionPager,

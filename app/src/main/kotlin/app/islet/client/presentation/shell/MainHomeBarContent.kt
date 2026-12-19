@@ -62,14 +62,15 @@ private fun homeBarTabs(
     channelIndex: Int,
     position: androidx.compose.runtime.State<Float>,
     onSelect: (Int) -> Unit,
-): HomeTopBarTabs? = when {
-    // 哔哩哔哩（官方）布局：与搜索图标同处一行，所以不再走 belowSearch；
-    // 也不绑 pager 连续位置，交给控件用和底栏同款的弹簧追选中项，切换时才有弹性。
-    settings.interfaceStyle == 0 -> HomeTopBarTabs(
-        options = channels.map { it.title }, selected = channelIndex, onSelect = onSelect,
+): HomeTopBarTabs? = when (settings.interfaceStyle) {
+    // 哔哩哔哩（官方）布局：与搜索图标同处一行。分段跟 pager 连续位置逐帧走，
+    // 手滑时指示器/选中项跟手指同步；只等落页再用弹簧追会慢半拍。
+    0 -> HomeTopBarTabs(
+        options = channels.map { it.title }, selected = channelIndex, position = position,
+        onSelect = onSelect,
     )
-    // 经典布局保持原来的连续位置跟随（下划线指示器）。
-    settings.interfaceStyle == 1 -> HomeTopBarTabs(
+    // 经典布局保持连续位置跟随（下划线指示器）并另起一行。
+    1 -> HomeTopBarTabs(
         options = channels.map { it.title }, selected = channelIndex, position = position,
         belowSearch = true, onSelect = onSelect,
     )

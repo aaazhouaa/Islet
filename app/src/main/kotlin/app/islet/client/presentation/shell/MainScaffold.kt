@@ -39,8 +39,7 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
             Box(
                 modifier = Modifier.fillMaxSize(),
             ) {
-                // 三个 tab：横向相连的 pager（可拖拽，切换是同一套非线性动画）
-                // 外面包一层更大的触摸阈值，手指轻抖不会误翻页。
+                // 三个 tab：横向相连的 pager（只由底栏点击切换，切换是同一套非线性动画）。
                 MainTabPager(tabPagerState, homeFeed, shell.feeds.session, settings, ui.dynamicRefreshTick,
                     shell.chrome.mineList,
                     homeSection = ui.homeSectionState,

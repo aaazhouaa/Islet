@@ -101,8 +101,16 @@ private fun FeedPagerSync(
 ) {
     // 顶栏点选：只改 shell 状态，这里统一负责动画过去。
     var programmatic by remember { mutableStateOf(false) }
+    // shell 的选中分类有一部分是从 pager 落页回写的。那份回写会再次触发下面这个
+    // snapshotFlow，如果拿它反向驱动 pager，落页那一刻就会和手指/回弹抢同一个
+    // scroll 会话，快速连续横滑会被打断。记下最后一次由 pager 回写的分类，跳过这一跳。
+    var syncedKey by remember { mutableStateOf<String?>(null) }
     val latestTabs by rememberUpdatedState(tabs)
     LaunchedEffect(initialTab, tabs) {
+        if (initialTab == syncedKey) {
+            syncedKey = null
+            return@LaunchedEffect
+        }
         val target = latestTabs.indexOfFirst { it.key == initialTab }.coerceAtLeast(0)
         // 换分段前先退出上一段的 UP 模式，回来时是干净的列表。
         val leaving = latestTabs.getOrNull(pager.currentPage)?.key
@@ -131,12 +139,15 @@ private fun FeedPagerSync(
         val key = latestTabs.getOrNull(pager.currentPage)?.key ?: return@LaunchedEffect
         AppGraph.dynamicFeedStateFor(key).exitUpFocus(key, loggedIn)
     }
-    // 手指划到哪一页，就把分类写回 shell（顶栏、回到顶部、刷新入口都读它）。
+    // 手指松手落页后才把分类写回 shell（顶栏、回到顶部、刷新入口都读它）：
+    // 拖动中途就回写会让 shell 在横滑半程重组，也会把新分类当成一次外部点选。
     val latestOnTabChange by rememberUpdatedState(onTabChange)
     LaunchedEffect(pager, tabs) {
-        snapshotFlow { pager.currentPage }.collect { page ->
+        snapshotFlow { pager.settledPage }.collect { page ->
             val tab = latestTabs.getOrNull(page) ?: return@collect
-            if (!programmatic) latestOnTabChange(tab.key)
+            if (programmatic) return@collect
+            syncedKey = tab.key
+            latestOnTabChange(tab.key)
         }
     }
     val latestOnPositionChange by rememberUpdatedState(onPositionChange)

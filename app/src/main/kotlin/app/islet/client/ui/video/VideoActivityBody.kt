@@ -88,9 +88,15 @@ internal fun VideoActivityBody(
                 onBack = { host.onBack() },
                 // Tab 条在覆盖层，通过这个单向通道拿到详情里的 stat.reply。
                 onCommentCount = { ui.commentCount.value = it },
+                // 状态栏图标明暗由详情布局按「状态栏下面是不是画面」上报。
+                onStatusBarOnVideo = host.syncSystemBars,
                 onOpenRelated = { item ->
+                    // 全屏推荐点开时新页保持全屏；半屏推荐（详情页尾部）仍从半屏起步。
+                    val stayFullscreen = PlayerUiState.fullscreen
+                    // 记下是谁打开的下一个视频页：只有它返回时才跟随新页后来的全屏/半屏切换。
+                    VideoPageBus.dependencies.fullscreenHandoff.openedFrom = VideoPageBus
                     VideoPageBus.pauseAll()
-                    navigateToVideo(navigateContext, item, fromVideoPage = true)
+                    navigateToVideo(navigateContext, item, fromVideoPage = true, fullscreen = stayFullscreen)
                 },
             ),
             pager = pager,
