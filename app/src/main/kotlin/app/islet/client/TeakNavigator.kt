@@ -220,6 +220,8 @@ suspend fun openBiliOrExternal(context: Context, url: String) {
                 CourseActivity.open(context, target.seasonId, target.epId)
             is app.islet.client.core.domain.BiliInternalLink.SpaceCollection ->
                 CollectionActivity.open(context, target.mid, target.seasonId)
+            is app.islet.client.core.domain.BiliInternalLink.Vote ->
+                VoteActivity.open(context, target.voteId)
         }
         return
     }

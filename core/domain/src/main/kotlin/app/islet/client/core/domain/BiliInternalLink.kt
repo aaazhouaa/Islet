@@ -32,6 +32,8 @@ sealed interface BiliInternalLink {
     data class Course(val seasonId: Long, val epId: Long) : BiliInternalLink
     /** 空间合集（season）：`space.bilibili.com/{mid}/lists/{sid}` 或 `channel/collectiondetail?sid=`。 */
     data class SpaceCollection(val mid: Long, val seasonId: Long) : BiliInternalLink
+    /** 动态/评论里的投票：`vote/h5/index?vote_id=`。 */
+    data class Vote(val voteId: Long) : BiliInternalLink
 }
 
 /** 只在 B 站主域名下识别，避免把 `bilibili.com.evil.com` 之类误判成站内。 */
@@ -58,6 +60,7 @@ private val spaceListsRegex = Regex("(?i)^https?://space\\.bilibili\\.com/(\\d+)
 private val spaceCollectionDetailRegex = Regex(
     "(?i)^https?://space\\.bilibili\\.com/(\\d+)/channel/collectiondetail\\?(?:.*?&)?sid=(\\d+)",
 )
+private val voteH5Regex = Regex("(?i)^https?://(?:(?:t|www|m)\\.)?bilibili\\.com/(?:h5/)?vote(?:[/?#]|$)")
 private val searchHostRegex = Regex("(?i)^https?://search\\.bilibili\\.com(?:[/?#]|$)")
 private val favFolderRegex = Regex(
     "(?i)^https?://(?:(?:www|m)\\.)?bilibili\\.com/medialist/(?:play/|detail/)?(?:ml)?(\\d+)",
@@ -129,6 +132,10 @@ fun biliInternalLink(url: String): BiliInternalLink? {
         if (mid != null && seasonId != null) {
             return BiliInternalLink.SpaceCollection(mid, seasonId)
         }
+    }
+    if (voteH5Regex.containsMatchIn(normalized)) {
+        val voteId = queryParameter(normalized, "vote_id")?.toLongOrNull()
+        if (voteId != null && voteId > 0L) return BiliInternalLink.Vote(voteId)
     }
     spaceMidRegex.find(normalized)?.groupValues?.getOrNull(1)?.toLongOrNull()?.let {
         return BiliInternalLink.Space(it)

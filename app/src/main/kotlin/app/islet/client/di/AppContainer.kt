@@ -285,6 +285,8 @@ internal class AppContainer(
         app.islet.client.infra.bili.BiliSpaceCollectionRepository(api::spaceCollectionPage)
     fun collectionStateHolder(mid: Long, seasonId: Long) =
         app.islet.client.feature.collection.application.CollectionStateHolder(spaceCollectionRepository, mid, seasonId)
+    private val voteRepository = app.islet.client.infra.bili.BiliVoteRepository(api::voteDetail, api::submitVote)
+    fun voteStateHolder(voteId: Long) = app.islet.client.feature.vote.application.VoteStateHolder(voteRepository, voteId)
     private val privateChatRepository = app.islet.client.infra.bili.BiliPrivateChatRepository(api)
     fun privateChatStateHolder(session: MessageSession): app.islet.client.feature.message.application.PrivateChatStateHolder {
         val identity = sessionController.identity

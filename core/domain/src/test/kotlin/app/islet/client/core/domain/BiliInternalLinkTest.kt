@@ -134,6 +134,18 @@ class BiliInternalLinkTest {
     }
 
     @Test
+    fun voteLinksMapToVote() {
+        assertEquals(
+            BiliInternalLink.Vote(4947171L),
+            biliInternalLink("https://t.bilibili.com/vote/h5/index?vote_id=4947171"),
+        )
+        assertEquals(
+            BiliInternalLink.Vote(4947171L),
+            biliInternalLink("https://www.bilibili.com/h5/vote?vote_id=4947171&dynamic_id=1"),
+        )
+    }
+
+    @Test
     fun schemeLessAndProtocolRelativeLinksStillResolve() {
         assertEquals(BiliInternalLink.Space(123456L), biliInternalLink("space.bilibili.com/123456"))
         assertEquals(BiliInternalLink.Live(7777L), biliInternalLink("//live.bilibili.com/7777"))

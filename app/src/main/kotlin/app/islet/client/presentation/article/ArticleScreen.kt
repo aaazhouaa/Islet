@@ -219,7 +219,7 @@ private fun ArticleBlockItem(block: ArticleBlock) {
         )
         is ArticleBlock.Vote -> ArticleLinkCard(
             label = "投票",
-            onClick = { openLink("https://t.bilibili.com/vote/h5/index?vote_id=${block.voteId}") },
+            onClick = { app.islet.client.VoteActivity.open(context, block.voteId) },
         )
         is ArticleBlock.Code -> ArticleCode(block)
         ArticleBlock.Divider -> HorizontalDivider(
