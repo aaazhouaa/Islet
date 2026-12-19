@@ -43,6 +43,7 @@ internal fun LibraryPageShell(
     title: String,
     fixedMode: Int,
     onBack: () -> Unit,
+    initialFolderId: Long = 0L,
 ) {
     val menuState = remember { TeakMorphMenuState() }
     val searchHost = remember { LibrarySearchOverlayHost() }
@@ -130,7 +131,7 @@ internal fun LibraryPageShell(
             },
         ),
     ) {
-        LibraryScreenRoute(context, fixedMode, title, searchOverlayHost = searchHost)
+        LibraryScreenRoute(context, fixedMode, title, searchOverlayHost = searchHost, initialFolderId = initialFolderId)
     }
 }
 

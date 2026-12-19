@@ -27,6 +27,7 @@ private val tokenPattern = Regex(
 )
 
 private val bvRegex = Regex("(?i)BV[0-9A-Za-z]{10}")
+private val bareAvRegex = Regex("(?i)^av(\\d{3,})$")
 private val shortRegex = Regex("(?i)(?:https?://)?${SHORT_HOST}/[0-9A-Za-z]+")
 private val videoRegex = Regex("(?i)(?:https?://)?${VIDEO_HOST}[0-9A-Za-z]+")
 private val aidUrlRegex = Regex("(?i)(?:https?://)?${VIDEO_HOST}av(\\d+)")
@@ -35,6 +36,10 @@ fun videoLinkTokens(text: String) = tokenPattern.findAll(text).map { trimUrlTrai
 fun isVideoLinkToken(token: String) = tokenPattern.matches(token)
 fun recognizesVideoLink(text: String) =
     bvRegex.containsMatchIn(text) || shortRegex.containsMatchIn(text) || videoRegex.containsMatchIn(text)
+
+/** 评论里常见的裸 `av123`：只认整段就是 av 号，避免把说明文字里的 av 当成链接。 */
+fun bareAvAid(text: String): Long? =
+    bareAvRegex.find(text.trim())?.groupValues?.getOrNull(1)?.toLongOrNull()
 fun directVideoBvid(text: String): String? = bvRegex.find(text)?.value?.let { "BV" + it.substring(2) }
 fun directVideoAid(text: String): Long? = aidUrlRegex.find(text)?.groupValues?.getOrNull(1)?.toLongOrNull()
 fun shortVideoUrl(text: String): String? = shortRegex.find(text)?.value

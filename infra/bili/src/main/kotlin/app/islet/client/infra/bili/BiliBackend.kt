@@ -30,6 +30,7 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     val cookieJar get() = api.cookieJar
     /** 播放器拉流用的 Cookie 头（直播 CDN 需要）。 */
     fun cookieHeader(): String = api.cookieJar.header()
+    suspend fun articleDetail(cvid: Long) = api.articleDetail(cvid)
     val isLoggedIn get() = api.isLoggedIn
     val mid get() = api.mid
     val csrf get() = api.csrf

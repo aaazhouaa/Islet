@@ -40,6 +40,13 @@ object AppGraph {
         checkNotNull(container) { "AppGraph 尚未初始化" }.createInlinePlayback(context, bvid, muted)
     internal fun dynamicDetailStateHolder(initial: app.islet.client.data.FeedItem) =
         checkNotNull(container) { "AppGraph 尚未初始化" }.dynamicDetailStateHolder(initial)
+    /** 评论/正文里的动态链接只给 id：先用详情接口换成可打开的 FeedItem。 */
+    internal suspend fun dynamicDetail(id: String): app.islet.client.data.FeedItem? {
+        val result = checkNotNull(container) { "AppGraph 尚未初始化" }.dynamicDetailForLink(id)
+        return if (result is app.islet.client.core.common.Outcome.Success) result.value else null
+    }
+    internal fun articleStateHolder(cvid: Long) =
+        checkNotNull(container) { "AppGraph 尚未初始化" }.articleStateHolder(cvid)
     internal fun privateChatStateHolder(session: app.islet.client.data.MessageSession) =
         checkNotNull(container) { "AppGraph 尚未初始化" }.privateChatStateHolder(session)
     internal fun searchStateHolder() = checkNotNull(container) { "AppGraph 尚未初始化" }.searchStateHolder()

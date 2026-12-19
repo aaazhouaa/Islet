@@ -300,3 +300,4 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-19 | 播完不再跳来源列表：不循环时任何视频播完就停住（单 P 与最后一 P 一样），跨视频连播仅保留给列表循环 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 回退「小窗即应用」：小窗期间最近任务恢复显示应用卡片 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 楼中楼「查看对话」进层定位到目标回复并闪灰 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-19 | 站内链接路由扩容（动态/搜索/收藏夹/关系页/评论定位/裸 av）与专栏原生页 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

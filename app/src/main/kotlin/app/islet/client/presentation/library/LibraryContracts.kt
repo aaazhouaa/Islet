@@ -7,7 +7,7 @@ import app.islet.client.core.model.library.HistoryItem
 import app.islet.client.core.model.video.VideoItem
 import app.islet.client.feature.library.application.*
 internal val MODES = listOf("收藏", "历史", "稍后再看")
-internal data class LibraryScreenRequest(val loggedIn: Boolean, val owner: Long?, val fixedMode: Int? = null, val title: String = "收藏", val sessionRevision: Long = 0)
+internal data class LibraryScreenRequest(val loggedIn: Boolean, val owner: Long?, val fixedMode: Int? = null, val title: String = "收藏", val sessionRevision: Long = 0, val initialFolderId: Long = 0)
 internal class LibraryNavigation(val onNeedLogin: () -> Unit, val onBack: () -> Unit, val onOpenVideo: (VideoItem) -> Unit)
 internal class LibraryDependencies(
     val createData: () -> LibraryStateHolder,

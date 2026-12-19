@@ -108,6 +108,30 @@ fun navigateToVideoByBvid(context: Context, bvid: String) {
 }
 
 /**
+ * 评论里常见的裸 av 号：只带 aid 进播放页。
+ * 详情仓库有 byAid，64 位新 av 号也不用在点击路径上本地换算。
+ */
+fun navigateToVideoByAid(
+    context: Context, aid: Long, commentRoot: Long = 0L, commentTarget: Long = 0L,
+) {
+    if (aid <= 0L) return
+    context.teakTapHaptic()
+    context.startActivity(createRouteIntent(context, Route.Video(
+        bvid = "", aid = aid,
+        commentRoot = commentRoot.takeIf { it > 0L } ?: commentTarget,
+        commentTarget = commentTarget,
+    )))
+}
+
+/** 站内收藏夹链接：直达对应收藏夹（media_id）。 */
+fun navigateToLibraryFolder(context: Context, mediaId: Long) {
+    if (mediaId <= 0L) return
+    context.startActivity(
+        Intent(context, LibraryActivity::class.java).putExtra(LibraryActivity.EXTRA_FOLDER_ID, mediaId),
+    )
+}
+
+/**
  * 从消息页的回复 / 点赞通知回到原视频，并定位到对应评论。
  * 消息接口只给 aid 时，用本地 AV→BV 规则换算，避免再发一次网络请求。
  */
@@ -176,10 +200,28 @@ suspend fun openBiliOrExternal(context: Context, url: String) {
         when (target) {
             is app.islet.client.core.domain.BiliInternalLink.Video -> navigateToVideoByBvid(context, target.bvid)
             is app.islet.client.core.domain.BiliInternalLink.Space -> navigateToSpace(context, target.mid)
+            is app.islet.client.core.domain.BiliInternalLink.Relation ->
+                RelationActivity.open(context, target.mid, target.fans)
             is app.islet.client.core.domain.BiliInternalLink.Live -> navigateToLiveRoom(context, target.roomId)
             is app.islet.client.core.domain.BiliInternalLink.Bangumi ->
                 app.islet.client.presentation.pgc.openBangumi(context, target.seasonId, target.epId)
+            is app.islet.client.core.domain.BiliInternalLink.Dynamic -> {
+                val detail = AppGraph.dynamicDetail(target.id)
+                if (detail != null) navigateToFeed(context, detail) else context.showToast("动态不可见")
+            }
+            is app.islet.client.core.domain.BiliInternalLink.Search -> openSearch(context, target.keyword)
+            is app.islet.client.core.domain.BiliInternalLink.FavFolder ->
+                navigateToLibraryFolder(context, target.mediaId)
+            is app.islet.client.core.domain.BiliInternalLink.CommentAnchor ->
+                openCommentAnchor(context, target, url)
+            is app.islet.client.core.domain.BiliInternalLink.Article ->
+                ArticleActivity.open(context, target.cvid, target.commentRoot, target.commentTarget)
         }
+        return
+    }
+    // 裸 av 号（评论里常见）：只带 aid 也能进播放页，不再留给浏览器。
+    app.islet.client.core.domain.bareAvAid(url)?.let {
+        navigateToVideoByAid(context, it)
         return
     }
     if (app.islet.client.core.domain.recognizesVideoLink(url)) {
@@ -189,9 +231,36 @@ suspend fun openBiliOrExternal(context: Context, url: String) {
             return
         }
     }
+    openExternalLink(context, url)
+}
+
+/**
+ * 评论 h5 深链：视频用 aid=oid，动态（pageType 11/17）先拉详情再带定位参数进详情页。
+ * 专栏（12）没有原生页前仍交回浏览器。
+ */
+private suspend fun openCommentAnchor(
+    context: Context,
+    target: app.islet.client.core.domain.BiliInternalLink.CommentAnchor,
+    url: String,
+) {
+    when (target.pageType) {
+        1 -> navigateToVideoByAid(context, target.oid, target.rootRpid, target.targetRpid)
+        11, 17 -> {
+            val detail = AppGraph.dynamicDetail(target.oid.toString())
+            if (detail != null) {
+                navigateToFeed(context, detail, target.rootRpid, target.targetRpid)
+            } else {
+                context.showToast("动态不可见")
+            }
+        }
+        else -> openExternalLink(context, url)
+    }
+}
+
+private fun openExternalLink(context: Context, url: String) {
     runCatching {
         // 不加这个 flag 时，系统会先播一段跨应用窗口转场（白色圆角窗口从右侧滑入）。
-        // 目标 App 自己的启动画面仍会出现，不属于这里能控的范围。
+        // 目标 App 自己的启动画面仍会出现，不属这里能控的范围。
         context.startActivity(
             Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
                 .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION),

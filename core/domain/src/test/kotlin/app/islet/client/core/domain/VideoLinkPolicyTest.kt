@@ -47,4 +47,12 @@ class VideoLinkPolicyTest {
         assertEquals(bv, directVideoBvid("before bv" + bv.substring(2) + " after"))
         assertEquals("HTTPS://B23.TV/Ab1", shortVideoUrl("url HTTPS://B23.TV/Ab1!"))
     }
+
+    @Test fun bareAidOnlyMatchesAWholeToken() {
+        assertEquals(123L, bareAvAid("av123"))
+        assertEquals(123L, bareAvAid(" AV123 "))
+        assertNull(bareAvAid("看av123的视频"))
+        assertNull(bareAvAid("av12"))
+        assertNull(bareAvAid("https://www.bilibili.com/video/av123"))
+    }
 }

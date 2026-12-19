@@ -274,6 +274,10 @@ internal class AppContainer(
     }
     fun dynamicDetailStateHolder(initial: app.islet.client.data.FeedItem) =
         app.islet.client.feature.feed.application.FeedDetailStateHolder(dynamicDetailRepository, initial)
+    /** 站内动态链接只带 id：先向详情接口要一条 FeedItem，再交给详情页。 */
+    suspend fun dynamicDetailForLink(id: String) = dynamicDetailRepository.detail(id)
+    private val articleRepository = app.islet.client.infra.bili.BiliArticleRepository(api::articleDetail)
+    fun articleStateHolder(cvid: Long) = app.islet.client.feature.article.application.ArticleStateHolder(articleRepository, cvid)
     private val privateChatRepository = app.islet.client.infra.bili.BiliPrivateChatRepository(api)
     fun privateChatStateHolder(session: MessageSession): app.islet.client.feature.message.application.PrivateChatStateHolder {
         val identity = sessionController.identity

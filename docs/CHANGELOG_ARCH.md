@@ -4,6 +4,14 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-19 站内链接路由扩容与专栏原生页（M1/M2）
+
+- **路由扩容**：`BiliInternalLink` 新增动态/opus、搜索、收藏夹 `medialist`、空间关系页、评论 h5（视频/动态/专栏）、专栏 `read/cv` 与 `note-app?cvid=`；`bareAvAid` 支持评论里的裸 `av123`；host 门禁补 `search.bilibili.com`，scheme-less 与 `//` 链接统一补协议。
+- **原生分发**：`openBiliOrExternal` 动态先拉 `FeedDetailRepository.detail` 再进动态详情（失败 toast「动态不可见」，不再跳浏览器）；搜索进 `SearchActivity`；收藏夹新增 `LibraryActivity.EXTRA_FOLDER_ID`，收藏列表到齐后自动 `openFolder`（只消费一次）；关系页进 `RelationActivity`；评论 h5 带楼号定位；裸 av 走 `Route.Video(aid-only)`（`VideoEntryStateHolder` 已有 `byAid`）。
+- **专栏原生页**：新增 `ArticleDetail` 模型、`/x/article/view`（WBI 签名）仓储与 mapper；正文兼容新文章 `opus.content.paragraphs`、JSON 排版 `ops` 与旧文章 HTML（段落/标题/图片/引用/代码/链接卡片），渲染在 `ArticleActivity` 的评论页 header 里，评论用 type=12 复用 `CommentScreen`。
+- **验证**：`ArticleMapperTest`（4 例）、`:core:domain:test`、`:app:compileDebugKotlin`、`:app:assembleDebug` 均通过；容器无设备，未做装机验收。
+- **未完成**：课程 PUGV、音频/音乐、话题、投票、播放列表、空间合集仍是 M3–M6（当前仍交系统浏览器）；后续需补 PUGV 详情/playurl 与评论 type=33 的播放链路。
+
 ## 2026-12-19 楼中楼「查看对话」进层定位到目标回复并闪灰
 
 - **现象**：楼中楼回复行的「查看对话」只把列表内容换成该条所在的对话链，滚动状态与整楼那一层共用，进层后停在整楼原来的位置；被点的那条既没有滚进视口，也没有高亮反馈。

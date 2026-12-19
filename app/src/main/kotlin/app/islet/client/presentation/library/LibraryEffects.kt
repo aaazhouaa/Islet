@@ -6,6 +6,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
 import app.islet.client.feature.library.application.*
 import kotlinx.coroutines.launch
 
@@ -50,6 +52,23 @@ internal fun LibraryEffects(runtime: LibraryRuntime) {
             2 -> launch { runtime.loadWatchLater() }
             else -> { launch { runtime.data.loadFavorites() }; launch { runtime.data.loadHistory() }; launch { runtime.loadWatchLater() } }
         }
+    }
+    // 收藏夹深链：文件夹列表一到就跳进目标夹，只消费一次。找不到（已删除/无权限）
+    // 就停在文件夹列表，不弹额外错误。
+    val targetFolderId = runtime.request.initialFolderId
+    val consumedFolderId = remember(runtime.data) { mutableLongStateOf(0L) }
+    val favorites by androidx.compose.runtime.key(runtime.data) {
+        runtime.data.state.collectAsState()
+    }
+    LaunchedEffect(favorites.favorites.folders, targetFolderId, runtime.request.loggedIn) {
+        if (!runtime.request.loggedIn || targetFolderId <= 0L) return@LaunchedEffect
+        if (consumedFolderId.longValue == targetFolderId) return@LaunchedEffect
+        val folders = favorites.favorites.folders
+        if (folders.isEmpty()) return@LaunchedEffect
+        val index = folders.indexOfFirst { it.id == targetFolderId }
+        if (index < 0) return@LaunchedEffect
+        consumedFolderId.longValue = targetFolderId
+        runtime.data.openFolder(index)
     }
     LaunchedEffect(chrome.batchActionRequest) {
         val tick = chrome.batchActionRequest
