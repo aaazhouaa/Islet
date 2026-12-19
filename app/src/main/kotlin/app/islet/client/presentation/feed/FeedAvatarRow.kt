@@ -193,7 +193,7 @@ private fun LazyListScope.dynamicAvatarItems(
         item(key = "up-error") {
             Text(message, color = MiuixTheme.colorScheme.primary, fontSize = 12.sp,
                 modifier = Modifier.width(100.dp).clickable {
-                    scope.launch { if (state.authorsHasMore) state.loadMoreAuthors() else state.refreshAuthors() }
+                    scope.launch { if (state.authorsHasMore) state.loadMoreAuthors() else state.refreshAuthors(markSeenAfterLoad = true) }
                 }.padding(8.dp))
         }
     }

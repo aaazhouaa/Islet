@@ -71,10 +71,10 @@ class FeedState internal constructor(
     suspend fun switchTo(next: String, loggedIn: Boolean) = controller.switchTo(next, loggedIn)
     suspend fun clearFilter() = controller.clearFilter()
     suspend fun filterTo(mid: Long) = controller.filterTo(mid)
-    suspend fun refresh(loggedIn: Boolean) = controller.refresh(loggedIn)
+    suspend fun refresh(loggedIn: Boolean, silent: Boolean = false) = controller.refresh(loggedIn, silent)
     suspend fun loadMore(loggedIn: Boolean) = controller.loadMore(loggedIn)
     suspend fun retry(loggedIn: Boolean) = controller.retry(loggedIn)
-    suspend fun refreshAuthors() = controller.refreshAuthors()
+    suspend fun refreshAuthors(markSeenAfterLoad: Boolean = false) = controller.refreshAuthors(markSeenAfterLoad)
     suspend fun loadMoreAuthors() = controller.loadMoreAuthors()
     /** 邻页预览：pager 的相邻页先显示这一份，滑过去时再换成常驻列表。 */
     private val previews = androidx.compose.runtime.mutableStateMapOf<Long, List<FeedItem>>()

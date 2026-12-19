@@ -182,6 +182,32 @@ class FeedStateTest {
         assertFalse(state.authorsHasMore)
     }
 
+    @Test fun firstPortalLoadKeepsUpdateFlagsUntilUserRefreshes() = runBlocking {
+        val source = Source().apply {
+            portal = FeedPortal(FeedUpPage(listOf(
+                FeedAuthor(9, "Nine", "", true),
+            ), "", false), emptyList(), 0)
+        }
+        val state = FeedStateHolder(source)
+        state.ensureLoaded(true)
+        assertTrue(state.authors.single().hasUpdate)
+        state.refresh(true)
+        assertFalse(state.authors.single().hasUpdate)
+    }
+
+    @Test fun explicitAuthorReloadMarksUpdatesSeen() = runBlocking {
+        val source = Source().apply {
+            portal = FeedPortal(FeedUpPage(listOf(
+                FeedAuthor(9, "Nine", "", true),
+            ), "", false), emptyList(), 0)
+        }
+        val state = FeedStateHolder(source)
+        state.ensurePortalLoaded(true)
+        assertTrue(state.authors.single().hasUpdate)
+        state.refreshAuthors(markSeenAfterLoad = true)
+        assertFalse(state.authors.single().hasUpdate)
+    }
+
     @Test fun markAllSeenClearsEveryAuthorUpdateFlag() = runBlocking {
         val source = Source().apply {
             portal = FeedPortal(FeedUpPage(listOf(
@@ -194,6 +220,34 @@ class FeedStateTest {
         state.markAllSeen()
         assertEquals(listOf(9L, 2L), state.authors.map { it.mid })
         assertTrue(state.authors.none { it.hasUpdate })
+    }
+
+    @Test fun silentRefreshSwapsContentWithoutShowingBusyState() = runBlocking {
+        val pending = CompletableDeferred<FeedPage>()
+        val source = Source().apply { feed = { _, _, _ -> page("old") } }
+        val state = FeedStateHolder(source)
+        state.ensureLoaded(true)
+        assertEquals(listOf("old"), state.items.map { it.id })
+        source.feed = { _, _, _ -> pending.await() }
+        val job = launch(start = CoroutineStart.UNDISPATCHED) { state.refresh(true, silent = true) }
+        assertFalse(state.refreshing)
+        assertFalse(state.loading)
+        assertEquals(listOf("old"), state.items.map { it.id })
+        pending.complete(page("new"))
+        job.join()
+        assertEquals(listOf("new"), state.items.map { it.id })
+        assertFalse(state.refreshing)
+    }
+
+    @Test fun silentRefreshFailureKeepsExistingContent() = runBlocking {
+        val source = Source().apply { feed = { _, _, _ -> page("old") } }
+        val state = FeedStateHolder(source)
+        state.ensureLoaded(true)
+        source.feed = { _, _, _ -> throw IllegalStateException("offline") }
+        state.refresh(true, silent = true)
+        assertEquals(listOf("old"), state.items.map { it.id })
+        assertNull(state.error)
+        assertFalse(state.refreshing)
     }
 
     @Test fun refreshWinsOverOutstandingPagination() = runBlocking {

@@ -74,14 +74,18 @@ internal fun rememberMainShellState(background: Color): MainShellState {
         val becameSelected = dynamicSelected && !dynamicWasSelected
         dynamicWasSelected = dynamicSelected
         if (!becameSelected || session == null) return@LaunchedEffect
-        // 进入动态页先立即清一次：刷新可能较慢，红点不该在刷新期间继续挂着。
+        // 刷新可能较慢，红点不该在刷新期间继续挂着。
         AppGraph.dynamicFeedStateFor("all").markAllSeen()
         // refresh 内部已有 refreshing 保护且会吞掉异常，这里只需按顺序 await 再清点。
         if (dynamicFeed.loading || dynamicFeed.refreshing) return@LaunchedEffect
-        dynamicFeed.refresh(true)
-        // 当前分类是「all」时 refresh 会顺带刷新 portal，可能又把 hasUpdate 置回 true，
-        // 刷新完成后对共享 portal 整份清点一次，保证进入后小点消失。
-        AppGraph.dynamicFeedStateFor("all").markAllSeen()
+        // 进入动态页只做后台静默刷新：不弹下拉小电视、不换成加载态。
+        // 列表已经滚开时直接跳过，否则重置首屏会把用户停留的位置连着一起刷掉。
+        // 首屏还没内容（含首次进入）才走带加载态的正常刷新；
+        // 刷新内部会重新拉 portal，并在完成后把 hasUpdate 清掉（见 refreshAuthors）。
+        when {
+            dynamicFeed.items.isEmpty() -> dynamicFeed.refresh(true)
+            !dynamicFeed.listState.canScrollBackward -> dynamicFeed.refresh(true, silent = true)
+        }
     }
     // 首页三段各自注册回到顶部；动态页注册自己的列表。
     when (selected) {

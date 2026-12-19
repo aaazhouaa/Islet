@@ -72,7 +72,7 @@ internal fun FeedAuthorSidebar(
         if (state.authorsError != null || state.authorsHasMore) item {
             Text(if (state.authorsError != null) "加载失败，点击重试" else "更多 UP", color = colors.primary, fontSize = 12.sp,
                 modifier = Modifier.fillMaxWidth().clickable { scope.launch {
-                    if (state.authorsHasMore) state.loadMoreAuthors() else state.refreshAuthors()
+                    if (state.authorsHasMore) state.loadMoreAuthors() else state.refreshAuthors(markSeenAfterLoad = true)
                 } }.padding(12.dp))
         }
     }

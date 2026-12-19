@@ -96,6 +96,8 @@ internal class FeedStateHolder(
     private var generation = 0
     private var offset = ""
     private var started = false
+    /** 静默刷新在途：不点亮 refreshing，也不允许新的静默/翻页请求叠上来。 */
+    private var syncing = false
     private var retryReset = true
     private data class CachedPage(val items: List<FeedItem>, val offset: String, val hasMore: Boolean)
     private val cache = mutableMapOf<String, CachedPage>()
@@ -196,32 +198,40 @@ internal class FeedStateHolder(
         if (loggedIn && saved == null && (next != "up" || mid != null)) fetch(reset = true)
     }
 
-    suspend fun refresh(loggedIn: Boolean) {
+    /**
+     * [silent] 只换数据，不点亮 refreshing：进入动态页时的后台刷新不该弹出下拉小电视，
+     * 也不该把已有列表换成加载态。首屏还没内容时由调用方走非静默路径。
+     */
+    suspend fun refresh(loggedIn: Boolean, silent: Boolean = false) {
         if (closed || !loggedIn) return
         coroutineScope {
-            if (loadPortal) launch { refreshAuthors() }
-            fetch(reset = true)
+            if (loadPortal) launch { refreshAuthors(markSeenAfterLoad = true) }
+            fetch(reset = true, silent = silent)
         }
     }
 
     suspend fun loadMore(loggedIn: Boolean) {
-        if (!closed && loggedIn && !loading && !refreshing && hasMore) fetch(reset = false)
+        if (!closed && loggedIn && !loading && !refreshing && !syncing && hasMore) fetch(reset = false)
     }
 
     suspend fun retry(loggedIn: Boolean) {
-        if (!closed && loggedIn && !loading && !refreshing) fetch(reset = retryReset)
+        if (!closed && loggedIn && !loading && !refreshing && !syncing) fetch(reset = retryReset)
     }
 
-    private suspend fun fetch(reset: Boolean) {
+    private suspend fun fetch(reset: Boolean, silent: Boolean = false) {
         if (closed) return
         if (type == "up" && filterMid == null) return
-        if (reset && refreshing) return
+        if (reset && (refreshing || (silent && (loading || syncing)))) return
         val ticket = if (reset) ++generation else generation
         val requestKey = key
         val requestType = type
         val requestMid = filterMid
-        if (reset) { refreshing = true; loading = false } else loading = true
-        error = null
+        if (reset) {
+            if (silent) syncing = true else { refreshing = true; loading = false }
+        } else {
+            loading = true
+        }
+        if (!silent) error = null
         retryReset = reset
         try {
             var cursor = if (reset) "" else offset
@@ -234,7 +244,7 @@ internal class FeedStateHolder(
                 val page = when (val result = repository.dynamicPage(requestType, cursor, requestMid)) {
                     is Outcome.Success -> result.value
                     is Outcome.Failure -> {
-                        if (ticket == generation) error = result.error.messageOr("动态加载失败，点击重试")
+                        if (ticket == generation && !silent) error = result.error.messageOr("动态加载失败，点击重试")
                         return
                     }
                 }
@@ -248,18 +258,24 @@ internal class FeedStateHolder(
             items = collected.withoutChargeVideos(chargeVideoBlocked())
             offset = cursor
             hasMore = more
+            error = null
             started = true // Empty successful feeds must not refetch on every visit.
             cache[requestKey] = CachedPage(collected.withoutChargeVideos(chargeVideoBlocked()), cursor, more)
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (failure: Exception) {
-            if (ticket == generation) error = failure.message?.takeIf { it.isNotBlank() } ?: "动态加载失败，点击重试"
+            if (ticket == generation && !silent) error = failure.message?.takeIf { it.isNotBlank() } ?: "动态加载失败，点击重试"
         } finally {
-            if (ticket == generation) { refreshing = false; loading = false }
+            if (silent) syncing = false
+            else if (ticket == generation) { refreshing = false; loading = false }
         }
     }
 
-    suspend fun refreshAuthors() {
+    /**
+     * [markSeenAfterLoad] 用户主动刷新作者列表（下拉、再次点底栏、作者面板刷新）：
+     * 重新拉回来的 hasUpdate 一律视为已看；首次加载不传，否则红点永远出不来。
+     */
+    suspend fun refreshAuthors(markSeenAfterLoad: Boolean = false) {
         if (!loadPortal || closed) return
         val ticket = ++portalGeneration
         authorsLoading = true
@@ -279,6 +295,7 @@ internal class FeedStateHolder(
             liveUsers = portal.liveUsers.distinctBy { it.roomId }
             liveCount = portal.liveCount
             portalLoaded = true
+            if (markSeenAfterLoad) markAllSeen()
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (_: Exception) {
