@@ -4,6 +4,13 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-19 楼中楼「查看对话」进层定位到目标回复并闪灰
+
+- **现象**：楼中楼回复行的「查看对话」只把列表内容换成该条所在的对话链，滚动状态与整楼那一层共用，进层后停在整楼原来的位置；被点的那条既没有滚进视口，也没有高亮反馈。
+- **改动**：`CommentThreadEffects` 新增只在对话层生效的 effect——在链内找到 `dialogueRoot.rpid` 的下标，`scrollToItem(index, scrollOffset = -CommentThreadHeaderHeight)` 让目标停在渐变标题下方，再调 `runtime.flash(target.rpid)` 走楼中楼共用的闪灰（900ms 后自动清高亮）。
+- **兼容**：整楼层的焦点定位 effect 仍在 `dialogueRoot != null` 时提前返回；退回整楼继续用 `dialogueReturnIndex/Offset` 恢复进入前的位置，两段滚动互不覆盖。
+- **验证**：`:app:compileDebugKotlin` 通过（首次因 `app/build/kotlin/compileDebugKotlin/classpath-snapshot` 增量缓存损坏失败，`./gradlew --stop` 后只删该变体目录重跑成功）；容器无设备，未做装机冒烟（需真机看进层定位与闪灰、退回原位）。
+
 ## 2026-12-19 回退「小窗即应用」：小窗期间最近任务恢复显示应用卡片
 
 - **回退**：revert `d60f31b1`——`LiveActivities` / `enterPictureInPictureAloneInTask` / `finishVideoPage` 与三处小窗入口改动全部撤销，小窗重新走系统派生的 pinned 子任务，主任务卡片照常显示。

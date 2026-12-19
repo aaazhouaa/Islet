@@ -68,6 +68,19 @@ internal fun CommentThreadEffects(
         runtime.flash(focusRpid)
     }
 
+    // 「查看对话」：进层先把目标那条滚到标题下方并闪灰。
+    // 列表状态对象与整楼共用，不滚就会停在整楼原来那一条，看起来像没定位。
+    val dialogueTarget = input.dialogueRoot
+    LaunchedEffect(runtime.controller, dialogueTarget?.rpid) {
+        if (dialogueTarget == null) return@LaunchedEffect
+        val index = allReplies.indexOfFirst { it.rpid == dialogueTarget.rpid }
+        if (index < 0) return@LaunchedEffect
+        runCatching {
+            listState.scrollToItem(index, scrollOffset = -topChromePx)
+        }.onFailure { if (it is CancellationException) throw it }
+        runtime.flash(dialogueTarget.rpid)
+    }
+
     // 本地刚发出的回复：直接滚到它并闪灰；回复楼主时定位到末尾，楼内点名保留当前视口。
     val currentReplies by rememberUpdatedState(allReplies)
     LaunchedEffect(runtime.controller, localRevision) {
