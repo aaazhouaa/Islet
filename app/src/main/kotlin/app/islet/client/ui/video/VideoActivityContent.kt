@@ -56,13 +56,6 @@ internal fun VideoActivityContent(
             // 否则进/出小窗会卸载整棵子树、销毁播放器再重建——窗口先按 16:9、出帧后再改比例，
             // 展开时新 Surface 未就绪又会先黑一下。小窗只是把页面其余部分藏起来（各层按 pictureInPicture 跳过），
             // 画面本身不重建。
-            // Tab 玻璃只盖在播放器下方，采不到视频像素；单独给它一份“播放器以下内容”的底片。
-            // 小窗里没有 Tab，直接传 null 让那份底片不录制。
-            val contentBackground = com.aritxonly.teak.common.theme.LocalTeakContentColors.current.background
-            val contentBackdrop = top.yukonga.miuix.kmp.blur.rememberLayerBackdrop {
-                drawRect(contentBackground)
-                drawContent()
-            }
             TeakActivityScaffold(
                 settings = settings,
                 onBack = { host.onBack() },
@@ -77,11 +70,10 @@ internal fun VideoActivityContent(
                     showBackgroundDisc = false,
                 ),
                 slots = ActivityPageSlots(
-                    overlay = { VideoActivityOverlay(layout, ui, pager, scope, contentBackdrop) },
+                    overlay = { VideoActivityOverlay(layout, ui, pager, scope) },
                 ),
             ) {
-                VideoActivityBody(isLoggedIn, settings, scene, layout, ui, pager, scope, host,
-                    contentBackdrop = if (pipMode) null else contentBackdrop)
+                VideoActivityBody(isLoggedIn, settings, scene, layout, ui, pager, scope, host)
             }
         }
     }

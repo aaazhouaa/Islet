@@ -21,7 +21,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
  * 视频卡片右下角的省略号，和评论区行尾的操作按钮完全一致：
  * 同一个 Miuix `More` 图标、24dp 点击区、无涟漪。
  *
- * 传入 [morphState] 时使用 Miuix 玻璃形变菜单（和收藏页「更多」一致）：
+ * 传入 [morphState] 时使用 Miuix 形变菜单（和收藏页「更多」一致）：
  * 图标参与展开/收起动画；不传则保持普通点击回调（长按菜单走矩形锚点）。
  */
 @Composable

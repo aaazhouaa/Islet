@@ -14,7 +14,7 @@ import com.aritxonly.teak.common.modal.AlertDialog
 import com.aritxonly.teak.common.modal.TextButton
 import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import com.aritxonly.teak.common.modal.TeakPopupItem
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 
 internal class SpaceToolsUiState {
@@ -26,7 +26,7 @@ internal class SpaceToolsUiState {
 
 private val SpaceDangerRed = Color(0xFFE5484D)
 
-/** 与收藏页省略号完全同一套形变菜单：按钮被吸进玻璃，菜单从按钮位置长出来。 */
+/** 与收藏页省略号完全同一套形变菜单：按钮被吸进面板，菜单从按钮位置长出来。 */
 @Composable
 internal fun SpaceToolsMenu(runtime: SpaceScreenRuntime, chrome: SpaceChromeState) {
     val ui = chrome.tools
@@ -36,7 +36,7 @@ internal fun SpaceToolsMenu(runtime: SpaceScreenRuntime, chrome: SpaceChromeStat
     val context = LocalContext.current
     TeakMorphMenuHost(chrome.morphMenu, minWidth = 168.dp, maxWidth = 216.dp, maxHeight = 420.dp) { dismiss ->
         // 分享放最上面；拉黑/举报是危险操作，统一红色。
-        GlassPopupItem(text = "分享", onClick = {
+        TeakPopupItem(text = "分享", onClick = {
             dismiss {
                 context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
@@ -44,13 +44,13 @@ internal fun SpaceToolsMenu(runtime: SpaceScreenRuntime, chrome: SpaceChromeStat
                 }, "分享空间"))
             }
         })
-        if (!content.isSelf) GlassPopupItem(
+        if (!content.isSelf) TeakPopupItem(
             text = if (state.blocked) "已拉黑" else "拉黑",
             enabled = !state.blocked && !state.blockBusy,
             contentColor = SpaceDangerRed,
             onClick = { dismiss { ui.confirmBlock = true } },
         )
-        if (!content.isSelf) GlassPopupItem(
+        if (!content.isSelf) TeakPopupItem(
             text = "举报",
             contentColor = SpaceDangerRed,
             onClick = {

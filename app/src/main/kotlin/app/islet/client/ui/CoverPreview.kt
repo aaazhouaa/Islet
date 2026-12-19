@@ -34,8 +34,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import coil.compose.AsyncImage
-import com.aritxonly.teak.common.chrome.TeakGlass
-import com.aritxonly.teak.common.chrome.teakGlassGlyphColor
+import com.aritxonly.teak.common.chrome.TeakPageChromeButton
+import com.aritxonly.teak.common.chrome.teakPageChromeGlyphColor
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Download
@@ -46,7 +46,7 @@ internal fun highResCoverUrl(url: String): String = url.substringBefore("@")
 
 /**
  * 封面放大预览：居中圆角卡片浮层，宽度撑满（左右留 16dp）、高度按 16:9 自适应，
- * 图片下方居中一颗玻璃下载按钮；点击遮罩或返回键关闭。
+ * 图片下方居中一颗下载按钮；点击遮罩或返回键关闭。
  */
 @Composable
 internal fun VideoCoverPreviewDialog(
@@ -115,12 +115,12 @@ internal fun VideoCoverPreviewDialog(
                         },
                 )
                 Spacer(Modifier.height(24.dp))
-                val glyph = teakGlassGlyphColor()
-                TeakGlass(
+                val glyph = teakPageChromeGlyphColor()
+                TeakPageChromeButton(
                     shape = CircleShape,
                     elevation = 8.dp,
                     onClick = {
-                        if (saving) return@TeakGlass
+                        if (saving) return@TeakPageChromeButton
                         saving = true
                         scope.launch {
                             val (saved, total) = ImageSaver.save(context, listOf(highResCoverUrl(coverUrl)))

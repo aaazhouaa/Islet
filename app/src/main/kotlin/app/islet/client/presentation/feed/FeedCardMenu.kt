@@ -33,7 +33,7 @@ import com.aritxonly.teak.common.navigation.TeakMorphMenuState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import com.aritxonly.teak.common.modal.TeakPopupItem
 import top.yukonga.miuix.kmp.window.WindowDialog
 
 /** 危险操作统一用和首页「拉黑 UP」相同的红。 */
@@ -43,9 +43,9 @@ private val FeedDangerRed = Color(0xFFE5484D)
 private const val FeedMenuDismissDelayMs = 240L
 
 /**
- * 动态卡片省略号 / 长按共用的玻璃形变菜单。
+ * 动态卡片省略号 / 长按共用的形变菜单。
  *
- * 宿主挂在主壳玻璃采样树之外（MainFeedChrome），面板从图标或手指位置长出来；
+ * 宿主挂在主壳页面内容层之外（MainFeedChrome），面板从图标或手指位置长出来；
  * 条目和首页视频卡片不是一套业务，但外壳、动画、危险色完全复用同一套实现。
  */
 @Composable
@@ -124,7 +124,7 @@ private fun FeedCardMenuRows(
         reportRow(item, state, closeThen),
     )
     rows.forEach { row ->
-        GlassPopupItem(
+        TeakPopupItem(
             text = row.label,
             enabled = row.enabled,
             contentColor = if (row.danger) FeedDangerRed else Color.Unspecified,

@@ -39,7 +39,7 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageTabs(
     val tabItemWidth = if (splitPanes) 70.dp else 80.dp
     val pageScroll = com.aritxonly.teak.common.chrome.LocalTeakPageScrollState.current
     // 只在“是否滚出顶部”翻转时重组；不能每滚一像素都读一次进度，否则整排 Tab
-    // 会跟着滚动逐帧重组，玻璃出现的那 300ms 更容易掉帧。
+    // 会跟着滚动逐帧重组，顶栏出现的那 300ms 更容易掉帧。
     val materialTarget by androidx.compose.runtime.remember {
         androidx.compose.runtime.derivedStateOf { pageScroll.materialProgress > 0f }
     }

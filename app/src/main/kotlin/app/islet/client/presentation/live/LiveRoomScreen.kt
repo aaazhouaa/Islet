@@ -24,7 +24,7 @@ import com.aritxonly.teak.common.navigation.TeakMorphMenuState
 import com.aritxonly.teak.common.chrome.LocalTeakPageScrollState
 import com.aritxonly.teak.common.chrome.TeakStatusBarScrollToTop
 import com.aritxonly.teak.common.chrome.rememberTeakPageScrollState
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import com.aritxonly.teak.common.modal.TeakPopupItem
 
 @Composable
 internal fun LiveRoomScreen(
@@ -114,7 +114,7 @@ internal fun LiveRoomRender.LiveRoomPanels(landscape: Boolean, danmakuFullscreen
 internal fun LiveRoomRender.LiveRoomMenu() {
     val context = LocalContext.current
     TeakMorphMenuHost(menuState) { dismiss ->
-        GlassPopupItem(
+        TeakPopupItem(
             text = "复制直播间链接",
             onClick = {
                 val url = "https://live.bilibili.com/${room.roomId}"
@@ -123,7 +123,7 @@ internal fun LiveRoomRender.LiveRoomMenu() {
                 dismiss { context.showToast("已复制直播间链接") }
             },
         )
-        GlassPopupItem(
+        TeakPopupItem(
             text = "在浏览器中打开",
             onClick = {
                 dismiss {
@@ -138,7 +138,7 @@ internal fun LiveRoomRender.LiveRoomMenu() {
                 }
             },
         )
-        GlassPopupItem(
+        TeakPopupItem(
             text = "举报直播间",
             onClick = { dismiss { context.showToast("举报功能稍后接入") } },
         )

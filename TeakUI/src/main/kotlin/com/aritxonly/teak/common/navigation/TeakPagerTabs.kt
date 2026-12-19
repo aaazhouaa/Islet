@@ -1,6 +1,8 @@
 package com.aritxonly.teak.common.navigation
 
-import com.aritxonly.teak.common.material.teakContentControlShadow
+import com.aritxonly.teak.common.material.teakControlShadow
+import com.aritxonly.teak.common.material.TeakPanel
+import com.aritxonly.teak.common.material.TeakSurfaceDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,12 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teak.common.chrome.TeakMotion
-import com.aritxonly.teak.common.material.TeakGlassRecipes
-import com.aritxonly.teak.common.material.TeakGlassSurface
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import com.kyant.shapes.Capsule
-import top.yukonga.miuix.kmp.blur.Backdrop
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -49,7 +46,7 @@ enum class TeakTabIndicatorStyle {
     Underline,
 }
 
-/** 视频页 / 二级页的玻璃 Tab 规范；数值与首页底栏保持同一套视觉节奏。 */
+/** 视频页 / 二级页的Tab 规范；数值与首页底栏保持同一套视觉节奏。 */
 object TeakPagerTabDefaults {
     val Height = 40.dp
     val ItemWidth = 60.dp
@@ -63,10 +60,9 @@ object TeakPagerTabDefaults {
 }
 
 /**
- * 与底栏同一套逻辑的 Tab：玻璃底座 + **灰色**滑动指示器 + **选中粉色字**。
- * 玻璃底座、指示器动画和弹簧参数沿用 HyperPiliPlus 底栏体系的观感；
+ * 与底栏同一套逻辑的 Tab：平面底座 + **灰色**滑动指示器 + **选中粉色字**。
+ * 指示器动画和弹簧参数沿用 HyperPiliPlus 底栏体系的观感；
  * 组件代码是 Teak 重新组合的，不是上游同名文件；来源记录见 docs/PROVENANCE.md。
- * 必须放在采集层之外（Activity 覆盖层），否则玻璃会自引用。
  */
 @Composable
 fun TeakPagerTabs(
@@ -75,11 +71,9 @@ fun TeakPagerTabs(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     itemWidth: androidx.compose.ui.unit.Dp = TeakPagerTabDefaults.ItemWidth,
-    /** 放在页面采集层内部时必须传 null，否则会自引用；放在 topBar/overlay 才用默认值。 */
-    backdrop: Backdrop? = LocalTeakBackdrop.current,
     /**
-     * 纯色模式：不启用玻璃模糊，只画页面同款底色。
-     * 消息 / 收藏 / 历史等页面内的 Tab 用 true；顶栏、底栏仍用默认的玻璃。
+     * 纯色模式：只画页面同款底色。
+     * 消息 / 收藏 / 历史等页面内的 Tab 用 true。
      */
     plain: Boolean = false,
     materialProgress: Float = 1f,
@@ -96,8 +90,6 @@ fun TeakPagerTabs(
     /** 指定时使用不透明的控件静态底色，再随材质进度淡出。 */
     flatBackgroundColor: Color? = null,
 ) {
-    val advancedMaterial = LocalTeakMaterialSpec.current
-    val recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
     val colors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 
     // 有连续位置时直接跟位置，不再套第二层弹簧：
@@ -190,7 +182,7 @@ fun TeakPagerTabs(
         }
     } else if (plain && transparentBackground) {
         Box(
-            modifier = modifier.teakContentControlShadow(Capsule(), materialProgress, materialAlphaProvider)
+            modifier = modifier.teakControlShadow(Capsule())
                 .height(TeakPagerTabDefaults.Height),
             contentAlignment = Alignment.CenterStart,
         ) {
@@ -207,17 +199,12 @@ fun TeakPagerTabs(
             content()
         }
     } else {
-        TeakGlassSurface(
-            modifier = modifier.teakContentControlShadow(Capsule(), materialProgress, materialAlphaProvider)
+        TeakPanel(
+            modifier = modifier.teakControlShadow(Capsule())
                 .height(TeakPagerTabDefaults.Height),
             shape = Capsule(),
-            recipe = recipe,
-            backdrop = backdrop,
-            materialAlpha = materialProgress,
-            materialAlphaProvider = materialAlphaProvider,
-            flatBackgroundAlpha = if (flatBackgroundColor != null) 1f else
-                com.aritxonly.teak.common.material.TeakGlassDefaults.flatBackgroundAlpha(),
-            flatBackgroundColor = flatBackgroundColor,
+            color = flatBackgroundColor ?: TeakSurfaceDefaults.containerColor(),
+            alphaProvider = materialAlphaProvider ?: { materialProgress },
         ) {
             content()
         }

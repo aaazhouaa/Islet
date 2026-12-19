@@ -79,11 +79,10 @@ Islet 根目录已包含 GPL-3.0 的 `LICENSE`。由于直接包含 GPL-3.0 的 
 
 详细逐文件来源：`TeakUI/docs/PROVENANCE.md`
 
-## Deadliner glass and layout sync (2026-11-10)
+## Deadliner layout and motion sources
 
 - Deadliner: https://github.com/AritxOnly/Deadliner — MIT, Copyright (c) 2024 Aritx Zhou. License: `TeakUI/third_party/deadliner/LICENSE`.
-- MIUIX glass: supplied by preview-5.0's existing pinned Miuix dependency; no second copy of its package is vendored.
-- Scope, source hashes and explicit Islet material overrides: `docs/DEADLINER_GLASS_SYNC.md`.
+- Remaining components: modal host/sheet layout, floating tab bar motion, progressive top-bar gradient. The glass material pipeline was removed on 2026-12-19; see `docs/CHANGELOG_ARCH.md`.
 
 ## Deadliner Dialog / Sheet migration (MODAL-01)
 

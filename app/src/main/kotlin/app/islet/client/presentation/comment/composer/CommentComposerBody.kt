@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.teak.common.chrome.TeakChromeDefaults
 import com.aritxonly.teak.common.chrome.TeakComposerBackground
 import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.material.TeakGlassIconButton
+import com.aritxonly.teak.common.material.TeakIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.glass.NewMessage
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -33,7 +33,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun CommentComposerBody(
     content: CommentComposerContent, actions: CommentComposerActions,
-    material: CommentComposerMaterial, modifier: Modifier,
+    modifier: Modifier,
     expandedVideoStyle: Boolean = false, showSyncToDynamic: Boolean = true,
 ) {
     if (expandedVideoStyle) {
@@ -57,11 +57,9 @@ internal fun CommentComposerBody(
             },
             collapsedAction = {
                 // 输入框收入编辑面板：点这个发言按钮才唤出面板。
-                TeakGlassIconButton(
+                TeakIconButton(
                     onClick = actions::openEditor,
                     size = 52.dp,
-                    recipe = material.recipe,
-                    backdrop = material.backdrop,
                 ) {
                     AppGlyph(MiuixIcons.Glass.NewMessage, size = 24.dp, tint = colors.onBackgroundVariant)
                 }
@@ -124,7 +122,7 @@ internal fun CommentComposerBody(
                 )
             }
 
-            CommentComposerRow(content, actions, material)
+            CommentComposerRow(content, actions)
             if (failed || uploading) {
                 Text(
                     text = if (uploading) "图片上传中…" else "发送失败，请确认已登录后重试",

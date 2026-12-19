@@ -96,7 +96,7 @@ internal fun rememberSearchFilterMenuController(
 }
 
 /**
- * 玻璃形变菜单宿主与筛选内容。
+ * 形变菜单宿主与筛选内容。
  *
  * [modifier] 由调用方给出「整屏」尺寸并把它摆到和 anchor 相同的窗口里：
  * 窄屏是 header 所在的那个 Popup 的整屏区域，宽屏是页面根部（和收藏页 menuOverlay 同层）。

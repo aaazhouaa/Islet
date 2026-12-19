@@ -44,16 +44,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.material.TeakModalKind
-import com.aritxonly.teak.common.material.TeakGlassRecipes
 import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
 import com.aritxonly.teak.common.chrome.LocalTopBarButtonMaterialProgress
 import com.aritxonly.teak.common.chrome.LocalProgressiveTopBarMaterialHosted
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import com.aritxonly.teak.common.modal.sheet.ScaffoldSheetOverlay
 import com.aritxonly.teak.common.modal.sheet.LocalSheetHeaderDragModifier
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.material3.LocalContentColor as MaterialContentColor
@@ -81,14 +76,10 @@ fun MiuixBottomSheet(
     enterFrom: Rect? = null,
     bottomBar: @Composable () -> Unit = {},
     headerContent: @Composable () -> Unit = {},
-    sampleContentForBottomBar: Boolean = false,
     contentFadeHeight: Dp = 24.dp,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val advancedMaterial = LocalTeakMaterialSpec.current
     val contentColor = MiuixTheme.colorScheme.onSurface
-    val pageBackdrop = LocalTeakBackdrop.current
-        ?: LocalAdvancedMaterialDialogBlurHostState.current?.modalBackdrop
     val systemTop = maxOf(WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
         WindowInsets.displayCutout.asPaddingValues().calculateTopPadding(),
         WindowInsets.captionBar.asPaddingValues().calculateTopPadding())
@@ -102,11 +93,7 @@ fun MiuixBottomSheet(
     val shape = RoundedCornerShape(
         topStart = 36.dp, topEnd = 36.dp, bottomStart = bottomRadius, bottomEnd = bottomRadius,
     )
-    val surface = rememberMiuixModalSurface(
-        kind = TeakModalKind.BottomSheet,
-        shape = shape,
-        recipe = TeakGlassRecipes.bottomSheet(advancedMaterial.fineTuning),
-    )
+    val surface = rememberMiuixModalSurface(kind = TeakModalKind.BottomSheet)
 
     ScaffoldSheetOverlay(
         show = show,
@@ -118,13 +105,9 @@ fun MiuixBottomSheet(
         onDismissRequest = onDismissRequest,
         onDismissFinished = onDismissFinished,
     ) {
-        val bottomBackdrop = if (sampleContentForBottomBar && advancedMaterial.enabled) {
-            rememberLayerBackdrop { drawContent() }
-        } else null
         CompositionLocalProvider(
             LocalTopBarScrollProgress provides null,
             LocalTopBarButtonMaterialProgress provides remember { mutableStateOf(0f) },
-            LocalTeakBackdrop provides null,
         ) {
             val expansion = LocalSheetExpansionProgress.current
             Scaffold(
@@ -136,7 +119,7 @@ fun MiuixBottomSheet(
                 contentColor = contentColor,
                 contentWindowInsets = WindowInsets.navigationBars,
                 bottomBar = {
-                    CompositionLocalProvider(LocalTeakBackdrop provides (bottomBackdrop ?: pageBackdrop)) {
+                    CompositionLocalProvider() {
                         bottomBar()
                     }
                 },
@@ -185,7 +168,6 @@ fun MiuixBottomSheet(
                 val layoutDirection = LocalLayoutDirection.current
                 Box(
                     modifier = Modifier.fillMaxSize()
-                        .then(if (bottomBackdrop != null) Modifier.layerBackdrop(bottomBackdrop) else Modifier)
                         .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                         .drawWithCache {
                             // Mask the content itself, including card backgrounds, rather than
@@ -206,7 +188,6 @@ fun MiuixBottomSheet(
                         MaterialContentColor provides contentColor,
                         MiuixContentColor provides contentColor,
                         LocalSheetFormContainers provides true,
-                        LocalTeakBackdrop provides null,
                     ) {
                         // Keep the first item outside the fade at rest; only scrolling content
                         // enters it. Preserve the Scaffold's directional/system-bar padding.

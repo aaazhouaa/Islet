@@ -4,6 +4,15 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-19 删除玻璃/高级材质管线，首页横滑改为落页同步
+
+- **删除**：TeakUI 的 `TeakMaterial`/`TeakGlassSurface`/`TeakGlassIconButton`/`TeakGlassButton`/`TeakGlassPanel`/`TeakGlassShadow`、`GlassMaterialSpec/Modifier`、折射/采样/阴影、`OfficialMiuixGlassMaterial`、`TopBarGlassShadowHost`、`AdvancedMaterialDialogBlur`、`WindowGlassBackdropHost`；app 侧的整屏 `LayerBackdrop` 录制、`LocalTeakBackdrop`/`LocalTeakMaterialSpec`、渐进模糊与所有 `backdrop` 参数。
+- **平色替换**：新增 `TeakPanel`/`TeakIconButton`/`TeakPanelButton`（`material/TeakSurface.kt`）、`TeakPageChromeButton`、`TeakBackButton`；Miuix 玻璃弹层换成自写 `TeakPopupItem`/`TeakAnchoredMenu`/`TeakPopupHost`（锚点 Rect + 平色面板，保留退场回调与触发副本）。
+- **设置与依赖**：删除「高级材质」与折射设置、`miuix-blur`/`miuix-glass` 直接依赖和两个 Miuix 弹层补丁；保留 `miuix-glass-icons`（只是图标集，不参与渲染）。
+- **首页横滑**：`MainTabPager` 的分段参数改为 `State<Int>`，分段变化不再重组整个主壳；选中态改为 `settledPage` 落页回写；官方布局不再逐帧回写连续位置；推荐页 `interactive` 改由分段 pager 决定（横滑时停自动播放与曝光）。
+- **验证**：`:app:compileDebugKotlin`、`:app:testDebugUnitTest`、`:TeakUI:test`、`:app:assembleDebug` 均通过；容器无设备，未做装机帧率与视觉验收。
+- **预期**：删除本身不改变当前的帧成本（高级材质原本就是关闭的）；横滑收益来自落页回写与 `interactive` 修正，需要在真机用 `FreezeWatchdog`/`gfxinfo` 对照。
+
 ## 2026-12-19 空间合集与原生投票页（M6 + M5 投票）
 
 - **空间合集**：`BiliInternalLink.SpaceCollection` 识别 `space.bilibili.com/{mid}/lists/{sid}`（type=season）与 `channel/collectiondetail?sid=`；新 `CollectionActivity` 拉 `/x/polymer/web-space/seasons_archives_list`（meta + archives 复用既有 mapper），列表分页、点视频进现有播放页；type=series 旧列表仍回空间主页。

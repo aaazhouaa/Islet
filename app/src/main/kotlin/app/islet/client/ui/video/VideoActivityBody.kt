@@ -32,7 +32,6 @@ internal fun VideoActivityBody(
     scene: VideoActivityScene, layout: VideoActivityLayout, ui: VideoActivityPageStateHolder,
     pager: androidx.compose.foundation.pager.PagerState, scope: kotlinx.coroutines.CoroutineScope,
     host: VideoActivityHostActions,
-    contentBackdrop: top.yukonga.miuix.kmp.blur.LayerBackdrop? = null,
 ) {
     val VideoPageBus = LocalVideoPageState.current
     val navigateContext = androidx.compose.ui.platform.LocalContext.current
@@ -57,7 +56,7 @@ internal fun VideoActivityBody(
     )
 
     VideoPageBody(layout, ui, commentsVisible = pager.currentPage == 1, playerBottomPx = { VideoPageBus.playerBottomPx },
-        contentBackdrop = contentBackdrop, detail = {
+        detail = {
         VideoScreen(
             isLoggedIn = isLoggedIn,
             request = app.islet.client.feature.video.presentation.VideoScreenRequest(

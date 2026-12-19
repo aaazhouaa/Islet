@@ -60,13 +60,6 @@
         "title": "界面效果",
         "settings": [
           {
-            "pref_name": "blur",
-            "type": "switch",
-            "title": "高级材质",
-            "subtitle": "Deadliner 自研玻璃渲染管线，如使用时卡顿可尝试关闭",
-            "default": false
-          },
-          {
             "pref_name": "animations_enabled",
             "type": "switch",
             "title": "减弱动态效果",

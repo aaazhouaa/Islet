@@ -1,5 +1,5 @@
 package app.islet.client.ui
-import com.aritxonly.teak.common.chrome.TeakGlassBackButton
+import com.aritxonly.teak.common.chrome.TeakBackButton
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -20,9 +20,9 @@ internal fun HomeTopBarLeft(content: HomeTopBarContent, search: HomeTopBarSearch
         label = "left-slot",
     ) { searching ->
         if (searching) {
-            // 搜索态返回键与 TeakUI 统一页面完全同一套：尺寸、玻璃和 12dp 左边距都走默认值。
+            // 搜索态返回键与 TeakUI 统一页面完全同一套：尺寸和 12dp 左边距都走默认值。
             // 不能在这里塞 38dp 的小按钮，否则和设置/收藏等页面并排时明显小一圈。
-            TeakGlassBackButton(
+            TeakBackButton(
                 onClick = onCancelSearch,
                 revealed = true,
             )

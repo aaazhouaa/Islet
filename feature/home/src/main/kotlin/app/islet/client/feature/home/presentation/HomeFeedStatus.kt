@@ -1,6 +1,6 @@
 package app.islet.client.feature.home.presentation
 
-import com.aritxonly.teak.common.chrome.TeakGlass
+import com.aritxonly.teak.common.chrome.TeakPageChromeButton
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +37,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.HomeFeedStatus(
                 ) {
                     Text(text = message, color = colors.onBackgroundVariant, fontSize = 14.sp)
                     Spacer(Modifier.height(10.dp))
-                    TeakGlass(
+                    TeakPageChromeButton(
                         modifier = Modifier.height(34.dp),
                         shape = Capsule(),
                         onClick = { scope.launch { state.refresh() } },

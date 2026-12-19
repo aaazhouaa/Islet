@@ -31,18 +31,15 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
-import com.aritxonly.teak.common.material.TeakGlassRecipes
-import com.aritxonly.teak.common.material.TeakGlassSurface
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
+import com.aritxonly.teak.common.material.TeakPanel
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
- * 底栏同款玻璃分段控件（全部 / 视频）。
+ * 底栏同款分段控件（全部 / 视频）。
  *
  * 指示器不再是“整块瞬间变色”，而是和底栏一样用弹簧在选项之间滑动；
- * 粉色底做了半透明处理，能透出底下的玻璃模糊。经典样式改成「文字 + 下划线」，
+ * 粉色底做了半透明处理，能透出底下的平面底色。经典样式改成「文字 + 下划线」，
  * 两条分支各自独立组合，避免单函数过长。
  */
 @Composable
@@ -162,15 +159,11 @@ private fun GlassSegmentedBar(
     animIndex: () -> Float,
 ) {
     val colors = MiuixTheme.colorScheme
-    val advancedMaterial = LocalTeakMaterialSpec.current
-    val recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
-    TeakGlassSurface(
+    TeakPanel(
         modifier = modifier.height(40.dp),
         shape = Capsule(),
-        materialAlpha = materialAlpha,
-        flatBackgroundAlpha = com.aritxonly.teak.common.material.TeakGlassDefaults.flatBackgroundAlpha(),
-        recipe = recipe,
-        backdrop = LocalTeakBackdrop.current,
+        color = com.aritxonly.teak.common.material.TeakSurfaceDefaults.containerColor(),
+        alphaProvider = { materialAlpha },
     ) {
         Box(modifier = Modifier.padding(4.dp)) {
             // 浅色保持略微透的 92%；深色直接用色板 primary（已是 80%），不再自己压。

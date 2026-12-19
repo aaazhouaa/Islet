@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import com.aritxonly.teak.common.material.TeakGlassSurface
+import com.aritxonly.teak.common.material.TeakPanel
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -17,14 +17,14 @@ internal fun DiscRecord(runtime: DiscRuntime, visual: DiscVisual) {
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
-        // 静态玻璃：不随唱片旋转，只画一次。
-        // 模糊只给唱片本体，玻璃高光和外围光圈始终清晰。
-        TeakGlassSurface(
+        // 静态底板：不随唱片旋转，只画一次。
+        // 模糊只给唱片本体，边缘高光和外围光圈始终清晰。
+        TeakPanel(
             modifier = Modifier.fillMaxSize(),
             shape = CircleShape,
         ) {}
 
-        // 旋转层：纹路、标记、封面一起转；它不包含玻璃，转起来不会触发背景采样。
+        // 旋转层：纹路、标记、封面一起转；它不含背景采样，转起来不会触发背景采样。
         DiscSpinningFace(runtime, visual)
 
         // 中心小孔；对称，不需要转。

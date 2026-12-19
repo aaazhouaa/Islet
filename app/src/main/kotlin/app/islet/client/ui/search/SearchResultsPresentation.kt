@@ -8,7 +8,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class SearchResultsPresentation(
@@ -17,7 +16,6 @@ internal data class SearchResultsPresentation(
     val bangumi: androidx.compose.foundation.lazy.grid.LazyGridState,
     val films: androidx.compose.foundation.lazy.grid.LazyGridState,
     val users: androidx.compose.foundation.lazy.grid.LazyGridState,
-    val backdrop: top.yukonga.miuix.kmp.blur.LayerBackdrop,
 ) {
     /** Tab 顺序：视频 / 番剧 / 影视 / 用户。 */
     val listStates get() = listOf(videos, bangumi, films, users)
@@ -45,15 +43,8 @@ internal fun rememberSearchResultsPresentation(tab: Int, onTabChange: (Int) -> U
     val userListState = rememberLazyGridState()
     val states = listOf(videoListState, bangumiListState, filmsListState, userListState)
     TrackTeakPageScroll(states[pagerState.currentPage.coerceIn(0, states.lastIndex)])
-    // 给结果内容单独录一层：Tab 栏是它的兄弟节点，不在录制范围内，
-    // 因此 Tab 的玻璃可以安全采样，不会形成自引用。
-    val colors = MiuixTheme.colorScheme
-    val tabBackdrop = rememberLayerBackdrop {
-        drawRect(colors.background)
-        drawContent()
-    }
 
     return SearchResultsPresentation(
-        pagerState, position, videoListState, bangumiListState, filmsListState, userListState, tabBackdrop,
+        pagerState, position, videoListState, bangumiListState, filmsListState, userListState,
     )
 }

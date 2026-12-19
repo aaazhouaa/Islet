@@ -1,6 +1,6 @@
 # TeakUI 来源清单
 
-更新时间：2026-11-13
+更新时间：2026-12-19
 
 这份清单按**文件**区分来源，避免把“直接移植”“同源重构”“参数参考”“自己新写”混在一起。
 
@@ -16,16 +16,8 @@
 
 | TeakUI 文件 | HyperPiliPlus 对应文件 |
 | --- | --- |
-| `material/GlassMaterialSpec.kt` | `ui/material/glass/GlassMaterialSpec.kt` |
-| `material/GlassRefractionShader.kt` | `ui/material/glass/GlassRefractionShader.kt` |
-| `material/TeakGlassPressFeedback.kt` | `ui/material/glass/SoftGlassPressFeedback.kt` |
-| `material/TeakGlassShadow.kt` | `ui/material/glass/SoftGlassShadow.kt` |
-| `material/TeakMaterialFineTuning.kt` | `model/AdvancedMaterialFineTuning.kt` |
-| `material/TeakMaterialLevel.kt` | `model/AdvancedMaterialLevel.kt` |
-| `material/TeakMaterialTuning.kt` | `model/AdvancedMaterialTuning.kt` |
-| `material/TeakModalMaterialTuning.kt` | `model/MiuixModalMaterialTuning.kt` |
 | `navigation/TeakFloatingTabMotion.kt` | `ui/navigation/FloatingTabMotion.kt` |
-| `chrome/TeakProgressiveTopBar.kt` | `ui/material/glass/ProgressiveTopBarMaterial.kt` |
+| `chrome/TeakProgressiveTopBar.kt` | `ui/material/glass/ProgressiveTopBarMaterial.kt`（只保留渐变/淡出结构，模糊与 backdrop 已移除） |
 
 ## B. 同源，但已经过 Teak 重构 / 改名
 
@@ -33,86 +25,55 @@
 
 | TeakUI 文件 | HyperPiliPlus 对应文件 | 说明 |
 | --- | --- | --- |
-| `material/GlassMaterialModifier.kt` | `GlassMaterialModifier.kt` | 适配 Teak 材质接口 |
-| `material/TeakGlassSurface.kt` | `SoftGlassSurface.kt` | 改为 Teak 的玻璃表面封装 |
-| `material/TeakMaterial.kt` | `ui/theme/AdvancedMaterial.kt` | 改为 Teak 材质入口 |
-| `navigation/TeakFloatingTabBar.kt` | `MiuixFloatingTabBar.kt` | 改名、接入 Teak 玻璃，布局有调整 |
-| `navigation/TeakFloatingNavigationShadow.kt` | `FloatingNavigationShadow.kt` | 改名、适配 Teak |
+| `navigation/TeakFloatingTabBar.kt` | `MiuixFloatingTabBar.kt` | 改名、改为平色底，布局与手势保留 |
 
 ## C. Teak 自己新写 / 重新组合
 
 这些没有可直接对应的 HyperPiliPlus 同名文件，代码是 Teak 这一层新写的。
-其中有些使用了 HyperPiliPlus 的玻璃 recipe 或视觉参数，但组件本身不是复制。
 
 | TeakUI 文件 | 说明 |
 | --- | --- |
 | `chrome/TeakPageScaffold.kt` | Teak 页面外壳、位置常量、顶栏/大标题/返回键组合 |
 | `chrome/TeakPageChrome.kt` | Teak 的折叠/返回键状态与滚动跟踪 |
-| `chrome/TeakTopOverlay.kt` | Teak 顶部 overlay，本次新写 |
-| `chrome/TeakGlassBackButton.kt` | 按钮组件新写；玻璃背景/recipe 直接复用 HyperPiliPlus 材质 |
+| `chrome/TeakTopOverlay.kt` | Teak 顶部 overlay |
+| `chrome/TeakBackButton.kt` | 平面返回键 |
 | `chrome/TeakManualProgress.kt` | Teak 的手动补间 |
 | `chrome/TeakMotion.kt` | Teak 的全局动效开关 |
-| `motion/TeakParticleFlow.kt` | 可删除标签流与粒子飘散；MIUIX 无同类组件，按本项目视觉自写（Compose `animateBounds` + 自绘 Canvas） |
+| `motion/TeakParticleFlow.kt` | 可删除标签流与粒子飘散；Compose `animateBounds` + 自绘 Canvas |
 | `chrome/TeakContinuousCornerShape.kt` | Teak 连续曲率圆角 |
-| `chrome/TeakGlass.kt` | Teak 玻璃图标颜色工具 |
-| `material/TeakGlassPanel.kt` | Teak 玻璃面板封装 |
+| `chrome/TeakPageChromeButton.kt` | Teak 页内悬浮控件与图标色工具 |
+| `material/TeakSurface.kt` | Teak 平面表面、图标按钮与主按钮 |
+| `modal/TeakPopup.kt` | Teak 平色菜单行、锚点与弹层宿主 |
 | `settings/TeakSettings.kt` | Teak 设置页规范 |
-| `navigation/TeakPagerTabs.kt` | 早期 App 内实现，后移入 TeakUI；视觉/配方来自 HyperPiliPlus 体系，代码为新组合 |
-| `theme/TeakTheme.kt` | 本次新写的主题适配层，不属于 HyperPiliPlus |
+| `navigation/TeakPagerTabs.kt` | 早期 App 内实现，后移入 TeakUI；已改为平色底 |
+| `theme/TeakTheme.kt` | Teak 的主题适配层，不属于 HyperPiliPlus |
 
 ## D. Miuix
 
-**没有复制 Miuix 的源码进 TeakUI。** Miuix 是第三方依赖，提供：
-
-- `LayerBackdrop` / `rememberLayerBackdrop`
-- `textureBlur`
-- `progressiveTextureBlur`
-- `ProgressiveBlur`
-- `MiuixTheme` / `ThemeController`
-- 底层 RuntimeShader / RenderEffect 封装
-
-使用这些 API 的 TeakUI 文件：
-
-- `chrome/TeakPageScaffold.kt`
-- `chrome/TeakProgressiveTopBar.kt`
-- `material/TeakGlassSurface.kt`
-- `material/GlassMaterialModifier.kt`
-- `navigation/TeakFloatingTabBar.kt`
-- `navigation/TeakPagerTabs.kt`
+Miuix 是第三方依赖。当前 TeakUI 只使用 `MiuixTheme` / `ThemeController` 等基础组件；
+`LayerBackdrop`、`textureBlur`、`progressiveTextureBlur`、`ProgressiveBlur` 已不再使用，
+原玻璃渲染管线于 2026-12-19 移除。
 
 ## E. HyperIsland
 
-**没有复制 HyperIsland 的源码进 TeakUI。** 只参考了渐进式模糊的部分观感/参数：
+**没有复制 HyperIsland 的源码进 TeakUI。** 顶栏已改为只保留渐变与淡出，不再使用模糊参数。
 
-以下为历史参数。现行顶栏参数与 Deadliner 的对照见[同步记录](../../docs/DEADLINER_GLASS_SYNC.md#2026-11-28-顶栏渐进模糊)。
+注意：`chrome/TeakProgressiveTopBar.kt` 的结构来自 HyperPiliPlus；`TeakPageScaffold` 的
+`teakProgressiveBarBlur` 现在只是页面底色染色。
 
-- `curve = 1.25`
-- `blurRadius = 16`
-- `tint = 0.66`
-- 顶栏渐进模糊的分层方式
+## F. Shapes（Kyant0）
 
-注意：
-
-- `chrome/TeakProgressiveTopBar.kt` 是 **HyperPiliPlus 的直接移植**，不是 HyperIsland；
-- `TeakPageScaffold` 里的 `teakProgressiveBarBlur` 是 Teak 自己的 Miuix 封装；
-- 具体 `startFraction` 等参数是项目自己调过的，不应笼统说“全部来自 HyperIsland”。
-
-## F. AndroidLiquidGlass 与 Shapes（Kyant0）
-
-两者由 [Kyant0](https://github.com/Kyant0) 提供，均采用 Apache-2.0 许可证。
-
-- [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)：柔光玻璃组件使用其中部分渲染管线能力。`common/material/GlassRefractionShader.kt` 的来源注释明确记录了圆形透镜轮廓与圆角矩形 SDF 思路；该着色器经本项目材质管线适配。上述 Hyper-PiliPlus / Deadliner 的文件级来源并不替代此项底层来源说明。
-- [Shapes](https://github.com/Kyant0/Shapes)：通过 `io.github.kyant0:shapes:1.2.0` 使用 `com.kyant.shapes.Capsule`。调用点包括 `common/material/TeakGlassSurface.kt`、`common/navigation/TeakFloatingTabBar.kt`、`TeakPagerTabs.kt`、`TeakBatchActionBar.kt` 与 `common/player/PlayerGlyphs.kt`，分别用于玻璃表面、导航/Tab 形状与播放器暂停条。
-
-许可链接与分发说明见根目录 `THIRD_PARTY_NOTICES.md`。
+[Shapes](https://github.com/Kyant0/Shapes)：通过 `io.github.kyant0:shapes:1.2.0` 使用
+`com.kyant.shapes.Capsule`。调用点包括 `TeakFloatingTabBar.kt`、`TeakPagerTabs.kt`、
+`TeakBatchActionBar.kt` 与 `PlayerGlyphs.kt`。
 
 ## 一句话结论
 
-- **HyperPiliPlus**：玻璃材质核心、底栏/Tab 动画、ProgressiveTopBar 等，有直接移植，也有同源重构；
-- **Miuix**：模糊能力本身，第三方依赖，没有复制源码；
-- **HyperIsland**：只参考渐进模糊的部分参数/观感，没有复制源码；
-- **AndroidLiquidGlass / Shapes（Kyant0）**：柔光玻璃部分渲染管线能力与 `Capsule()` 胶囊形状，Apache-2.0；
-- **Teak 自己**：页面外壳、顶部 overlay、设置页、PagerTabs、主题适配层等。
+- **HyperPiliPlus**：底栏/Tab 动画、ProgressiveTopBar 结构，有直接移植，也有同源重构；
+- **Miuix**：基础组件与主题，第三方依赖，没有复制源码；
+- **HyperIsland**：只参考顶栏渐隐的观感，没有复制源码；
+- **Shapes（Kyant0）**：`Capsule()` 胶囊形状，Apache-2.0；
+- **Teak 自己**：页面外壳、顶部 overlay、设置页、PagerTabs、平面表面/弹层、主题适配层等。
 
 ## 2026-11-12 · 自有滚动视口
 

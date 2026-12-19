@@ -2,7 +2,7 @@ package app.islet.client.ui
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.chrome.teakGlassGlyphColor
+import com.aritxonly.teak.common.chrome.teakPageChromeGlyphColor
 import com.aritxonly.teak.common.icons.AppGlyph
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.basic.*
@@ -15,10 +15,10 @@ internal val ShortcutGlyphSize = 28.dp
 
 @Composable
 internal fun MarkReadGlyph() {
-    AppGlyph(MiuixIcons.Community, teakGlassGlyphColor(), size = 21.dp)
+    AppGlyph(MiuixIcons.Community, teakPageChromeGlyphColor(), size = 21.dp)
 }
 
 @Composable
 internal fun ThreeDotsGlyph() {
-    AppGlyph(MiuixIcons.More, teakGlassGlyphColor(), size = 21.dp)
+    AppGlyph(MiuixIcons.More, teakPageChromeGlyphColor(), size = 21.dp)
 }

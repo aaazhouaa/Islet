@@ -24,10 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teak.common.chrome.LocalProgressiveTopBarMaterialHosted
 import com.aritxonly.teak.common.chrome.LocalTopBarButtonMaterialProgress
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
-import com.aritxonly.teak.common.material.TeakGlassRecipes
-import com.aritxonly.teak.common.material.TeakGlassSurface
-import com.aritxonly.teak.common.material.teakContentControlShadow
+import com.aritxonly.teak.common.material.TeakPanel
+import com.aritxonly.teak.common.material.teakControlShadow
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -38,22 +36,17 @@ internal fun VideoDanmakuControl(
 ) {
     val colors = MiuixTheme.colorScheme
     val dark = colors.background.luminance() < 0.5f
-    val material = LocalTeakMaterialSpec.current
     val hostedAlpha = if (LocalProgressiveTopBarMaterialHosted.current) {
         LocalTopBarButtonMaterialProgress.current
     } else {
         null
     }
     val alphaProvider = hostedAlpha?.let { state -> { state.value } }
-    TeakGlassSurface(
-        modifier = Modifier.teakContentControlShadow(Capsule(), 1f, alphaProvider).height(40.dp),
+    TeakPanel(
+        modifier = Modifier.teakControlShadow(Capsule()).height(40.dp),
         shape = Capsule(),
-        recipe = TeakGlassRecipes.floatingNavigation(material.fineTuning),
-        materialAlpha = 1f,
-        materialAlphaProvider = alphaProvider,
-        // 与 TeakPagerTabs / segment 共用同一平面底色和材质过渡，避免未显现时透明。
-        flatBackgroundAlpha = 1f,
-        flatBackgroundColor = com.aritxonly.teak.common.theme.LocalTeakContentColors.current.groupedBackground,
+        alphaProvider = alphaProvider,
+        color = com.aritxonly.teak.common.theme.LocalTeakContentColors.current.groupedBackground,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(

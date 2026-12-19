@@ -68,7 +68,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainHomeChrome(
         animationSpec = androidx.compose.animation.core.tween(220),
         label = "homeTabsAway",
     )
-    // 哔哩哔哩/经典布局把分段条另起一行，顶栏内容比单行高 40dp；渐进模糊仍按单行铺，
+    // 哔哩哔哩/经典布局把分段条另起一行，顶栏内容比单行高 40dp；渐变仍按单行铺，
     // 否则首页的模糊/染色会多往下糊一截。
     MainTopBarChrome(
         pageIndex = 0,
@@ -82,7 +82,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainHomeChrome(
         )
     }
 
-    // 省略号形变菜单：宿主挂在玻璃采样树外，面板从卡片图标处展开且不会 RenderNode 递归。
+    // 省略号形变菜单：宿主挂在页面内容层外，面板从卡片图标处展开且不会 RenderNode 递归。
     val menuContext = androidx.compose.ui.platform.LocalContext.current
     app.islet.client.feature.home.presentation.HomeVideoMorphHost(homeFeed) {
         menuContext.showToast(it)
@@ -112,7 +112,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainHomeChrome(
 }
 
 /**
- * 分段条另起一行的布局（哔哩哔哩/经典竖屏）只按单行顶栏给渐进模糊定高：
+ * 分段条另起一行的布局（哔哩哔哩/经典竖屏）只按单行顶栏给渐变定高：
  * 否则 104dp 的顶栏会把模糊和染色一起拉长，多糊一截。
  */
 @Composable

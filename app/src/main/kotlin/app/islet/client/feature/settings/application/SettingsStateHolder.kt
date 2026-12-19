@@ -22,7 +22,6 @@ internal class SettingsStateHolder private constructor(private val groups: Setti
             // 应用层不引用平台日志实现，失败静默忽略即可（设置本身会退回默认值）。
             runCatching {
                 migrateSettings0(prefs)
-                migrateSettings1(prefs)
                 migrateSettings2(prefs)
                 migrateSettings3(prefs)
             }

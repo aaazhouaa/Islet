@@ -51,7 +51,7 @@ internal fun LiveTopBar(
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 返回键：纯图标，不加玻璃底（压在画面上，白箭头 + 点击热区）
+        // 返回键：纯图标，不加平面底（压在画面上，白箭头 + 点击热区）
         Box(
             modifier = Modifier
                 .size(38.dp)
@@ -85,7 +85,7 @@ internal fun LiveTopBar(
         FollowButton(following = following, onClick = onFollow, compact = true)
         Spacer(Modifier.width(4.dp))
 
-        // 省略号：同样不加玻璃底，只保留 Islet 的形变菜单动效
+        // 省略号：同样不加平面底，只保留 Islet 的形变菜单动效
         TeakMorphMenuAnchor(menuState) { onClick ->
             Box(
                 modifier = Modifier
@@ -109,7 +109,7 @@ internal fun LiveTopBar(
     }
 }
 
-/** 主播头像 + 昵称 + 副标题，完全照 BiliPai 的裸排版：没有底板、没有玻璃。 */
+/** 主播头像 + 昵称 + 副标题，完全照 BiliPai 的裸排版：没有底板。 */
 
 @Composable
 internal fun LiveAnchorChip(room: LiveRoomInfo) {

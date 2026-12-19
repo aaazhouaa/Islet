@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalViewConfiguration
 import app.islet.client.ui.rememberStricterSwipeConfiguration
@@ -47,7 +48,7 @@ internal fun MainTabPager(
     homeFeed: app.islet.client.feature.home.presentation.HomeFeedState,
     session: UserProfile?, settings: SettingsBindings, dynamicRefreshTick: Int,
     mineList: androidx.compose.foundation.lazy.LazyListState,
-    homeSection: Int = 0,
+    homeSection: androidx.compose.runtime.State<Int>,
     onHomeSectionChange: (Int) -> Unit = {},
     onHomeSectionPositionChange: (Float) -> Unit = {},
     dynamic: DynamicTabPagerBindings = DynamicTabPagerBindings(),
@@ -90,7 +91,6 @@ internal fun MainTabPager(
                     session = session,
                     settings = settings,
                     topBarHeight = topBarHeight,
-                    interactive = pager.settledPage == 0 && !pager.isScrollInProgress,
                     context = context,
                     homeAutoPlay = homeAutoPlay,
                 ) }
@@ -123,64 +123,67 @@ internal fun MainTabPager(
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun HomeSectionPager(
-    homeSection: Int,
+    homeSection: androidx.compose.runtime.State<Int>,
     onSectionChange: (Int) -> Unit,
     onSectionPositionChange: (Float) -> Unit,
     homeFeed: app.islet.client.feature.home.presentation.HomeFeedState,
     session: UserProfile?,
     settings: SettingsBindings,
     topBarHeight: androidx.compose.ui.unit.Dp,
-    interactive: Boolean,
     context: android.content.Context,
     homeAutoPlay: app.islet.client.feature.home.presentation.HomeLargeCardAutoPlay,
 ) {
     val channels = app.islet.client.core.domain.HomeChannelPolicy.ordered(
     settings.homeChannels, settings.homeChannelOrder,
 )
-    val latestSection by androidx.compose.runtime.rememberUpdatedState(homeSection)
     val latestOnSectionChange by androidx.compose.runtime.rememberUpdatedState(onSectionChange)
     val latestOnPositionChange by androidx.compose.runtime.rememberUpdatedState(onSectionPositionChange)
+    val initialSection = remember { homeSection.value }
     val sectionPager = rememberPagerState(
-        initialPage = channels.indexOfFirst { it.ordinal == homeSection }.coerceAtLeast(0),
+        initialPage = channels.indexOfFirst { it.ordinal == initialSection }.coerceAtLeast(0),
         pageCount = { channels.size },
     )
     // 顶栏点选触发的滚动期间，不要把手滑经过的中间页当成用户选择同步回去。
     var programmatic by remember { mutableStateOf(false) }
     // 顶部胶囊点选：只改 shell 状态，这里统一负责动画过去。
-    LaunchedEffect(homeSection) {
-        val target = channels.indexOfFirst { it.ordinal == homeSection }.coerceAtLeast(0)
-        if (sectionPager.currentPage != target || sectionPager.currentPageOffsetFraction != 0f) {
-            programmatic = true
-            try {
-                if (kotlin.math.abs(target - sectionPager.currentPage) > 1) {
-                    // 跨多个频道（如推荐→影视）直接到位：animateScrollToPage 会逐页经过，
-                    // 途中把每个中间频道都组合出来并触发它们的首次加载，是顶栏点选卡顿的主因；
-                    // 相邻频道仍走动画，保持原有的弹性观感。
-                    sectionPager.scrollToPage(target)
-                } else {
-                    // 和小米文件管理同一条：350ms 三次方减速，点 tab 与手滑一致。
-                    sectionPager.animateScrollToPage(
-                        target,
-                        animationSpec = TeakPageSwitchSpec(),
-                    )
+    LaunchedEffect(sectionPager) {
+        snapshotFlow { homeSection.value }.collectLatest { section ->
+            val target = channels.indexOfFirst { it.ordinal == section }.coerceAtLeast(0)
+            if (sectionPager.currentPage != target || sectionPager.currentPageOffsetFraction != 0f) {
+                programmatic = true
+                try {
+                    if (kotlin.math.abs(target - sectionPager.currentPage) > 1) {
+                        // 跨多个频道（如推荐→影视）直接到位：animateScrollToPage 会逐页经过，
+                        // 途中把每个中间频道都组合出来并触发它们的首次加载，是顶栏点选卡顿的主因；
+                        // 相邻频道仍走动画，保持原有的弹性观感。
+                        sectionPager.scrollToPage(target)
+                    } else {
+                        // 和小米文件管理同一条：350ms 三次方减速，点 tab 与手滑一致。
+                        sectionPager.animateScrollToPage(
+                            target,
+                            animationSpec = TeakPageSwitchSpec(),
+                        )
+                    }
+                } finally {
+                    programmatic = false
                 }
-            } finally {
-                programmatic = false
             }
         }
     }
-    // 手指划到哪一段，就把选中态同步回 shell（顶栏胶囊、回到顶部、刷新入口都读它）。
+    // 松手落页后才把选中态同步回 shell：拖动中途不触发整壳重组。
     LaunchedEffect(sectionPager) {
-        snapshotFlow { sectionPager.currentPage }.collect { page ->
+        snapshotFlow { sectionPager.settledPage }.collect { page ->
             val id = channels[page].ordinal
-            if (!programmatic && id != latestSection) latestOnSectionChange(id)
+            if (!programmatic && id != homeSection.value) latestOnSectionChange(id)
         }
     }
-    // 顶栏指示器要跟手指走：把 pager 的连续位置每帧同步给 shell，而不是等落页才跳。
-    LaunchedEffect(sectionPager) {
-        snapshotFlow {
-            (sectionPager.currentPage + sectionPager.currentPageOffsetFraction).coerceIn(0f, channels.lastIndex.toFloat())
-        }.collect { latestOnPositionChange(it) }
+    // 经典样式的下划线指示器要跟手指走；官方布局没有连续指示器，不逐帧回写。
+    if (settings.interfaceStyle == 1) {
+        LaunchedEffect(sectionPager) {
+            snapshotFlow {
+                (sectionPager.currentPage + sectionPager.currentPageOffsetFraction).coerceIn(0f, channels.lastIndex.toFloat())
+            }.collect { latestOnPositionChange(it) }
+        }
     }
     HorizontalPager(
         state = sectionPager,
@@ -190,6 +193,8 @@ private fun HomeSectionPager(
         overscrollEffect = null,
     ) { page ->
         val section = channels[page].ordinal
+        // 只有当前落定页可交互：横滑过程中停掉自动播放与曝光。
+        val interactive = sectionPager.settledPage == page && !sectionPager.isScrollInProgress
         HomeSectionContent(section, homeFeed, session, settings, topBarHeight, interactive, context, homeAutoPlay)
     }
 }

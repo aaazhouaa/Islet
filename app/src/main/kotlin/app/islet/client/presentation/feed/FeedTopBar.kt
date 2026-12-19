@@ -11,10 +11,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.islet.client.core.domain.DynamicFeedTab
-import com.aritxonly.teak.common.chrome.teakClassicBarGlass
+import com.aritxonly.teak.common.chrome.teakClassicBarSurface
 
 /**
- * 动态页固定顶栏：只画「全部 / 视频 / 番剧」玻璃分段栏。
+ * 动态页固定顶栏：只画「全部 / 视频 / 番剧」平色分段栏。
  *
  * 选中态由 pager 所在的 shell 持有（和首页分段同一套结构），这里只负责显示与点选，
  * 不再自己 switchTo，避免顶栏和页面各改一份分类状态。
@@ -39,7 +39,7 @@ fun FeedTopBar(
                 .matchParentSize()
                 .then(
                     if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) {
-                        Modifier.teakClassicBarGlass()
+                        Modifier.teakClassicBarSurface()
                     } else {
                         Modifier.teakBarBlur()
                     },

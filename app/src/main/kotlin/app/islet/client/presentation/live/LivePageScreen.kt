@@ -37,7 +37,7 @@ import kotlin.math.roundToInt
 
 /**
  * 首页第一段「直播」。
- * 与推荐页共用同一套外壳：TrackTeakPageScroll 驱动顶栏渐进模糊/玻璃，
+ * 与推荐页共用同一套外壳：TrackTeakPageScroll 驱动顶栏渐变，
  * 下拉刷新在 App 层画小电视，本页只负责内容与手势。
  */
 @Composable

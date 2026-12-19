@@ -20,7 +20,7 @@ import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teak.common.theme.TeakUiStyle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-/** 仅为竖屏悬浮底栏提供内容渐隐；不进入玻璃采样树。 */
+/** 仅为竖屏悬浮底栏提供内容渐隐；不进入页面内容层。 */
 @Composable
 internal fun BoxScope.MainBottomNavigationShade(
     settings: SettingsBindings, wideNavigation: Boolean,

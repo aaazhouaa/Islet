@@ -56,7 +56,7 @@ private fun EmojiPanelLayout(emotes: List<EmoteItem>, spring: Float, onPick: (St
         val cells = remember(emotes) { emojiCells(emotes) }
         val layout = EmojiGridLayout(hPad, vPad, gap, columns, cell, panelHeight, cells, rowHeight, imageSize)
 
-        EmojiGlassPanel(layout, spring, onPick, tabs)
+        EmojiPanel(layout, spring, onPick, tabs)
     }
 }
 

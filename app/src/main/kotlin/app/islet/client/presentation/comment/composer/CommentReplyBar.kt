@@ -11,9 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
-import com.aritxonly.teak.common.material.TeakGlassRecipes
 import app.islet.client.AppGraph
 import kotlinx.coroutines.launch
 
@@ -84,11 +81,9 @@ fun CommentReplyBar(
             onDismiss = actions::closeMentionPicker,
         )
     }
-    val material = CommentComposerMaterial(
-        TeakGlassRecipes.floatingNavigation(LocalTeakMaterialSpec.current.fineTuning), LocalTeakBackdrop.current)
     key(controller) {
         val preview = remember(snapshot.pendingPreview) { snapshot.pendingPreview?.let(Uri::parse) }
         val content = CommentComposerContent(snapshot, preview, page.replyTarget.name, presentation.focusRequester)
-        CommentComposerBody(content, actions, material, modifier, expandedVideoStyle, showSyncToDynamic)
+        CommentComposerBody(content, actions, modifier, expandedVideoStyle, showSyncToDynamic)
     }
 }

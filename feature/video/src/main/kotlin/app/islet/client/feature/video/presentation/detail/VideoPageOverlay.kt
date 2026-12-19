@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.interaction.blockTouches
 import com.aritxonly.teak.common.chrome.rememberManualProgress
-import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 @Composable
 fun androidx.compose.foundation.layout.BoxScope.VideoPageOverlay(
@@ -36,22 +35,9 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageOverlay(
     if (layout.overlayAlpha > 0.01f) {
         slots.tabs(this)
         // 楼中楼画在回复条之下：主评论区输入框要始终浮在展开页上面，展开后也不能消失。
-        // 展开时单独录一份楼中楼底片给输入框：否则玻璃仍然采样被盖住的主评论区，
-        // 看起来就是「楼中楼开了，输入框还是糊着后面的列表」。
-        val threadVisible = host.commentThreadVisible
-        val threadBackdrop = top.yukonga.miuix.kmp.blur.rememberLayerBackdrop { drawContent() }
-        if (threadVisible) {
-            Box(Modifier.fillMaxSize().layerBackdrop(threadBackdrop)) { slots.thread(this) }
-        } else {
-            slots.thread(this)
-        }
-        androidx.compose.runtime.CompositionLocalProvider(
-            com.aritxonly.teak.common.material.LocalTeakBackdrop provides
-                if (threadVisible) threadBackdrop else com.aritxonly.teak.common.material.LocalTeakBackdrop.current,
-        ) {
-            VideoActivityReplyLayer(layout, pager, host, slots)
-            VideoActivityInputLayer(layout, ui, host, slots)
-        }
+        slots.thread(this)
+        VideoActivityReplyLayer(layout, pager, host, slots)
+        VideoActivityInputLayer(layout, ui, host, slots)
     }
 }
 

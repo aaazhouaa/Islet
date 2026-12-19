@@ -57,7 +57,7 @@ internal fun MessageContactsScreen(initialGroup: Int, onBack: () -> Unit) {
                 com.aritxonly.teak.common.navigation.TeakPagerTabs(
                     options = listOf("我的关注", "我的粉丝"), selected = ui.group,
                     onSelect = { ui.group = it; ui.query = ""; ui.draft = "" },
-                    itemWidth = 96.dp, backdrop = null, plain = true,
+                    itemWidth = 96.dp, plain = true,
                 )
                 if (ui.group == 0) Row {
                     BasicTextField(ui.draft, { ui.draft = it }, modifier = Modifier.weight(1f).padding(16.dp),

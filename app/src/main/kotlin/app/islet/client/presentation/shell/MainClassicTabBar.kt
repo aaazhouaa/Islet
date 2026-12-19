@@ -21,11 +21,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.chrome.teakClassicBarGlass
+import com.aritxonly.teak.common.chrome.teakClassicBarSurface
 import com.aritxonly.teak.common.navigation.TeakFloatingTabItem
 
 /**
- * 经典界面风格的底栏：没有悬浮胶囊、没有玻璃，整条贴着屏幕底边，
+ * 经典界面风格的底栏：没有悬浮胶囊，整条贴着屏幕底边，
  * 顶部一条分割线把它和内容分开。默认的官方风格完全不会走到这里。
  */
 @Composable
@@ -44,8 +44,8 @@ internal fun ClassicTabBar(
         .navigationBars.asPaddingValues().calculateBottomPadding()
     Box(modifier = modifier.height(58.dp + navBottom)) {
         if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) {
-            // 经典底栏整条走 Miuix 玻璃模糊；不再画顶部分割线。
-            Box(Modifier.matchParentSize().teakClassicBarGlass())
+            // 经典底栏整条走 Miuix 平面底色；不再画顶部分割线。
+            Box(Modifier.matchParentSize().teakClassicBarSurface())
             Box(
                 Modifier.matchParentSize()
                     .background(colors.surfaceContainer.copy(alpha = 0.62f)),

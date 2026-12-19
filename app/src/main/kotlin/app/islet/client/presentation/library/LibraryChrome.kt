@@ -14,15 +14,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.islet.client.feature.library.application.*
-import com.aritxonly.teak.common.chrome.TeakTopGlassButton
-import com.aritxonly.teak.common.chrome.teakGlassGlyphColor
+import com.aritxonly.teak.common.chrome.TeakTopOverlayButton
+import com.aritxonly.teak.common.chrome.teakPageChromeGlyphColor
 import com.aritxonly.teak.common.icons.AppGlyph
 import com.aritxonly.teak.common.icons.LucideIcons
 import com.aritxonly.teak.common.navigation.TeakBatchAction
 import com.aritxonly.teak.common.navigation.TeakBatchActionBar
 import com.aritxonly.teak.common.navigation.TeakMorphMenuAnchor
 import com.aritxonly.teak.common.navigation.TeakMorphMenuState
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import com.aritxonly.teak.common.modal.TeakPopupItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Filter
 import top.yukonga.miuix.kmp.icon.extended.More
@@ -46,7 +46,7 @@ internal fun LibraryTopActions(
 ) {
     val LibraryPageBus = LocalPageChromeState.current
 
-    TeakTopGlassButton(onClick = { LibraryPageBus.requestSearch() }) {
+    TeakTopOverlayButton(onClick = { LibraryPageBus.requestSearch() }) {
         LibrarySearchGlyph()
     }
     if (folderOpen) {
@@ -67,9 +67,9 @@ internal fun LibraryTopActions(
             }
         }
     }
-    // 省略号现在走 BiliPai 同款形变菜单：按钮被吸进玻璃，菜单从按钮位置长出来。
+    // 省略号现在走 BiliPai 同款形变菜单：按钮被吸进面板，菜单从按钮位置长出来。
     TeakMorphMenuAnchor(menuState) { onClick ->
-        TeakTopGlassButton(onClick = onClick) {
+        TeakTopOverlayButton(onClick = onClick) {
             LibraryThreeDotsGlyph()
         }
     }
@@ -84,17 +84,17 @@ internal fun LibraryMorphMenuContent(
 ) {
     val LibraryPageBus = LocalPageChromeState.current
 
-    GlassPopupItem(
+    TeakPopupItem(
         text = "回到顶部",
         onClick = { dismiss { LibraryPageBus.requestScrollTop() } },
     )
-    GlassPopupItem(
+    TeakPopupItem(
         text = "批量管理",
         onClick = { dismiss { LibraryPageBus.requestBatch() } },
     )
     // 删除文件夹只在二级收藏夹里给入口，且默认收藏夹不可删。
     if (folderOpen && canDeleteFolder && onDeleteFolder != null) {
-        GlassPopupItem(
+        TeakPopupItem(
             text = "删除文件夹",
             onClick = { dismiss { onDeleteFolder() } },
             contentColor = Color(0xFFE5484D),
@@ -154,7 +154,7 @@ internal fun LibrarySearchGlyph() {
     top.yukonga.miuix.kmp.basic.Icon(
         imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.Search,
         contentDescription = "搜索",
-        tint = teakGlassGlyphColor(),
+        tint = teakPageChromeGlyphColor(),
         modifier = Modifier.size(22.dp),
     )
 }
@@ -164,7 +164,7 @@ internal fun LibraryThreeDotsGlyph() {
     top.yukonga.miuix.kmp.basic.Icon(
         imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.More,
         contentDescription = "更多",
-        tint = teakGlassGlyphColor(),
+        tint = teakPageChromeGlyphColor(),
         modifier = Modifier.size(22.dp),
     )
 }
@@ -172,11 +172,11 @@ internal fun LibraryThreeDotsGlyph() {
 /** 顶栏图标按钮：22dp 图形，与搜索 / 更多肉眼尺寸一致。 */
 @Composable
 private fun LibraryGlyphTopButton(icon: ImageVector, description: String, onClick: () -> Unit) {
-    TeakTopGlassButton(onClick = onClick) {
+    TeakTopOverlayButton(onClick = onClick) {
         top.yukonga.miuix.kmp.basic.Icon(
             imageVector = icon,
             contentDescription = description,
-            tint = teakGlassGlyphColor(),
+            tint = teakPageChromeGlyphColor(),
             modifier = Modifier.size(22.dp),
         )
     }
@@ -184,8 +184,8 @@ private fun LibraryGlyphTopButton(icon: ImageVector, description: String, onClic
 
 @Composable
 private fun LibraryGlyphTopButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
-    TeakTopGlassButton(onClick = onClick) {
-        AppGlyph(icon, teakGlassGlyphColor(), size = 22.dp, contentDescription = description)
+    TeakTopOverlayButton(onClick = onClick) {
+        AppGlyph(icon, teakPageChromeGlyphColor(), size = 22.dp, contentDescription = description)
     }
 }
 

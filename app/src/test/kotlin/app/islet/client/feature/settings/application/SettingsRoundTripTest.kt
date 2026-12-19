@@ -16,7 +16,6 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             val cases = listOf(
             SettingCase("dynamicColor", false, true, { it.dynamicColor }, { s, v -> s.dynamicColor = v }),
             SettingCase("previewNoticeAcked", false, true, { it.previewNoticeAcked }, { s, v -> s.previewNoticeAcked = v }),
-            SettingCase("refractionEnabled", true, false, { it.refractionEnabled }, { s, v -> s.refractionEnabled = v }),
             SettingCase("smartRefresh", true, false, { it.smartRefresh }, { s, v -> s.smartRefresh = v }),
             SettingCase("tabClickRefresh", true, false, { it.tabClickRefresh }, { s, v -> s.tabClickRefresh = v }),
             SettingCase("bottomBarRaise", true, false, { it.bottomBarRaise }, { s, v -> s.bottomBarRaise = v }),
@@ -48,7 +47,6 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("scrollTopEnabled", true, false, { it.scrollTopEnabled }, { s, v -> s.scrollTopEnabled = v }),
             SettingCase("scrollTopSide", 1, 0, { it.scrollTopSide }, { s, v -> s.scrollTopSide = v }),
             SettingCase("scrollTopPages", allScrollTopPages, setOf("home"), { it.scrollTopPages }, { s, v -> s.scrollTopPages = v }),
-            SettingCase("blurEnabled", false, true, { it.blurEnabled }, { s, v -> s.blurEnabled = v }),
             SettingCase("vibrationEnabled", false, true, { it.vibrationEnabled }, { s, v -> s.vibrationEnabled = v }),
             SettingCase("danmakuScale", 1f, 1.2f, { it.danmakuScale }, { s, v -> s.danmakuScale = v }),
             SettingCase("danmakuSpeed", 1f, 1.2f, { it.danmakuSpeed }, { s, v -> s.danmakuSpeed = v }),

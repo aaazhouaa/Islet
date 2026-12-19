@@ -8,7 +8,7 @@ import com.aritxonly.teak.common.modal.TeakVideoActionMenu
 import com.aritxonly.teak.common.modal.TeakVideoMenuItem
 import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
 import com.aritxonly.teak.common.navigation.TeakMorphMenuState
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import com.aritxonly.teak.common.modal.TeakPopupItem
 
 @Immutable
 internal data class HomeActionSheetUiState(
@@ -44,8 +44,8 @@ internal fun menuItems(state: HomeActionSheetUiState): List<HomeMenuItem> {
 }
 
 /**
- * 首页视频操作：长按仍是锚定在卡片上的矩形玻璃菜单；
- * 省略号改用 Miuix 玻璃形变菜单（和收藏页「更多」同款），图标参与展开/收起动画。
+ * 首页视频操作：长按仍是锚定在卡片上的矩形弹层；
+ * 省略号改用 Miuix 形变菜单（和收藏页「更多」同款），图标参与展开/收起动画。
  */
 @Composable
 internal fun HomeVideoActionMenu(
@@ -76,7 +76,7 @@ internal fun HomeVideoMorphMenu(
     val items = remember(state) { menuItems(state) }
     TeakMorphMenuHost(menuState, onDismiss = onDismiss) { dismiss ->
         items.forEach { item ->
-            GlassPopupItem(
+            TeakPopupItem(
                 text = item.label,
                 enabled = item.enabled,
                 onClick = { if (item.enabled) dismiss { onAction(item.action) } },

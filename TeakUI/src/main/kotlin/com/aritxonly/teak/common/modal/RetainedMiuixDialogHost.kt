@@ -16,8 +16,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import com.aritxonly.teak.common.material.TeakModalKind
-import com.aritxonly.teak.common.material.TeakGlassRecipes
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import top.yukonga.miuix.kmp.window.WindowDialog
 import top.yukonga.miuix.kmp.theme.LocalDismissState
 
@@ -33,46 +31,14 @@ internal data class MiuixDialogRequest(
     val content: @Composable () -> Unit,
 )
 
-@Stable
-internal class RetainedMiuixDialog(request: MiuixDialogRequest) {
-    var request by mutableStateOf(request)
-    var show by mutableStateOf(true)
-}
-
-/** Lives with the root scaffold, not with conditional callers such as if (show) AlertDialog. */
-@Composable
-internal fun RetainedMiuixDialogs(state: AdvancedMaterialDialogBlurHostState) {
-    for ((id, dialog) in state.dialogs.toMap()) {
-        key(id) {
-            val request = dialog.request
-            CompositionLocalProvider(request.locals) {
-                MiuixDialogSurface(dialog.show, request, onDismissFinished = { state.removeFinished(id) })
-            }
-        }
-    }
-}
-
 @Composable
 internal fun MiuixDialogSurface(
     show: Boolean,
     request: MiuixDialogRequest,
     onDismissFinished: () -> Unit,
 ) {
-    val advanced = LocalTeakMaterialSpec.current
-    // A separate window may safely sample the full underlying window, including Sheets.
-    val backdrop = LocalWindowGlassBackdrop.current
-    DisposableEffect(backdrop, advanced.textureBlurEnabled) {
-        val active = backdrop?.takeIf { advanced.textureBlurEnabled }
-        active?.let { it.consumers++ }
-        onDispose { active?.let { it.consumers-- } }
-    }
     val shape = remember { RoundedCornerShape(TeakModalDefaults.DialogCornerRadius) }
-    val surface = rememberMiuixModalSurface(
-        kind = TeakModalKind.Dialog,
-        shape = shape,
-        recipe = TeakGlassRecipes.dialog(advanced.fineTuning),
-        backdrop = backdrop,
-    )
+    val surface = rememberMiuixModalSurface(kind = TeakModalKind.Dialog)
     WindowDialog(
         show = show,
         onDismissRequest = request.onDismiss,

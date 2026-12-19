@@ -22,24 +22,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.chrome.LocalProgressiveTopBarMaterialHosted
 import com.aritxonly.teak.common.chrome.LocalTopBarButtonMaterialProgress
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
-import com.aritxonly.teak.common.material.LocalTeakGlassShadowSuppressed
-import com.aritxonly.teak.common.material.LocalTopBarGlassShadowHost
 import com.aritxonly.teak.common.theme.TeakUiStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
-import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
-import top.yukonga.miuix.kmp.glass.GlassPopupSizing
-import top.yukonga.miuix.kmp.glass.GlassTransformPopup
-import top.yukonga.miuix.kmp.glass.glassPopupAnchor
+import com.aritxonly.teak.common.modal.TeakPopupAnchor
+import com.aritxonly.teak.common.modal.TeakPopupDefaults
+import com.aritxonly.teak.common.modal.TeakPopupHost
+import com.aritxonly.teak.common.modal.teakPopupAnchor
 
 /**
  * 顶栏“省略号 / 更多”这类按钮弹出二级菜单的状态。
  *
- * 动画由 Miuix 的玻璃形变弹层负责（[GlassTransformPopup]）：面板从按钮自身的矩形和圆角
- * 长成菜单，按钮副本参与形变并淡出/淡入。按钮的玻璃材质保持 TeakUI 原样，
+ * 动画由 [TeakPopupHost] 负责：面板从按钮矩形附近展开，按钮副本参与过渡并淡出。
  * 这里只记录按钮副本与几何锚点，不接管按钮外观。
  */
 @Stable
@@ -63,12 +57,9 @@ class TeakMorphMenuState {
         open = false
     }
 
-    internal val anchor = GlassPopupAnchor()
+    internal val anchor = TeakPopupAnchor()
 
-    /** 原按钮隐藏期间，顶栏宿主仍单独绘制它的阴影。 */
-    internal var anchorShadowHosted by mutableStateOf(false)
-
-    /** 触发按钮的可复用副本；形变起点由 Miuix 使用。 */
+    /** 触发按钮的可复用副本；用作弹层展开起点。 */
     internal var triggerContent by mutableStateOf<(@Composable () -> Unit)?>(null)
 }
 
@@ -78,7 +69,7 @@ private const val DismissActionDelayMillis = 240L
 /**
  * 把触发按钮登记为菜单锚点。
  *
- * [content] 只负责画按钮外观；点击事件由本组件注入，所以可以是玻璃圆钮、纯图标或任意自定义触发器。
+ * [content] 只负责画按钮外观；点击事件由本组件注入，所以可以是圆钮、纯图标或任意自定义触发器。
  */
 @Composable
 fun TeakMorphMenuAnchor(
@@ -91,11 +82,10 @@ fun TeakMorphMenuAnchor(
     content: @Composable (onClick: () -> Unit) -> Unit,
 ) {
     // 副本必须继承触发按钮所在的顶栏材质状态；否则在菜单层里会退回默认值，
-    // 顶部未滚动时凭空多出一个玻璃圆底。这两个值会随滚动逐帧变化，用 State 承接，
+    // 顶部未滚动时凭空多出一个圆底。这两个值会随滚动逐帧变化，用 State 承接，
     // 避免每帧重建副本 lambda 并把宿主标记为脏。
     val hostedNow = LocalProgressiveTopBarMaterialHosted.current
     val progressNow = LocalTopBarButtonMaterialProgress.current
-    val shadowHosted = progressNow != null && LocalTopBarGlassShadowHost.current != null
     val hostedState = rememberUpdatedState(hostedNow)
     val progressRef = rememberUpdatedState(progressNow)
     val currentContent by rememberUpdatedState(content)
@@ -104,20 +94,18 @@ fun TeakMorphMenuAnchor(
             androidx.compose.runtime.CompositionLocalProvider(
                 LocalProgressiveTopBarMaterialHosted provides hostedState.value,
                 LocalTopBarButtonMaterialProgress provides progressRef.value,
-                LocalTeakGlassShadowSuppressed provides state.anchorShadowHosted,
             ) {
                 currentContent {}
             }
         }
     }
     SideEffect {
-        state.anchorShadowHosted = shadowHosted
         if (state.triggerContent !== copy) state.triggerContent = copy
     }
 
     Box(
         modifier = modifier
-            .glassPopupAnchor(state.anchor, cornerRadius = cornerRadius),
+            .teakPopupAnchor(state.anchor, cornerRadius = cornerRadius),
     ) {
         val scope = rememberCoroutineScope()
         content {
@@ -146,12 +134,12 @@ fun TeakMorphPointAnchor(
         Modifier
             .offset { androidx.compose.ui.unit.IntOffset(position.x.toInt(), position.y.toInt()) }
             .size(1.dp)
-            .glassPopupAnchor(state.anchor, cornerRadius = 1.dp),
+            .teakPopupAnchor(state.anchor, cornerRadius = 1.dp),
     )
 }
 
 /**
- * 玻璃形变菜单宿主，必须和 [TeakMorphMenuAnchor] 放在同一个根 Box 里（根坐标一致）。
+ * 形变菜单宿主，必须和 [TeakMorphMenuAnchor] 放在同一个根 Box 里（根坐标一致）。
  *
  * [content] 里的行通过传入的 `dismiss(after)` 收起菜单，并在回落动画结束后执行 `after`，
  * 保持旧实现“先收菜单再执行动作”的时序。
@@ -160,9 +148,9 @@ fun TeakMorphPointAnchor(
 fun TeakMorphMenuHost(
     state: TeakMorphMenuState,
     modifier: Modifier = Modifier,
-    minWidth: Dp = GlassPopupDefaults.MinWidth,
-    maxWidth: Dp = GlassPopupDefaults.MaxWidth,
-    maxHeight: Dp = GlassPopupDefaults.MaxHeight,
+    minWidth: Dp = TeakPopupDefaults.MinWidth,
+    maxWidth: Dp = TeakPopupDefaults.MaxWidth,
+    maxHeight: Dp = TeakPopupDefaults.MaxHeight,
     onDismiss: (() -> Unit)? = null,
     /**
      * 退场形变真正结束时回调。宿主若在页面里按条件开关，必须等这个信号再卸载，
@@ -171,8 +159,6 @@ fun TeakMorphMenuHost(
     onExitFinished: () -> Unit = {},
     content: @Composable ColumnScope.(dismiss: (after: () -> Unit) -> Unit) -> Unit,
 ) {
-    val materialEnabled = LocalTeakMaterialSpec.current.enabled
-    val backdrop = LocalTeakBackdrop.current.takeUnless { TeakUiStyle.isClassic || !materialEnabled }
     val scope = rememberCoroutineScope()
 
     val dismiss: (after: () -> Unit) -> Unit = remember(scope) {
@@ -196,24 +182,24 @@ fun TeakMorphMenuHost(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        GlassTransformPopup(
+        TeakPopupHost(
             show = state.open,
             onDismissRequest = {
                 state.open = false
                 onDismiss?.invoke()
             },
-            anchor = state.anchor,
-            backdrop = backdrop,
+            anchor = state.anchor.boundsInWindow,
+            anchorCornerRadiusPx = state.anchor.cornerRadiusPx,
             onExitFinished = onExitFinished,
-            fadeShadowOnDismiss = backdrop != null && state.anchorShadowHosted,
+            minWidth = minWidth,
+            maxWidth = maxWidth,
+            maxHeight = maxHeight,
             anchorContent = {
                 val copy = state.triggerContent
                 Box(Modifier.fillMaxSize()) {
                     if (copy != null && state.anchorCopyVisible) copy()
                 }
             },
-            cornerRadius = GlassPopupDefaults.CornerRadius,
-            sizing = GlassPopupSizing(minWidth = minWidth, maxWidth = maxWidth, maxHeight = maxHeight),
         ) {
             content(dismiss)
         }

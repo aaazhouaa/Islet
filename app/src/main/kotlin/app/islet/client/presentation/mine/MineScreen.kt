@@ -59,7 +59,7 @@ private fun MinePage(
         val settingsIconBottom = statusBarTop + TopAppBarDefaults.CollapsedHeight -
             (TopAppBarDefaults.CollapsedHeight - teakTopBarActionSize()) / 2
         val contentTop = settingsIconBottom + 20.dp
-        // 避让放进可滚动内容，视口本身铺满窗口，才能滚入状态栏下的渐进模糊层。
+        // 避让放进可滚动内容，视口本身铺满窗口，才能滚入状态栏下的渐变层。
         LazyColumn(Modifier.fillMaxSize(), state = listState,
             contentPadding = if (wide) PaddingValues(start = 22.dp, top = contentTop, end = 22.dp, bottom = 110.dp)
                 else PaddingValues(top = contentTop, bottom = 110.dp),

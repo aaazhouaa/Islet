@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import app.islet.client.core.domain.SearchFilterState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,8 +15,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import app.islet.client.data.SearchUser
 import app.islet.client.data.VideoItem
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.teakBackdropRecording
 import kotlin.math.roundToInt
 
 @Composable
@@ -47,16 +44,9 @@ internal fun SearchResults(
         label = "searchTabsAway",
     )
     Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .teakBackdropRecording(presentation.backdrop),
-        ) {
-            SearchResultPager(presentation, content, onOpenVideo, onOpenUser, onLoadMore, onLoadMoreUsers)
-        }
+        SearchResultPager(presentation, content, onOpenVideo, onOpenUser, onLoadMore, onLoadMoreUsers)
 
         // Tab / 筛选按钮固定不动，只跟随页面本身的滚动，不再随列表上移。
-        CompositionLocalProvider(LocalTeakBackdrop provides presentation.backdrop) {
             val header: @Composable (Modifier) -> Unit = { extra ->
                 ResultsTabHeader(
                     tab = tab,
@@ -82,7 +72,6 @@ internal fun SearchResults(
                 onFiltersChange = onFiltersChange,
                 onApplyFilters = onApplyFilters,
             )
-        }
     }
 }
 
@@ -101,7 +90,7 @@ private fun SearchResultsChrome(
     onFiltersChange: (SearchFilterState) -> Unit,
     onApplyFilters: (SearchFilterState) -> Unit,
 ) {
-    // 独立窗口承载 segment：位置不变，但不在 layerBackdrop 的录制树里。
+    // 独立窗口承载 segment：位置不变，弹层不会被列表内容遮挡。
     // Popup 本身从顶栏下沿开始，而不是盖住整条顶栏：Popup 窗口会吞掉范围内所有触摸，
     // 若从 y=0 开始，结果页上方的返回键和搜索框就点不动了。
     val density = androidx.compose.ui.platform.LocalDensity.current

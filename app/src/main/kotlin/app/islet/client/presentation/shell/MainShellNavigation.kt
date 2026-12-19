@@ -16,7 +16,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
     val tabItems = shell.navigation.items
     val appScope = shell.navigation.scope
     val selected = tabPagerState.currentPage
-    val wideNavigation = shell.backdrops.wideNavigation
+    val wideNavigation = shell.layout.wideNavigation
     val haptics = rememberTeakHaptics()
     val onBarItem: (TeakFloatingTabItem) -> Unit = { item ->
         haptics.tap()

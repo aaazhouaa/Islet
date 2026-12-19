@@ -49,7 +49,7 @@ private fun RelationPageContent(controller: RelationFeedStateHolder, order: Rela
         ),
         slots = ActivityPageSlots(
             topBarActions = {
-            TeakTopGlassButton(onClick = { scope.launch { controller.fetch(reset = true) } }) {
+            TeakTopOverlayButton(onClick = { scope.launch { controller.fetch(reset = true) } }) {
                 Icon(MiuixIcons.Refresh, contentDescription = "刷新$title", tint = MiuixTheme.colorScheme.onBackground,
                     modifier = Modifier.size(20.dp))
             }

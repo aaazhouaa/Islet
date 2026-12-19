@@ -21,11 +21,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import app.islet.client.feature.settings.presentation.SettingsBindings
-import com.aritxonly.teak.common.chrome.teakClassicBarGlass
-import com.aritxonly.teak.common.chrome.teakGlassGlyphColor
+import com.aritxonly.teak.common.chrome.teakClassicBarSurface
+import com.aritxonly.teak.common.chrome.teakPageChromeGlyphColor
 import com.aritxonly.teak.common.icons.AppGlyph
 import com.aritxonly.teak.common.icons.LucideIcons
-import com.aritxonly.teak.common.material.TeakGlassIconButton
+import com.aritxonly.teak.common.material.TeakIconButton
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -46,7 +46,7 @@ fun BoxScope.ScrollTopButton(settings: SettingsBindings, bottomObstruction: andr
         page != null &&
         settings.isScrollTopPageEnabled(page)
     val shown = enabled && action != null && ScrollTopBus.scrolled
-    val glyphColor = teakGlassGlyphColor()
+    val glyphColor = teakPageChromeGlyphColor()
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     val start = settings.scrollTopSide == 0
     val navigationBottom = rememberNavigationBarBottom()
@@ -66,11 +66,11 @@ fun BoxScope.ScrollTopButton(settings: SettingsBindings, bottomObstruction: andr
     ) {
         Box(Modifier.size(40.dp)) {
             if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) {
-                // 经典样式顶栏按钮都只留图标；回到顶部是全站唯一的玻璃圆钮，这里补上底。
+                // 经典样式顶栏按钮都只留图标；回到顶部是全站唯一的圆钮，这里补上底。
                 Box(
                     Modifier.matchParentSize()
                         .clip(androidx.compose.foundation.shape.CircleShape)
-                        .teakClassicBarGlass(),
+                        .teakClassicBarSurface(),
                 )
                 Box(
                     Modifier.matchParentSize()
@@ -78,7 +78,7 @@ fun BoxScope.ScrollTopButton(settings: SettingsBindings, bottomObstruction: andr
                         .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f)),
                 )
             }
-            TeakGlassIconButton(
+            TeakIconButton(
                 onClick = { action?.invoke() },
                 modifier = Modifier.size(40.dp),
             ) {

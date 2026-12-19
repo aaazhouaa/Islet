@@ -24,19 +24,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
-import com.aritxonly.teak.common.material.TeakGlassIconButton
-import com.aritxonly.teak.common.material.TeakGlassRecipes
+import com.aritxonly.teak.common.material.TeakIconButton
 
-/** 顶部玻璃按钮共享的“是否已露出玻璃底”状态。 */
+/** 顶部按钮共享的“是否已露出平面底”状态。 */
 internal val LocalTeakTopOverlayRevealed = compositionLocalOf { true }
 
 /**
  * 页面顶部 overlay 的统一布局。
  *
  * 左边默认是返回键，也可以放别的引导内容；右边放操作按钮；中间可放标题/筛选。
- * 所有内容都在 backdrop 采集层之外，玻璃按钮可以安全采样页面背景。
+ * 所有内容都在页面内容之外，按钮直接画平面底，不采样页面背景。
  */
 @Composable
 fun TeakTopOverlay(
@@ -74,7 +71,7 @@ fun TeakTopOverlay(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (onBack != null) {
-                    TeakGlassBackButton(
+                    TeakBackButton(
                         onClick = onBack,
                         revealed = revealed,
                         light = light,
@@ -98,20 +95,16 @@ fun TeakTopOverlay(
 }
 
 /**
- * 顶部通用玻璃圆钮：与返回键同一套 300ms 渐显。
+ * 顶部通用圆钮：与返回键同一套 300ms 渐显。
  * 必须放在 [TeakTopOverlay] 的 leading/trailing 里使用。
  */
 @Composable
-fun TeakTopGlassButton(
+fun TeakTopOverlayButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val revealed = LocalTeakTopOverlayRevealed.current
-    val advancedMaterial = LocalTeakMaterialSpec.current
-    val recipe = remember(advancedMaterial) {
-        TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
-    }
     val fallbackReveal = rememberManualProgress(if (revealed) 1f else 0f, 300f)
     val hostedAlpha = if (LocalProgressiveTopBarMaterialHosted.current) {
         LocalTopBarButtonMaterialProgress.current
@@ -136,13 +129,10 @@ fun TeakTopGlassButton(
                     .clickable(interactionSource = null, indication = null, onClick = onClick),
             )
         } else if (revealVisible) {
-            TeakGlassIconButton(
+            TeakIconButton(
                 onClick = onClick,
                 size = buttonSize,
-                recipe = recipe,
-                backdrop = LocalTeakBackdrop.current,
-                materialAlpha = if (hostedAlpha == null) fallbackReveal else 1f,
-                materialAlphaProvider = hostedAlpha?.let { state -> { state.value } },
+                alphaProvider = hostedAlpha?.let { state -> { state.value } } ?: { fallbackReveal },
             ) {}
         } else {
             Box(

@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 import app.islet.client.ui.syncSystemBarIcons
 
 /**
- * 动态详情：设置页同款外壳（大标题 / 折叠小标题 / 顶部渐进式模糊 / 玻璃返回键），
+ * 动态详情：设置页同款外壳（大标题 / 折叠小标题 / 顶部渐进式模糊 / 返回键），
  * 正文是动态卡片，下面是和视频评论区完全同源的评论列表；底部复用视频评论页的回复栏。
  */
 class FeedDetailActivity : IsletActivity() {

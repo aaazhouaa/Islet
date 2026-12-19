@@ -11,7 +11,10 @@ internal class MainShellUiStateHolder {
     // 首页顶部分段：0 推荐 / 1 直播 / 2 番剧 / 3 热门 / 4 影视。
     // 放在 shell 而不是 feature:home，是因为顶栏（shell chrome）和页面内容（pager）分属两层，
     // 中间隔了一次组合，没有共同的父级可以提升状态。
-    var homeSection by mutableIntStateOf(0)
+    val homeSectionState = mutableIntStateOf(0)
+    var homeSection: Int
+        get() = homeSectionState.intValue
+        set(value) { homeSectionState.intValue = value }
     /** 首页内部分页的连续位置（0.0 推荐，1.0 直播，2.0 番剧）；顶栏指示器跟手指走。 */
     val homeSectionPosition = mutableFloatStateOf(0f)
     // 动态页顶部分类：shell 顶栏和 pager 内容同样分属两层，状态放这里。
@@ -50,11 +53,10 @@ internal data class MainShellFeeds(
     val dynamic: app.islet.client.feature.feed.presentation.FeedState,
     val unreadMessageCount: Int,
 )
-internal data class MainShellBackdrops(
-    val main: top.yukonga.miuix.kmp.blur.LayerBackdrop,
+internal data class MainShellLayout(
     val wideNavigation: Boolean,
 )
 internal data class MainShellState(
     val ui: MainShellUiStateHolder, val navigation: MainShellNavigation, val chrome: MainShellChrome,
-    val feeds: MainShellFeeds, val backdrops: MainShellBackdrops,
+    val feeds: MainShellFeeds, val layout: MainShellLayout,
 )

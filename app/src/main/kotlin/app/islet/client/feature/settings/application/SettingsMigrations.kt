@@ -73,17 +73,6 @@ internal fun migrateSettings0(prefs: SettingsPreferences) {
         }
     }
 
-internal fun migrateSettings1(prefs: SettingsPreferences) {
-        // 历史版本曾在这里强制把 blur 置为 true；高级材质现在默认关闭，
-        // 所以只清掉崩溃保护标记，不再改写用户的开关值（没存过就走新默认值）。
-        if (!prefs.getBoolean("blur_cpu_v1", false)) {
-            prefs.edit()
-                .putBoolean("blur_pending", false)
-                .putBoolean("blur_cpu_v1", true)
-                .apply()
-        }
-    }
-
 /** 空降助手从布尔开关升级为三档下拉：老用户的开关值只映射到「关闭 / 提示」，不擅自开启自动跳过。 */
 internal fun migrateSettings2(prefs: SettingsPreferences) {
         // 只有真存过旧布尔键的用户才需要映射；新装用户不写任何值，走默认的「自动跳过」。

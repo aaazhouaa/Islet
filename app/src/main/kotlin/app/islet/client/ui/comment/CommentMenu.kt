@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 /**
  * 评论长按 / 行尾省略号的操作菜单。
  *
- * 和首页视频卡片、收藏页共用 Activity 根部的玻璃形变菜单：省略号从图标展开，
+ * 和首页视频卡片、收藏页共用 Activity 根部的形变菜单：省略号从图标展开，
  * 长按从手指位置展开。这里只保存当前目标与菜单项。
  */
 internal class CommentMenuStateHolder(

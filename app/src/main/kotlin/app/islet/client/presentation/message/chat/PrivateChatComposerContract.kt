@@ -7,7 +7,3 @@ internal class PrivateChatComposerActions(
     val onDraftChange: (String) -> Unit, val onToggleEmoji: () -> Unit, val onPickEmoji: (String) -> Unit,
     val onPickImage: () -> Unit, val onClearImage: () -> Unit, val onSend: () -> Unit,
 )
-internal data class PrivateChatComposerMaterial(
-    val recipe: com.aritxonly.teak.common.material.GlassMaterialRecipe,
-    val backdrop: top.yukonga.miuix.kmp.blur.Backdrop?,
-)

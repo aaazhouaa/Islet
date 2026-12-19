@@ -12,7 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.islet.client.core.common.AppError
-import com.aritxonly.teak.common.chrome.TeakGlass
+import com.aritxonly.teak.common.chrome.TeakPageChromeButton
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -43,7 +43,7 @@ internal fun DiscoverErrorState(message: String, onRetry: () -> Unit) {
     ) {
         Text(message, color = MiuixTheme.colorScheme.onBackgroundVariant, fontSize = 14.sp)
         Spacer(Modifier.height(10.dp))
-        TeakGlass(modifier = Modifier.height(34.dp), shape = Capsule(), onClick = onRetry) {
+        TeakPageChromeButton(modifier = Modifier.height(34.dp), shape = Capsule(), onClick = onRetry) {
             Text(
                 text = "重试",
                 color = MiuixTheme.colorScheme.primary,

@@ -1,5 +1,5 @@
 package app.islet.client.ui
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import com.aritxonly.teak.common.modal.TeakPopupItem
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,7 +17,7 @@ internal fun MessageFeedSheet(
 ) {
     val target = menu.selected
     val enabled = target != null && !snapshot.busy && snapshot.loadingByTab[target.first] != true
-    TeakGlassMenu(
+    TeakAnchorMenu(
         visible = menu.showMenu && target != null,
         onDismiss = { menu.showMenu = false; menu.selected = null },
         anchorInWindow = menu.anchor,
@@ -25,7 +25,7 @@ internal fun MessageFeedSheet(
     ) {
         // 点赞接口支持通知开关，回复和系统通知只有删除能力。
         if (kind == MessageFeedKind.Like && target != null) {
-            GlassPopupItem(
+            TeakPopupItem(
                 text = if (target.second.noticeState == 0) "不再通知" else "接收通知",
                 enabled = enabled,
                 onClick = {
@@ -34,7 +34,7 @@ internal fun MessageFeedSheet(
                 },
             )
         }
-        GlassPopupItem(text = "删除", enabled = enabled, onClick = {
+        TeakPopupItem(text = "删除", enabled = enabled, onClick = {
             menu.showMenu = false
             menu.confirmDelete = true
         })

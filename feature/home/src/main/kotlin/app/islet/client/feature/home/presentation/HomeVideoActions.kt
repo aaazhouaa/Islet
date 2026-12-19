@@ -22,13 +22,13 @@ import app.islet.client.core.model.video.VideoItem
 import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
 import com.aritxonly.teak.common.navigation.TeakMorphMenuState
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import com.aritxonly.teak.common.modal.TeakPopupItem
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.Text
 
 /**
- * 省略号 / 长按共用的形变菜单宿主。挂在主壳玻璃采样树之外（MainHomeChrome），
- * 否则玻璃会采样到包含自己的那一帧，RenderThread 递归直接闪退。
+ * 省略号 / 长按共用的形变菜单宿主。挂在主壳页面内容层之外（MainHomeChrome），
+ * 避免菜单层被页面内容裁剪。
  */
 @Composable
 fun HomeVideoMorphHost(state: HomeFeedState, onMessage: (String) -> Unit) {
@@ -100,7 +100,7 @@ private fun HomeVideoMenuContent(
     onMessage: (String) -> Unit,
 ) {
     // 首行 BV 号：点一下复制；第二行是发布日期，只读。
-    GlassPopupItem(
+    TeakPopupItem(
         text = video?.bvid.orEmpty(),
         enabled = video != null,
         onClick = {
@@ -114,19 +114,19 @@ private fun HomeVideoMenuContent(
         },
     )
     // 作为正常菜单项出现，不是夹在中间的小字。
-    GlassPopupItem(
+    TeakPopupItem(
         text = "添加至稍后再看",
         enabled = !busy,
         onClick = { perform(HomeVideoAction.WatchLater) },
     )
-    GlassPopupItem(
+    TeakPopupItem(
         text = "不感兴趣",
         enabled = !busy,
         // 和「拉黑」一样用警示红：这是会减少推荐的负反馈动作。
         contentColor = Color(0xFFE5484D),
         onClick = { perform(HomeVideoAction.HideVideo) },
     )
-    GlassPopupItem(
+    TeakPopupItem(
         text = "拉黑 ${video?.ownerName.orEmpty()}",
         enabled = !busy && (video?.ownerMid ?: 0L) > 0,
         contentColor = Color(0xFFE5484D),

@@ -17,7 +17,7 @@ import kotlinx.coroutines.coroutineScope
 
 /**
  * 首页「直播」段的状态：关注直播 + 分区 + 分区直播流。
- * 与推荐页一样由 shell 的 TrackTeakPageScroll 接管 gridState（顶栏模糊/玻璃），
+ * 与推荐页一样由 shell 的 TrackTeakPageScroll 接管 gridState（顶栏渐变），
  * 下拉刷新状态供 App 层小电视读取。
  *
  * 翻页和首页一样走同一个接口：推荐 tab 用 `/index/feed` 的下一页（PiliPlus 同款），

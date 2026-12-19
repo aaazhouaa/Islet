@@ -94,7 +94,7 @@ internal fun PhotoViewerOverlay(
 
     val images = request.images
     // 退场也要继续录图片层：否则一关菜单就停掉 viewerBackdrop，
-    // 玻璃面板会在回弹动画第一帧直接变成透明/纯色，看起来像"面板瞬间没了"。
+    // 面板会在回弹动画第一帧直接变成透明/纯色，看起来像"面板瞬间没了"。
     val dismissMenu: () -> Unit = {
         menuState.close()
         scope.launch {
@@ -117,7 +117,7 @@ internal fun PhotoViewerOverlay(
 
 private val PhotoDangerRed = Color(0xFFE5484D)
 
-/** 长按图片弹出的菜单：和视频卡片同一套玻璃形变动画，从手指位置展开。 */
+/** 长按图片弹出的菜单：和视频卡片同一套形变动画，从手指位置展开。 */
 @Composable
 private fun PhotoImageMenu(
     visible: Boolean,
@@ -145,7 +145,7 @@ private fun PhotoImageMenu(
         }
     }
     if (!mounted) return
-    // 图片查看器本身是铺满窗口的录制层，玻璃菜单必须放进独立窗口，
+    // 图片查看器本身是铺满窗口的录制层，弹层必须放进独立窗口，
     // 否则形变面板会被自己的 Backdrop 采样，出现 RenderNode 递归。
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
@@ -180,21 +180,21 @@ private fun PhotoImageMenu(
                 maxWidth = 216.dp,
                 maxHeight = 420.dp,
             ) { close ->
-                top.yukonga.miuix.kmp.glass.GlassPopupItem(
+                com.aritxonly.teak.common.modal.TeakPopupItem(
                     text = "保存该图片",
                     onClick = {
                         close { onSaveCurrent() }
                         onDismiss()
                     },
                 )
-                top.yukonga.miuix.kmp.glass.GlassPopupItem(
+                com.aritxonly.teak.common.modal.TeakPopupItem(
                     text = "保存全部图片",
                     onClick = {
                         close { onSaveAll() }
                         onDismiss()
                     },
                 )
-                top.yukonga.miuix.kmp.glass.GlassPopupItem(
+                com.aritxonly.teak.common.modal.TeakPopupItem(
                     text = "举报",
                     contentColor = PhotoDangerRed,
                     onClick = {
@@ -260,7 +260,7 @@ private fun PhotoViewerRotateButton(onClick: () -> Unit) {
 
 /**
  * 顶部关闭键：沿用页面返回键的尺寸规范（Miuix 图标，图标占按钮 55.2%），
- * 只是这里背后是黑底，不需要玻璃底，所以直接用白色图标。
+ * 只是这里背后是黑底，不需要平面底，所以直接用白色图标。
  */
 @Composable
 private fun PhotoViewerTopBar(onDismiss: () -> Unit) {

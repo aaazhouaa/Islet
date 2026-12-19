@@ -13,34 +13,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
-import com.aritxonly.teak.common.material.TeakGlassIconButton
-import com.aritxonly.teak.common.material.TeakGlassRecipes
+import com.aritxonly.teak.common.material.TeakIconButton
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
- * 页面级返回键：progress = 0 时只有箭头（无背景），滚出顶部后逐渐露出玻璃底。
+ * 页面级返回键：progress = 0 时只有箭头（无背景），滚出顶部后逐渐露出平面圆底。
  *
- * 按钮组件为 Teak 新写；玻璃背景和 recipe 直接复用 HyperPiliPlus 的玻璃材质实现。
- * 来源记录见 docs/PROVENANCE.md。
- *
- * `revealed` 为 true 时与底栏、顶栏使用同一套 recipe / 同一块 backdrop；
- * [light] = true 用于视频 / 评论页（背后是 SurfaceView，采不到画面），固定白色箭头。
- *
- * 必须由采集层之外的覆盖层绘制，否则 backdrop 会与当前页面形成 RenderNode 自引用。
+ * `revealed` 为 true 时按顶栏滚动进度淡入；[light] = true 用于视频 / 评论页
+ * （背后是 SurfaceView，固定白色箭头）。
  */
 @Composable
-fun TeakGlassBackButton(
+fun TeakBackButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = if (isCompactPortraitTopBar()) TeakChromeDefaults.CompactBackButtonSize else TeakChromeDefaults.BackButtonSize,
@@ -50,12 +38,9 @@ fun TeakGlassBackButton(
     glyphColor: Color? = null,
     flatBackgroundAlpha: Float = 0f,
 ) {
-    val advancedMaterial = LocalTeakMaterialSpec.current
-    val recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
-    val glyph = glyphColor ?: if (light) Color.White else teakGlassGlyphColor()
+    val glyph = glyphColor ?: if (light) Color.White else teakPageChromeGlyphColor()
     // 固定速率淡入/淡出（300ms），与页面滚动速度无关。
     val fallbackReveal = rememberManualProgress(if (revealed) 1f else 0f, 300f)
-    // 经典顶栏常驻，返回键也常驻平面圆底，不随滚动淡入。
     // 顶栏宿主内：alpha 只在绘制阶段读取，避免滚动渐显每帧重组。
     val hostedAlpha = if (LocalProgressiveTopBarMaterialHosted.current) {
         LocalTopBarButtonMaterialProgress.current
@@ -72,24 +57,18 @@ fun TeakGlassBackButton(
     Box(modifier = modifier.size(size)) {
         val classic = com.aritxonly.teak.common.theme.TeakUiStyle.isClassic
         if (classic) {
-            // 经典顶栏：返回键只保留图标，不加任何圆底。
             Box(
                 modifier = Modifier
                     .matchParentSize()
                     .clickable(interactionSource = null, indication = null, onClick = onClick),
             )
         } else if (revealVisible) {
-            TeakGlassIconButton(
+            TeakIconButton(
                 onClick = onClick,
                 size = size,
-                recipe = recipe,
-                backdrop = LocalTeakBackdrop.current,
-                materialAlpha = if (hostedAlpha == null) fallbackReveal else 1f,
-                materialAlphaProvider = hostedAlpha?.let { state -> { state.value } },
-                flatBackgroundAlpha = flatBackgroundAlpha,
+                alphaProvider = hostedAlpha?.let { state -> { state.value } } ?: { fallbackReveal },
             ) {}
         }
-        // 统一使用 Miuix 的 ChevronBackward 图标，替代原来手画的折线。
         Icon(
             imageVector = MiuixIcons.ChevronBackward,
             contentDescription = "返回",
@@ -103,8 +82,11 @@ fun TeakGlassBackButton(
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .background(top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer.copy(alpha = flatBackgroundAlpha.coerceIn(0f, 1f)), androidx.compose.foundation.shape.CircleShape)
-                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(
+                        MiuixTheme.colorScheme.surfaceContainer.copy(alpha = flatBackgroundAlpha.coerceIn(0f, 1f)),
+                        CircleShape,
+                    )
+                    .clip(CircleShape)
                     .clickable(interactionSource = null, indication = null, onClick = onClick),
             )
         }

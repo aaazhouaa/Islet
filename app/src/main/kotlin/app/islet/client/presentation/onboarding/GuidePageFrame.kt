@@ -10,9 +10,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.teakBackdropRecording
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 引导页骨架；首次启动只剩提醒页且不能返回，所以不再挂顶栏返回按钮。 */
@@ -21,21 +18,14 @@ internal fun GuidePageFrame(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
-    val backdrop = rememberLayerBackdrop {
-        drawRect(colors.background)
-        drawContent()
-    }
-    CompositionLocalProvider(LocalTeakBackdrop provides backdrop) {
-        Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .teakBackdropRecording(backdrop)
-                    .statusBarsPadding()
-                    .padding(top = 56.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                content = content,
-            )
-        }
+    Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(top = 56.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = content,
+        )
     }
 }

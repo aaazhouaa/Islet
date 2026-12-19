@@ -24,9 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.material.TeakGlassRecipes
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 
 
 val HomeTopBarHeight: Dp = 64.dp
@@ -73,15 +70,12 @@ internal fun HomeTopBar(content: HomeTopBarContent, search: HomeTopBarSearch, ac
     val density = androidx.compose.ui.platform.LocalDensity.current
     val wide = with(density) { windowSize.width.toDp() >= 600.dp }
     val searchWidth = with(density) { (windowSize.width.toDp() * 0.45f).coerceIn(280.dp, 480.dp) }
-    val advancedMaterial = LocalTeakMaterialSpec.current
-    val recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
-    val backdrop = LocalTeakBackdrop.current
     val searchInteraction = remember { MutableInteractionSource() }
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     val classic = com.aritxonly.teak.common.theme.TeakUiStyle.isClassic
-    val material = remember(wide, searchWidth, recipe, backdrop, searchInteraction, classic) {
-        HomeTopBarMaterial(wide, searchWidth, recipe, backdrop, searchInteraction, classic)
+    val material = remember(wide, searchWidth, searchInteraction, classic) {
+        HomeTopBarMaterial(wide, searchWidth, searchInteraction, classic)
     }
     // 搜索展开时让出高度：结果页从顶栏下沿开始，不会被分段条盖住。
     val visibleTabs = tabs.takeUnless { search.active }
@@ -133,7 +127,7 @@ private fun HomeTopBarOfficialRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) {
-            // 玻璃分段控件本身不会均分，项宽要按可用宽度除出来；
+            // 分段控件本身不会均分，项宽要按可用宽度除出来；
             // 胶囊内部留 4dp×2 padding，所以先减掉再分，否则整栏会溢出。
             val itemWidth = ((maxWidth - 8.dp) / tabs.options.size.coerceAtLeast(1))
                 .coerceAtLeast(1.dp)

@@ -12,40 +12,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.icons.AppGlyph
 import com.aritxonly.teak.common.icons.LucideIcons
-import com.aritxonly.teak.common.material.TeakGlassIconButton
-import com.aritxonly.teak.common.material.TeakGlassSurface
-import com.aritxonly.teak.common.material.teakGlassControlShadow
+import com.aritxonly.teak.common.material.TeakIconButton
+import com.aritxonly.teak.common.material.TeakPanel
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import com.aritxonly.teak.common.material.teakControlShadow
 
 /**
  * 私信输入栏：直接复用视频页评论输入框的同一套结构
- * （玻璃胶囊 + 外阴影 + 46..160dp 高度 + 文字/操作行叠放）。
+ * （胶囊 + 外阴影 + 46..160dp 高度 + 文字/操作行叠放）。
  */
 @Composable
 internal fun PrivateChatComposerRow(
-    content: PrivateChatComposerContent, actions: PrivateChatComposerActions, material: PrivateChatComposerMaterial,
+    content: PrivateChatComposerContent, actions: PrivateChatComposerActions,
 ) {
     val onToggleEmoji = actions.onToggleEmoji
-    val recipe = material.recipe
-    val backdrop = material.backdrop
     val classic = com.aritxonly.teak.common.theme.TeakUiStyle.isClassic
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier.weight(1f).then(
-                if (classic) Modifier else Modifier.teakGlassControlShadow(Capsule()),
+                if (classic) Modifier else Modifier.teakControlShadow(Capsule()),
             ),
         ) {
-            TeakGlassSurface(
+            TeakPanel(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp, max = 160.dp),
                 shape = Capsule(),
-                recipe = recipe,
-                backdrop = backdrop,
-                flatBackgroundColor = if (classic) {
-                    MiuixTheme.colorScheme.surfaceContainerHigh
-                } else {
-                    null
-                },
+                color = if (classic) MiuixTheme.colorScheme.surfaceContainerHigh else null,
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Box(Modifier.fillMaxWidth()) {
@@ -55,11 +47,9 @@ internal fun PrivateChatComposerRow(
             }
         }
         Spacer(Modifier.width(8.dp))
-        TeakGlassIconButton(
+        TeakIconButton(
             onClick = onToggleEmoji,
             size = 46.dp,
-            recipe = recipe,
-            backdrop = backdrop,
         ) {
             AppGlyph(LucideIcons.FaceGrinning, size = 19.dp, tint = MiuixTheme.colorScheme.onBackgroundVariant)
         }

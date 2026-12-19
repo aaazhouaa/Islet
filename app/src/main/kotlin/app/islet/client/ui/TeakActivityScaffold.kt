@@ -24,7 +24,7 @@ import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teak.common.theme.TeakTheme
 
 /**
- * 独立 Activity 的统一外壳：主题 + 玻璃页面 chrome（顶栏 / 返回键 / backdrop）。
+ * 独立 Activity 的统一外壳：主题 + 页面 chrome（顶栏 / 返回键）。
  *
  * 页面 chrome 本体已抽到 `TeakUI` 的 [TeakPageScaffold]，
  * 这里只负责把 App 的主题、色板和字号注入进去。
@@ -89,7 +89,7 @@ internal fun TeakActivityScaffold(
             },
             menuOverlay = {
                 menuOverlay()
-                // 全局形变菜单宿主放在页面骨架里：能拿到当前页 Backdrop（玻璃材质），
+                // 全局形变菜单宿主放在页面骨架里：能拿到当前页 Backdrop（平面材质），
                 // 又在录制层之外，不会让页面采样到自己。
                 com.aritxonly.teak.common.navigation.LocalTeakMorphMenu.current?.let {
                     com.aritxonly.teak.common.navigation.TeakMorphMenuOverlay(it)
@@ -173,8 +173,6 @@ fun TeakBareTheme(
         lightColors = lightColors,
         darkColors = darkColors,
         materialColors = materialColors,
-        blurEnabled = settings.blurEnabled,
-        refractionEnabled = settings.refractionEnabled,
         fontScale = settings.fontScale,
         hapticsEnabled = settings.vibrationEnabled,
     ) {

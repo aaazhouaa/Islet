@@ -81,7 +81,7 @@ internal fun MessageFeedList(
                     TeakPagerTabs(
                         options = tabs, selected = if (ui.tab == 2) 1 else 0,
                         onSelect = { ui.tab = if (it == 1) 2 else 0 },
-                        itemWidth = 96.dp, backdrop = null, plain = false,
+                        itemWidth = 96.dp, plain = false,
                     )
                 }
             }

@@ -44,8 +44,6 @@ internal fun SpaceCompactProfile(
                     selected = ui.selectedTab,
                     onSelect = actions.onSelectTab,
                     position = pagePosition,
-                    // 这一份在页面内容里（会被录进页面 backdrop），不能再采样它
-                    backdrop = null,
                 )
             }
         }

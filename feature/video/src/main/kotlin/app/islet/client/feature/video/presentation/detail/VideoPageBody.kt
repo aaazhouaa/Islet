@@ -13,15 +13,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import app.islet.client.core.model.video.VideoDetail
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 @Composable
 fun VideoPageBody(
     layout: VideoActivityLayout, ui: VideoActivityPageStateHolder, commentsVisible: Boolean, playerBottomPx: () -> Float,
     detail: @Composable () -> Unit, comments: @Composable (VideoDetail, () -> Unit) -> Unit,
-    /** Tab 玻璃专用：只录播放器以下的渐变与内容，不含视频层。 */
-    contentBackdrop: LayerBackdrop? = null,
 ) {
     // 小窗里只留画面：页面底色改成黑，否则进小窗那一帧 Surface 未就绪时会露白。
     val pageBackdrop = if (layout.pictureInPicture) androidx.compose.ui.graphics.Color.Black
@@ -30,14 +26,8 @@ fun VideoPageBody(
         detail()
         // 小窗只有画面：渐变、底片录制、评论都不参与测量。
         if (layout.pictureInPicture) return@Box
-        // 渐变和评论区一起录进这份底片：Tab 玻璃采样到的仍是同一张画面，
-        // 只是播放器纹理不再参与录制/合成。
-        val contentLayer = if (contentBackdrop != null) {
-            Modifier.fillMaxSize().layerBackdrop(contentBackdrop)
-        } else {
-            Modifier.fillMaxSize()
-        }
-        Box(modifier = contentLayer) {
+        // 渐变和评论区都在同一层画；小窗只有画面，渐变和评论不参与测量。
+        Box(modifier = Modifier.fillMaxSize()) {
             if (layout.splitPanes) VideoCommentTopFade(layout)
             VideoPageTopFade(layout, playerBottomPx)
             if (commentsVisible) VideoCommentBottomFade(layout)
@@ -105,7 +95,7 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoPageTopFade(layout:
     val paneLayout = layout.paneLayout
     val splitPanes = layout.splitPanes
     val playerTopInset = layout.playerTopInset
-    // 视频底边的白色渐变放进页面录制层，Tab 玻璃采样时会把它和下方内容
+    // 视频底边的白色渐变放进页面录制层，Tab 区域绘制时会把它和下方内容
     // 当成同一张底片一起模糊，避免 Tab 内外一亮一白。
     val fadeColor = LocalTeakContentColors.current.background
     if (!splitPanes) Box(

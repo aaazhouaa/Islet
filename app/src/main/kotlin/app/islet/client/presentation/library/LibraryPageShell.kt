@@ -34,7 +34,7 @@ internal data class LibrarySearchTransition(
  * 搜索层和首页底部搜索同一套「一镜到底」：底层内容弹簧上移 106dp、150ms
  * 模糊淡出，顶栏同步淡掉；搜索页 300ms 淡入并从下方弹上来，退出整套反向。
  * 搜索页画在 overlay 槽（顶栏之下），退场动画结束后才卸载，所以不会留下
- * 透明层挡住列表滑动，也不会影响顶栏的渐进模糊采样。
+ * 透明层挡住列表滑动，也不会影响顶栏的渐变采样。
  */
 @Composable
 internal fun LibraryPageShell(

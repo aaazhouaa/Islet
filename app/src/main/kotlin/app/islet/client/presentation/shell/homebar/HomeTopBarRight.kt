@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.material.TeakGlassIconButton
+import com.aritxonly.teak.common.material.TeakIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Messages
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -18,8 +18,6 @@ internal fun HomeTopBarRight(content: HomeTopBarContent, search: HomeTopBarSearc
     val searchActive = search.active
     val unreadCount = content.unreadCount
     val onOpenMessages = actions.onOpenMessages
-    val recipe = material.recipe
-    val backdrop = material.backdrop
     val classic = com.aritxonly.teak.common.theme.TeakUiStyle.isClassic
     // 主题色图标走色板 primary：深色下会自动应用 80% 不透明度。
     val messageTint = MiuixTheme.colorScheme.primary
@@ -38,9 +36,8 @@ internal fun HomeTopBarRight(content: HomeTopBarContent, search: HomeTopBarSearc
         }
     } else {
         UnreadBadgeHost(count = unreadCount) {
-            TeakGlassIconButton(
-                flatBackgroundAlpha = com.aritxonly.teak.common.material.TeakGlassDefaults.flatBackgroundAlpha(),
-                onClick = onOpenMessages, size = 40.dp, recipe = recipe, backdrop = backdrop,
+            TeakIconButton(
+                onClick = onOpenMessages, size = 40.dp,
             ) {
                 Icon(MiuixIcons.Messages, contentDescription = "消息", tint = messageTint,
                     modifier = Modifier.size(19.dp))

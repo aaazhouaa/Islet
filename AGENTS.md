@@ -192,7 +192,7 @@ infra:playback         ExoPlayer 适配、后台播放 Service、媒体通知、
 | 坑 | 说明 |
 |---|---|
 | Miuix 版本锁 | composite build 不能混 AGP 版本，升级 Miuix 要同时对齐 AGP / Kotlin / Compose |
-| 主界面限帧 | `MainActivity` 按设置把窗口钉在固定刷新率（默认 120Hz，可选 60/自适应；自适应 = 0）。底栏玻璃每帧要录整屏，**别删这段**，否则会掉帧 |
+| 主界面限帧 | `MainActivity` 按设置把窗口钉在固定刷新率（默认 120Hz，可选 60/自适应；自适应 = 0）。改底栏/列表时不要把这套限帧逻辑删掉 |
 | `BUILD_STAMP` | 每次构建都变，导致 `versionName` 变化。是特性，不是 bug |
 | debug 包名 | 自动加 `.debug` 后缀（`app.islet.client` → `app.islet.client.debug`）；`-Ppkg=` 会覆盖并**取消**该后缀 |
 | `minSdk 33` | 不要加降级兼容代码；也不要用 34+ 才有的 API 而不做版本判断 |
@@ -201,7 +201,6 @@ infra:playback         ExoPlayer 适配、后台播放 Service、媒体通知、
 | 大量 `remember` 状态 | 屏幕旋转/进程回收会丢；现有 `*Memory` 单例是补丁。新代码不要再加这种补丁 |
 | `AppGraph.pendingXxx` | 隐式传参，少写一行就打开空白页。新代码禁止使用 |
 | R8 fullMode | `android.enableR8.fullMode=true`；反射/序列化相关改动要在 release 构建下验证 |
-| 浮层玻璃自采样 | 画在播放器/录制层之上的浮层（如全屏评论面板）若继续读 Activity 根部的 `LayerBackdrop`，`RenderNode` 会形成「底片里包含采样方」的自引用，`prepareTreeImpl` 递归到栈溢出直接 SIGSEGV。当前解法是面板内 `LocalTeakBackdrop provides null`（玻璃退化为平面底）；更好的解法是把浮层挂到 `layerBackdrop` 录制层之外 |
 | 画中画期间不要排除主任务 | `AppTask.setExcludeFromRecents(true)` 只给任务根 Intent 打 `FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS`，而 `RecentTasks#isInVisibleRange` 只保留「最近可见」的排除任务。如果把主任务也摘掉，小窗里主任务在桌面之下且全部页面已停止，切到别的 App 时 `trimInactiveRecentTasks()` 会把它裁掉，`ActivityTaskSupervisor#onRecentTaskRemoved` 随即 `removeTaskById` 销毁主任务，`Task#removeActivities` 里的 `clearPinnedTaskIfNeed()` 再把画中画根任务一起移除——小窗和 App 一起消失。只能排除画中画自己的任务（且带 `CATEGORY_LAUNCHER` 的主任务必须跳过）；主任务卡片本身是正常最近任务项 |
 | 小窗期间不要结束同任务其它页面 | 想让小窗任务进 pinned（从而不进最近任务）必须让任务里只剩视频页；把首页等页面结束后，展开小窗按返回时下面已无页面，只能新建 `MainActivity`（带开屏动画，tab/滚动与导航栈全丢），用户看到的就是「重启软件」。PiliPlus 能兼得是因为整个 App 只有一个 Activity；Islet 的多 Activity 结构下「无卡片」与「返回时界面保留」不能兼得，2026-12-19 的「小窗即应用」尝试已回退 |
 | 测试稀疏 | 不再成立：当前 260 个测试类（`infra` 70 / `core` 74 / `app` 65 / `feature` 21 / `danmaku-engine` 21 / `TeakUI` 12）。真正的风险变成**装机行为验收**：大量 P1–P4 任务只做了“局部验证”，见 `docs/REFACTOR_COMPLETION_AUDIT.md` |
@@ -233,7 +232,6 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | `docs/CHANGELOG_ARCH.md` | 架构检查点与验证结论归档（原 §10，按时间倒序） |
 | `docs/KOTLIN_SIZE_AUDIT.md` | Kotlin PSI完整尺寸基线、实际超标清单与严格任务 |
 | `docs/MIGRATION_TODO.md` | 可领取的迁移任务清单（编号、前置、验收） |
-| `docs/DEADLINER_GLASS_SYNC.md` | 玻璃材质与 Deadliner 的同步约定 |
 | `docs/HYPERPILI_DYNAMIC_ALIGNMENT.md` | 动态页与上游实现的对齐说明 |
 | `docs/HYPERPILI_MESSAGE_ALIGNMENT.md` | 消息页与上游实现的对齐说明 |
 | `TeakUI/docs/PAGE_CHROME_SPEC.md` | 页面骨架规范 |
@@ -303,3 +301,4 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 | 2026-12-19 | 站内链接路由扩容（动态/搜索/收藏夹/关系页/评论定位/裸 av）与专栏原生页 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 课程 PUGV 原生页：课时详情/播放/评论 type=33（M3） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 空间合集原生页与原生投票页（M6 + M5 投票） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-19 | 删除玻璃/高级材质管线与 Miuix 玻璃弹层；首页横滑改落页同步、interactive 接分段 pager | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

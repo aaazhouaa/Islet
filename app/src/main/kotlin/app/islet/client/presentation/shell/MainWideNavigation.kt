@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import app.islet.client.core.model.video.VideoItem
 import app.islet.client.feature.settings.presentation.SettingsBindings
 import app.islet.client.ui.BackgroundPlayDisc
-import com.aritxonly.teak.common.material.TeakGlassIconButton
+import com.aritxonly.teak.common.material.TeakIconButton
 import com.aritxonly.teak.common.navigation.TeakFloatingTabBar
 import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teak.common.navigation.TeakFloatingTabItem
@@ -49,7 +49,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
             // B 站布局宽屏不保留底部搜索键（搜索只走顶部搜索框），这个位置留给唱片；
             // 没有唱片播放时也保持空位，不再把搜索键塞回来。
             val searchAlpha = if (discReplacesSearch) 0f else 1f
-            TeakGlassIconButton(
+            TeakIconButton(
                 onClick = onSearch,
                 size = TeakFloatingTabBarDefaults.CurrentHeight,
                 modifier = Modifier.graphicsLayer { alpha = searchAlpha },

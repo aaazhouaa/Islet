@@ -11,21 +11,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.chrome.AdaptiveMiuixTopAppBar
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
-import com.aritxonly.teak.common.material.TeakGlassIconButton
-import com.aritxonly.teak.common.material.TeakGlassRecipes
+import com.aritxonly.teak.common.material.TeakIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Settings
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun MineTopAppBar(showSettings: Boolean, onSettings: () -> Unit) {
-    val material = LocalTeakMaterialSpec.current
-    val recipe = remember(material) { TeakGlassRecipes.floatingNavigation(material.fineTuning) }
     val haptics = rememberTeakHaptics()
     AdaptiveMiuixTopAppBar(title = "", largeTitle = "", color = Color.Transparent, actions = {
-        // 只由采样层外的 MainMineChrome 调用，避免玻璃回读包含自身的主壳背景。
+        // 只由页面内容层外的 MainMineChrome 调用，避免回读包含自身的主壳背景。
         if (showSettings) {
             if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) {
                 // 经典样式：顶栏只保留图标，不加圆底。
@@ -40,8 +35,7 @@ internal fun MineTopAppBar(showSettings: Boolean, onSettings: () -> Unit) {
                         modifier = Modifier.size(20.dp))
                 }
             } else {
-                TeakGlassIconButton(onClick = { haptics.tap(); onSettings() }, size = com.aritxonly.teak.common.chrome.teakTopBarActionSize(), recipe = recipe,
-                    backdrop = LocalTeakBackdrop.current, materialAlpha = 1f, materialAlphaProvider = null) {
+                TeakIconButton(onClick = { haptics.tap(); onSettings() }, size = com.aritxonly.teak.common.chrome.teakTopBarActionSize()) {
                     Icon(MiuixIcons.Settings, "设置", tint = MiuixTheme.colorScheme.onSurfaceContainer,
                         modifier = Modifier.size(20.dp))
                 }

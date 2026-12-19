@@ -12,7 +12,7 @@ import app.islet.client.ui.FeedTopBar
 import app.islet.client.ui.showToast
 
 /**
- * 动态页固定顶栏：只有「全部 / 视频 / 番剧」玻璃分段栏。
+ * 动态页固定顶栏：只有「全部 / 视频 / 番剧」平色分段栏。
  * 头像卡片已经放进动态列表里，不再固定在顶栏。
  *
  * 进入 UP 页后这条顶栏整条让位（淡出）：那一页的顶栏是头像行本身，
@@ -73,7 +73,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainFeedChrome(
         }
     }
 
-    // 动态卡片省略号/长按的形变菜单：和首页一样挂在玻璃采样树外，避免 RenderNode 自采样。
+    // 动态卡片省略号/长按的形变菜单：和首页一样挂在页面内容层外，避免 RenderNode 自采样。
     val menuContext = androidx.compose.ui.platform.LocalContext.current
     FeedCardMenuHost(AppGraph.dynamicFeedStateFor(shell.ui.dynamicTab)) {
         menuContext.showToast(it)

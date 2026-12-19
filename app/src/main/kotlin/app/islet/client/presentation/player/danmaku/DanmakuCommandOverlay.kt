@@ -16,7 +16,7 @@ import app.islet.client.feature.video.presentation.VideoInteractionActions
 /**
  * 视频互动：弹幕里的投票 / 评分 / 关注 / 跳转指令。
  *
- * 面板沿用「选中弹幕」那套黑色半透明玻璃（68% 黑 + 22% 白描边），不用系统 Card 的大色块；
+ * 面板沿用「选中弹幕」那套黑色半透明面板（68% 黑 + 22% 白描边），不用系统 Card 的大色块；
  * 面板最大占播放器面积的一半。
  *
  * 位置/提交细节在 [DanmakuCommandHost] 与 [DanmakuCommandSession]；这里只负责

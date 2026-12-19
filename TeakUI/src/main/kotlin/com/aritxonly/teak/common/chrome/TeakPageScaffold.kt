@@ -38,23 +38,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.TransformOrigin
+
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
-import top.yukonga.miuix.kmp.blur.BlendColorEntry
-import top.yukonga.miuix.kmp.blur.BlurDefaults
-import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import com.aritxonly.teak.common.material.teakBackdropRecording
-import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.blur.textureBlur
-import top.yukonga.miuix.kmp.material.GlassDefaults
-import top.yukonga.miuix.kmp.material.GlassShape
-import top.yukonga.miuix.kmp.glass.glassPanel
+import com.aritxonly.teak.common.theme.TeakUiStyle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 只有页面级 chrome 才会把大标题换成顶栏占位，引导页等内容页不受影响。 */
@@ -152,81 +142,30 @@ object TeakChromeDefaults {
     val RaisedBottomBarExtra: Dp = 16.dp
 }
 
-internal val TeakBarProgressiveBlur = ProgressiveBlur.Top.copy(
-    startFraction = TeakChromeDefaults.BarBlurStartFraction,
-    endFraction = TeakChromeDefaults.BarBlurEndFraction,
-    curve = TeakChromeDefaults.BarBlurCurve,
-)
+private const val ClassicBarBlurRadius = 16f
 
 /** 搜索页顶栏从下方抬进画面的距离：搜索结果面板本身就是从下往上，顶栏跟着同一条方向。 */
 private val SearchedChromeRise = 14.dp
 
-private const val ClassicBarBlurRadius = 16f
-
 /**
- * 顶栏渐变模糊：顶栏底部清晰 -> 顶部完全模糊，底部用页面底色染色，
- * 因此顶栏和内容之间没有明显接缝。
+ * 顶栏背景：页面底色染色 + 随进度淡出，不再采样或模糊页面内容。
  */
 @Composable
 fun Modifier.teakProgressiveBarBlur(
     color: Color = MiuixTheme.colorScheme.background,
     tintAlpha: Float = TeakChromeDefaults.BarTintAlpha,
-    blurRadius: Float = TeakChromeDefaults.BarBlurRadius,
-    /**
-     * 显式指定采样源：页面内自建的 backdrop（如动态 UP 页把它自己的列表录进去，
-     * 让悬浮头像栏能采样下面的卡片）必须从这里传进来。
-     * 不传时用页面外壳的 [LocalTeakBackdrop]，行为和原来一致。
-     */
-    backdropOverride: top.yukonga.miuix.kmp.blur.LayerBackdrop? = null,
     materialProgress: androidx.compose.runtime.State<Float>? = null,
 ): Modifier {
     if (LocalProgressiveTopBarMaterialHosted.current) return this
-    val backdrop = backdropOverride ?: LocalTeakBackdrop.current
-    val material = LocalTeakMaterialSpec.current
-    val blurColors = BlurDefaults.blurColors(
-        blendColors = listOf(BlendColorEntry(color = color.copy(alpha = tintAlpha))),
-    )
-    val layer = if (materialProgress == null) this else progressiveTopBarEdgeLayer(materialProgress)
-    return if (backdrop != null && material.textureBlurEnabled) {
-        layer.progressiveTextureBlur(
-            backdrop = backdrop,
-            shape = RectangleShape,
-            blurRadius = blurRadius,
-            gradient = TeakBarProgressiveBlur,
-            noiseCoefficient = 0f,
-            colors = blurColors,
-        )
-    } else {
-        layer.background(color, RectangleShape)
-    }
+    val layer = if (materialProgress == null) this
+        else graphicsLayer { alpha = materialProgress.value.coerceIn(0f, 1f) }
+    return layer.background(color.copy(alpha = tintAlpha.coerceIn(0f, 1f)), RectangleShape)
 }
 
-/**
- * 经典样式的顶栏底：用 Miuix 自带的玻璃材质整块模糊，不做渐变；
- * 关闭高级材质时退化为平面底色，也不再画分割线。
- */
+/** 经典样式顶栏底：平面底色，不再模糊。 */
 @Composable
-fun Modifier.teakClassicBarGlass(): Modifier {
-    val material = LocalTeakMaterialSpec.current
-    val backdrop = LocalTeakBackdrop.current
-    val colors = MiuixTheme.colorScheme
-    val tint = colors.surfaceContainer
-    val blurColors = BlurDefaults.blurColors(
-        blendColors = listOf(BlendColorEntry(color = tint.copy(alpha = 0.35f))),
-    )
-    return if (backdrop != null && material.enabled && material.blurEnabled) {
-        // Miuix 的整块纹理模糊：整个栏统一模糊，不做上下渐变。
-        textureBlur(
-            backdrop = backdrop,
-            shape = RectangleShape,
-            blurRadius = ClassicBarBlurRadius,
-            noiseCoefficient = 0f,
-            colors = blurColors,
-        )
-    } else {
-        background(tint)
-    }
-}
+fun Modifier.teakClassicBarSurface(): Modifier =
+    background(MiuixTheme.colorScheme.surfaceContainer)
 
 /**
  * 固定顶栏：渐变模糊背景 + 居中小标题。
@@ -263,13 +202,13 @@ fun TeakTopBar(
     ) {
         val classic = com.aritxonly.teak.common.theme.TeakUiStyle.isClassic
         if (classic) {
-            // 经典：顶栏常驻，整条用 Miuix 玻璃模糊（关闭高级材质时自动退化为平面）。
+            // 经典：顶栏常驻，整条用 Miuix 平面底色（关闭高级材质时自动退化为平面）。
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .teakClassicBarGlass(),
+                    .teakClassicBarSurface(),
             )
-            // 玻璃上再压一层半透明底色，保证标题和图标在内容滚过时仍然清晰。
+            // 底板上再压一层半透明底色，保证标题和图标在内容滚过时仍然清晰。
             Box(
                 modifier = Modifier
                     .matchParentSize()
@@ -356,8 +295,7 @@ fun TeakLargeTitle(
 }
 
 /**
- * 大标题本体：折叠淡出与折叠模糊都在各自的绘制层里读取，不随滚动重组，
- * 也不会被顶栏 backdrop 二次采样。
+ * 大标题本体：折叠淡出与折叠模糊都在各自的绘制层里读取，不随滚动重组。
  */
 @Composable
 private fun TeakLargeTitleBody(
@@ -471,12 +409,10 @@ private fun TeakLargeTitleForeground(
 
 /**
  * 通用页面外壳：主题外部注入，这里负责
- * 1. 建立玻璃 backdrop 采样层；
- * 2. 固定顶栏的渐变模糊与小标题；
- * 3. 左上角玻璃返回键；
- * 4. 独立的 overlay 层（可安全读取 backdrop 做真模糊）。
- *
- * [content] 在采集层内；[overlay] 与返回键在采集层外。
+ * 1. 页面底色与搜索转场底；
+ * 2. 固定顶栏的渐变与折叠小标题；
+ * 3. 左上角返回键；
+ * 4. 独立的 overlay 层。
  */
 @Composable
 fun TeakPageScaffold(
@@ -496,7 +432,7 @@ fun TeakPageScaffold(
     /** 顶栏三个图标的自定义颜色；null 时跟随主题。 */
     topBarGlyphColor: Color? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
-    /** 画在顶栏按钮之上的浮层，给需要盖住顶栏的玻璃菜单用。 */
+    /** 画在顶栏按钮之上的浮层，给需要盖住顶栏的弹层用。 */
     menuOverlay: @Composable BoxScope.() -> Unit = {},
     /** 最顶层全屏覆盖，画在顶栏之后；媒体库搜索等整页转场用。 */
     topOverlay: @Composable BoxScope.() -> Unit = {},
@@ -528,16 +464,10 @@ fun TeakPageScaffold(
     content: @Composable () -> Unit,
 ) {
     val wide = isWideFoldTopBar()
-    val backdrop = rememberLayerBackdrop {
-        drawRect(backgroundColor)
-        drawContent()
-    }
-    com.aritxonly.teak.common.modal.RegisterAdvancedMaterialModalBackdrop(backdrop)
     val largeTitleState = remember { TeakLargeTitleAnchorState() }
     val largeTitleTopInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() +
         TeakChromeDefaults.ContentTopPadding
     CompositionLocalProvider(
-        LocalTeakBackdrop provides backdrop,
         LocalTeakPageScrollState provides pageState,
         LocalTeakClassicChrome provides com.aritxonly.teak.common.theme.TeakUiStyle.isClassic,
         LocalTeakLargeTitleAnchor provides largeTitleState,
@@ -550,7 +480,6 @@ fun TeakPageScaffold(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .teakBackdropRecording(backdrop)
                     .teakSearchUnderlay(underlayProgress, underlayAlpha, underlayBlurProgress)
                     .then(if (underlayProgress > 0.001f) Modifier.blockTouches(true) else Modifier),
             ) {
@@ -562,7 +491,6 @@ fun TeakPageScaffold(
                     if (title != null && limitContentWidth) {
                         TeakScrollContainer(pageState.scrollableState, Modifier.fillMaxSize(), content = content)
                     } else content()
-                    // 大标题已移到顶栏前景层绘制（不进入 backdrop 录制），避免被顶栏渐进模糊二次模糊。
                 }
             }
             Box(modifier = Modifier.fillMaxSize()) { overlay() }
@@ -670,7 +598,7 @@ fun TeakPageScaffold(
                             titleColor = topBarGlyphColor ?: MiuixTheme.colorScheme.onSurface,
                             navigationIcon = {
                                 androidx.compose.foundation.layout.Row {
-                                    if (showBackButton) TeakGlassBackButton(onClick = onBack, glyphColor = topBarGlyphColor)
+                                    if (showBackButton) TeakBackButton(onClick = onBack, glyphColor = topBarGlyphColor)
                                     topBarLeading()
                                 }
                             },

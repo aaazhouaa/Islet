@@ -20,10 +20,10 @@ import com.aritxonly.teak.common.icons.rememberAntialiasedIconPainter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.size
 import com.aritxonly.teak.common.navigation.TeakFloatingTabItem
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+
 
 @Composable
-internal fun rememberMainShellState(background: Color): MainShellState {
+internal fun rememberMainShellState(): MainShellState {
     val destinations = rememberMainDestinations()
     // 三个 tab 用 HorizontalPager：页面之间横向相连，手拖和切换都是同一套非线性动画
     val tabPagerState = rememberPagerState(pageCount = { destinations.size })
@@ -100,8 +100,6 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     }
     TrackMainShellPages(homeFeed, dynamicFeed, mineList, homeChrome, liveChrome,
         bangumiChrome, cinemaChrome, popularChrome, dynamicChrome, mineChrome)
-    // 参考 HyperIsland 的做法：整屏一块 backdrop，录制时先铺一层 surface 再画内容
-    val backdrop = rememberLayerBackdrop { drawRect(background); drawContent() }
     val tabItems = destinations.map { destination ->
         TeakFloatingTabItem(
             key = destination.key,
@@ -114,13 +112,12 @@ internal fun rememberMainShellState(background: Color): MainShellState {
             } else null,
         )
     }
-
     val wideNavigation = isWideFoldTopBar() && LocalConfiguration.current.screenWidthDp >= 600
     return MainShellState(
         ui, MainShellNavigation(tabPagerState, destinations, tabItems, appScope),
         MainShellChrome(homeChrome, liveChrome, bangumiChrome, cinemaChrome, popularChrome, dynamicChrome, mineChrome, mineList),
         MainShellFeeds(session, homeFeed, dynamicFeed, unreadMessageCount),
-        MainShellBackdrops(backdrop, wideNavigation),
+        MainShellLayout(wideNavigation),
     )
 }
 

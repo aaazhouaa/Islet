@@ -19,9 +19,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.chrome.teakClassicBarGlass
-import com.aritxonly.teak.common.material.TeakGlassIconButton
-import com.aritxonly.teak.common.material.TeakGlassSurface
+import com.aritxonly.teak.common.chrome.teakClassicBarSurface
+import com.aritxonly.teak.common.material.TeakIconButton
+import com.aritxonly.teak.common.material.TeakPanel
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.basic.SearchCleanup
@@ -30,8 +30,8 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun SettingsCategorySearchButton(onSearch: () -> Unit) {
-    // 和页面左上角返回键同尺寸的圆形钮；经典样式由 TeakGlassIconButton 自动退化为平面圆底。
-    TeakGlassIconButton(onClick = onSearch, size = com.aritxonly.teak.common.chrome.teakTopBarActionSize()) {
+    // 和页面左上角返回键同尺寸的圆形钮；经典样式由 TeakIconButton 自动退化为平面圆底。
+    TeakIconButton(onClick = onSearch, size = com.aritxonly.teak.common.chrome.teakTopBarActionSize()) {
         Icon(MiuixIcons.Search, "搜索当前分类", tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
     }
 }
@@ -44,7 +44,7 @@ internal fun BoxScope.SettingsSearchDock(session: SettingsBrowserSession, topBar
         Row(Modifier.align(Alignment.BottomStart).fillMaxWidth()
             .imePadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            TeakGlassSurface(modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            TeakPanel(modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(MiuixIcons.Search, null, tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
@@ -58,11 +58,11 @@ internal fun BoxScope.SettingsSearchDock(session: SettingsBrowserSession, topBar
         // 非搜索态索引页不画底部搜索框；搜索入口由顶栏右上角的图标承担。
         return
     }
-    // 经典样式：底部搜索作为贴边栏，整条走 Miuix 玻璃模糊。
+    // 经典样式：底部搜索作为贴边栏，整条用平面底色。
     if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) {
         val colors = MiuixTheme.colorScheme
         Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().imePadding().navigationBarsPadding()) {
-            Box(Modifier.matchParentSize().teakClassicBarGlass())
+            Box(Modifier.matchParentSize().teakClassicBarSurface())
             Box(Modifier.matchParentSize().background(colors.surfaceContainer.copy(alpha = 0.62f)))
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -81,7 +81,7 @@ internal fun BoxScope.SettingsSearchDock(session: SettingsBrowserSession, topBar
     Row(Modifier.align(Alignment.BottomStart).fillMaxWidth()
         .imePadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).animateContentSize(),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        TeakGlassSurface(modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+        TeakPanel(modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             .then(if (!searching) Modifier.clickable(role = Role.Button) { session.browser.search() } else Modifier)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {

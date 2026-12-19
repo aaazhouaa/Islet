@@ -17,9 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.delay
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import com.aritxonly.teak.common.modal.TeakPopupItem
 
-/** 一条玻璃形变菜单项（与具体业务无关）。 */
+/** 一条形变菜单项（与具体业务无关）。 */
 data class TeakMorphMenuItem(
     val text: String,
     val enabled: Boolean = true,
@@ -34,7 +34,7 @@ private const val OverlayReleaseDelayMillis = 1200L
  * 全 Activity 共用的形变菜单控制器：任意页面的省略号/长按只需要自己的
  * [TeakMorphMenuState]（每行一个），菜单内容和宿主统一由 Activity 根部渲染。
  *
- * 宿主必须挂在主壳玻璃采样树之外，否则会 RenderNode 自采样递归闪退。
+ * 宿主必须挂在主壳页面内容层之外，否则会 RenderNode 自采样递归闪退。
  */
 @Stable
 class TeakMorphMenuController {
@@ -87,7 +87,7 @@ val LocalTeakMorphMenu = staticCompositionLocalOf<TeakMorphMenuController?> { nu
 
 /**
  * Activity 根部只提供控制器；真正的宿主由页面骨架的 menuOverlay 槽渲染，
- * 这样玻璃能采样到同一页面的 Backdrop，又不会被页面自己的录制层包含。
+ * 菜单画在独立窗口里，不会被页面内容裁剪。
  */
 @Composable
 fun TeakMorphMenuProvider(content: @Composable () -> Unit) {
@@ -128,12 +128,12 @@ fun TeakMorphMenuOverlay(controller: TeakMorphMenuController) {
         },
     ) { close ->
         items.forEach { item ->
-            GlassPopupItem(
+            TeakPopupItem(
                 text = item.text,
                 enabled = item.enabled,
                 contentColor = if (item.danger) Color(0xFFE5484D) else Color.Unspecified,
                 onClick = {
-                    if (!item.enabled) return@GlassPopupItem
+                    if (!item.enabled) return@TeakPopupItem
                     close { item.onClick() }
                     dismiss?.invoke()
                     controller.hide()

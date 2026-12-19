@@ -79,16 +79,10 @@ import com.aritxonly.teak.common.chrome.TeakMotion
 import com.aritxonly.teak.common.chrome.TeakPageChrome
 import com.aritxonly.teak.common.chrome.TeakPageScrollState
 import com.aritxonly.teak.common.chrome.TrackTeakPageScroll
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
-import com.aritxonly.teak.common.material.TeakGlassPanel
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Switch
-import com.aritxonly.teak.common.material.teakBackdropRecording
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.Surface
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val CardShape = TeakContinuousCornerShape(22.dp)
@@ -116,43 +110,29 @@ fun TeakSettingsPage(
 ) {
     val listState = rememberLazyListState()
     TrackTeakPageScroll(listState, pageState)
-    // Miuix 玻璃下拉菜单必须有它自己的 Scaffold 弹出宿主。
-    // 这里用透明、无 inset 的 Scaffold，只提供 popupHost，不改变现有排版。
-    //
-    // 玻璃菜单不能采样包含它自己的整页 backdrop，否则会递归采样、卡死 GPU。
-    // 给设置内容单独录一层 backdrop；弹出宿主在录层之外，只采样设置内容。
-    val settingsBackground = MiuixTheme.colorScheme.background
-    val settingsBackdrop = rememberLayerBackdrop {
-        drawRect(settingsBackground)
-        drawContent()
-    }
-    CompositionLocalProvider(LocalTeakBackdrop provides settingsBackdrop) {
-        Scaffold(
-            containerColor = Color.Transparent,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+    Scaffold(
+        containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+    ) {
+        LazyColumn(
+            state = listState,
+            modifier = modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = contentPadding.calculateLeftPadding(androidx.compose.ui.platform.LocalLayoutDirection.current),
+                end = contentPadding.calculateRightPadding(androidx.compose.ui.platform.LocalLayoutDirection.current),
+                top = contentPadding.calculateTopPadding() + WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                bottom = contentPadding.calculateBottomPadding(),
+            ),
+            verticalArrangement = verticalArrangement,
         ) {
-            LazyColumn(
-                state = listState,
-                modifier = modifier
-                    .fillMaxSize()
-                    .teakBackdropRecording(settingsBackdrop),
-                contentPadding = PaddingValues(
-                    start = contentPadding.calculateLeftPadding(androidx.compose.ui.platform.LocalLayoutDirection.current),
-                    end = contentPadding.calculateRightPadding(androidx.compose.ui.platform.LocalLayoutDirection.current),
-                    top = contentPadding.calculateTopPadding() + WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
-                    bottom = contentPadding.calculateBottomPadding(),
-                ),
-                verticalArrangement = verticalArrangement,
-            ) {
-                item(key = "teak_settings_header") {
-                    TeakLargeTitle(
-                        title = title,
-                        subtitle = subtitle,
-                        pageState = pageState,
-                    )
-                }
-                content()
+            item(key = "teak_settings_header") {
+                TeakLargeTitle(
+                    title = title,
+                    subtitle = subtitle,
+                    pageState = pageState,
+                )
             }
+            content()
         }
     }
 }
@@ -248,7 +228,7 @@ fun TeakSettingsActionRow(
 }
 
 /**
- * 点击整行后弹出选项：弹簧 + 由模糊变清晰的玻璃二级菜单。
+ * 点击整行后弹出选项：弹簧展开的二级菜单。
  *
  * 菜单宽度 196dp，右对齐到当前行，纵向盖住行本身；点外部收起，打开后的 260ms 内不响应外部点击。
  */
@@ -268,44 +248,16 @@ fun TeakSettingsDropdownRow(
     onOpen: (() -> Unit)? = null,
 ) {
     if (options.isEmpty()) return
-    // 经典样式使用 Miuix 的普通 Overlay 下拉，平面菜单不带玻璃和圆角浮层。
-    if (TeakUiStyle.isClassic) {
-        top.yukonga.miuix.kmp.preference.OverlayDropdownPreference(
-            items = options,
-            selectedIndex = selected.coerceIn(0, options.lastIndex),
-            title = title,
-            modifier = modifier,
-            summary = description.takeIf { it.isNotBlank() },
-            showValue = true,
-            renderInRootScaffold = true,
-            onExpandedChange = { if (it) onOpen?.invoke() },
-            onSelectedIndexChange = onSelected,
-        )
-        return
-    }
-    // 设置页的二级菜单统一使用玻璃版；没有可采样背景时由组件自己退化为纯色。
-    // 经典样式或关闭模糊时不采样玻璃，直接退化为纯色菜单。
-    val materialEnabled = LocalTeakMaterialSpec.current.enabled
-    val backdrop = LocalTeakBackdrop.current.takeUnless { TeakUiStyle.isClassic || !materialEnabled }
-    GlassDropdownPreference(
-        onSelectedIndexChange = onSelected,
+    // 平面下拉菜单：经典与官方样式统一使用 Miuix 的 Overlay 下拉。
+    top.yukonga.miuix.kmp.preference.OverlayDropdownPreference(
         items = options,
         selectedIndex = selected.coerceIn(0, options.lastIndex),
         title = title,
-        backdrop = backdrop,
         modifier = modifier,
         summary = description.takeIf { it.isNotBlank() },
         showValue = true,
-        renderInRootScaffold = false,
-        onExpandedChange = { expanded ->
-            if (expanded) onOpen?.invoke()
-            if (TeakDebugLog.enabled) {
-                TeakDebugLog.record(
-                    "MENU",
-                    "glass title=$title expanded=$expanded options=${options.size} " +
-                        "selected=$selected backdrop=${backdrop != null}",
-                )
-            }
-        },
+        renderInRootScaffold = true,
+        onExpandedChange = { if (it) onOpen?.invoke() },
+        onSelectedIndexChange = onSelected,
     )
 }

@@ -30,7 +30,7 @@ import app.islet.client.core.model.library.FavoriteFolder
 import app.islet.client.core.model.library.FavoriteSort
 import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
 import com.aritxonly.teak.common.navigation.TeakMorphMenuState
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import com.aritxonly.teak.common.modal.TeakPopupItem
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -136,7 +136,7 @@ internal fun LibrarySortMenuHost(
 ) {
     TeakMorphMenuHost(state) { dismiss ->
         FavoriteSort.entries.forEach { option ->
-            GlassPopupItem(
+            TeakPopupItem(
                 text = option.label,
                 selected = option == sort,
                 onClick = { dismiss { onSort(option) } },
@@ -154,7 +154,7 @@ internal fun LibraryFilterMenuHost(
 ) {
     TeakMorphMenuHost(state) { dismiss ->
         FavoriteContentType.entries.forEach { option ->
-            GlassPopupItem(
+            TeakPopupItem(
                 text = option.label,
                 selected = option == contentType,
                 onClick = { dismiss { onContentType(option) } },

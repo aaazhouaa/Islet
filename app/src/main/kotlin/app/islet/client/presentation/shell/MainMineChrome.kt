@@ -21,7 +21,7 @@ import app.islet.client.ui.MineTopAppBar
 import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
 import com.aritxonly.teak.common.chrome.ProgressiveTopBarMaterial
 
-/** 渐进模糊和按钮都位于采样树外；宽屏顶栏仅保留模糊，设置入口属于不采样的资料栏。 */
+/** 渐变和按钮都位于采样树外；宽屏顶栏仅保留模糊，设置入口属于不采样的资料栏。 */
 @Composable
 internal fun BoxScope.MainMineChrome(shell: MainShellState, pageFloat: () -> Float) {
     val widthDp = LocalWindowInfo.current.containerSize.width / LocalDensity.current.density

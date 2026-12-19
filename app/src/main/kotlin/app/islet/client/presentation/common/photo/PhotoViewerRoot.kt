@@ -27,9 +27,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import android.graphics.Bitmap
 import android.graphics.Rect
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 /**
  * 当前窗口内的图片查看器宿主。
@@ -49,10 +46,6 @@ internal fun PhotoViewerRoot(
     view.animationsEnabled = animationsEnabled
     val openDurationMs = if (animationsEnabled) PhotoViewerMotion.OpenDurationMs else 0L
     val closeDurationMs = if (animationsEnabled) PhotoViewerMotion.CloseDurationMs else 0L
-    val viewerBackdrop = rememberLayerBackdrop {
-        drawRect(androidx.compose.ui.graphics.Color.Black)
-        drawContent()
-    }
 
     // 查看器状态只在 Host 里读取：打开大图时只重组 Host，不带着整页 content() 一起重组。
     // 这是首次打开卡顿里最容易被忽略的一块：页面越大，宿主重组越贵。
@@ -71,7 +64,7 @@ internal fun PhotoViewerRoot(
         ) {
             CompositionLocalProvider(LocalPhotoViewer provides state) { content() }
         }
-        PhotoViewerHost(state, view, openDurationMs, closeDurationMs, viewerBackdrop)
+        PhotoViewerHost(state, view, openDurationMs, closeDurationMs)
     }
 }
 
@@ -81,7 +74,6 @@ private fun androidx.compose.foundation.layout.BoxScope.PhotoViewerHost(
     view: PhotoViewerTransitionState,
     openDurationMs: Long,
     closeDurationMs: Long,
-    viewerBackdrop: top.yukonga.miuix.kmp.blur.LayerBackdrop,
 ) {
     // 提前创建形变 View：首次打开时只改尺寸和启动动画，不再现场 inflate/类加载，
     // 这是首次打开卡顿里最确定的一笔。空闲时保持 1dp 且不可见。
@@ -101,7 +93,7 @@ private fun androidx.compose.foundation.layout.BoxScope.PhotoViewerHost(
             BindPhotoRotation(view)
             val primary = rememberOpeningPhoto(request, view.size)
             if (view.settled || (view.closing && !view.morphDrawn)) {
-                PhotoViewerSettledLayer(request, view, state, viewerBackdrop, primary)
+                PhotoViewerSettledLayer(request, view, state, primary)
             }
             PhotoMorphCoverEffect(view, morphView)
         }
@@ -189,7 +181,7 @@ private fun PhotoViewerMorphEffect(
                 view.closing = true
                 view.morphDrawn = false
                 // 查看器退出时菜单不能继续挂在自己的录制层上：先撤掉菜单与背板录制，
-                // 再走形变回落，否则会看到一帧没有采样源的玻璃面板（闪一下）。
+                // 再走形变回落，否则会看到一帧没有采样源的面板（闪一下）。
                 view.menuVisible = false
                 view.startMorph(current, view.pageIndex, open = false, closeDurationMs)
             }
@@ -242,16 +234,10 @@ private fun PhotoViewerSettledLayer(
     request: PhotoViewerRequest,
     view: PhotoViewerTransitionState,
     state: PhotoViewerStateHolder,
-    viewerBackdrop: top.yukonga.miuix.kmp.blur.LayerBackdrop,
     primary: coil.compose.AsyncImagePainter?,
 ) {
     // 和 Telegram 一样画在同一个窗口里；楼中楼有自己的宿主层。
-    CompositionLocalProvider(LocalTeakBackdrop provides viewerBackdrop) {
-        Box(
-            Modifier.fillMaxSize().then(
-                if (view.menuVisible) Modifier.layerBackdrop(viewerBackdrop) else Modifier,
-            ),
-        ) {
+    Box(Modifier.fillMaxSize()) {
             PhotoViewerOverlay(
                 request = request,
                 view = view,
@@ -265,7 +251,6 @@ private fun PhotoViewerSettledLayer(
                 },
             )
         }
-    }
 }
 
 /** 与 [PhotoViewerMotion] 保持一致，具体时长由打开/关闭方向分别决定。 */

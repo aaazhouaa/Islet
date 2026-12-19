@@ -11,8 +11,8 @@ internal fun CommentMenuRow(
     onClick: () -> Unit,
 ) {
 
-    // 直接用设置页二级菜单同一套 Miuix 玻璃行：同样的高度、内边距、按压反馈和文字排版。
-    top.yukonga.miuix.kmp.glass.GlassPopupItem(
+    // 直接用设置页二级菜单同一套菜单行：同样的高度、内边距、按压反馈和文字排版。
+    com.aritxonly.teak.common.modal.TeakPopupItem(
         text = label,
         onClick = onClick,
         contentColor = tint,

@@ -15,9 +15,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Density
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
-import com.aritxonly.teak.common.material.TeakMaterialFineTuning
-import com.aritxonly.teak.common.material.TeakMaterialSpec
 import top.yukonga.miuix.kmp.theme.Colors
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -26,7 +23,7 @@ import top.yukonga.miuix.kmp.theme.ThemeController
 /**
  * 全局界面风格。
  *
- * - [Official]（默认）：现在的悬浮圆角 / 玻璃风格，完全保持原样。
+ * - [Official]（默认）：现在的悬浮圆角风格，完全保持原样。
  * - [Classic]：去掉悬浮感，栏目贴着屏幕边缘，用分割线区分；评论区也不再用白色圆角卡片。
  *
  * 用对象而不是 CompositionLocal，这样设置页改完后所有已组合的组件都会立即重新读取；
@@ -45,8 +42,7 @@ object TeakUiStyle {
  * TeakUI 的主题适配层。
  *
  * TeakUI 本身不绑定任何 App 的品牌色：宿主 App 传入 Miuix 的浅色/深色色板、
- * Material3 色板和字号倍率，这里统一注入 MiuixTheme、MaterialTheme、
- * LocalTeakMaterialSpec 和全局字号。
+ * Material3 色板和字号倍率，这里统一注入 MiuixTheme、MaterialTheme 和全局字号。
  */
 @Composable
 fun TeakTheme(
@@ -54,8 +50,6 @@ fun TeakTheme(
     lightColors: Colors,
     darkColors: Colors,
     materialColors: ColorScheme,
-    blurEnabled: Boolean = true,
-    refractionEnabled: Boolean = true,
     fontScale: Float = 1f,
     hapticsEnabled: Boolean = true,
     content: @Composable () -> Unit,
@@ -94,17 +88,6 @@ fun TeakTheme(
             fontScale = baseDensity.fontScale * fontScale,
         )
     }
-    val materialSpec = remember(blurEnabled, refractionEnabled) {
-        TeakMaterialSpec(
-            enabled = blurEnabled,
-            blurEnabled = blurEnabled && Build.VERSION.SDK_INT >= 33,
-            navigationTintAlpha = 0.72f,
-            fineTuning = TeakMaterialFineTuning.Default.copy(
-                refractionEnabled = refractionEnabled,
-                postRefractionBlurEnabled = refractionEnabled,
-            ),
-        )
-    }
     // 文字字重完全交给系统默认：不写死 350 / Light，用户系统里调粗调细会跟着变。
     val systemHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val haptics = if (hapticsEnabled) systemHaptics else SilentHapticFeedback
@@ -116,9 +99,7 @@ fun TeakTheme(
     ) {
         MiuixTheme(controller = controller) {
             MaterialTheme(colorScheme = materialColors) {
-                CompositionLocalProvider(LocalTeakMaterialSpec provides materialSpec) {
-                    com.aritxonly.teak.common.modal.TeakModalHost { content() }
-                }
+                com.aritxonly.teak.common.modal.TeakModalHost { content() }
             }
         }
     }

@@ -21,12 +21,9 @@ import com.aritxonly.teak.common.chrome.TeakPageScaffold
 import com.aritxonly.teak.common.chrome.centeredListWidth
 import com.aritxonly.teak.common.chrome.rememberTeakPageScrollState
 import com.aritxonly.teak.common.interaction.blockTouches
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import com.aritxonly.teak.common.search.TeakSearchTransitionDefaults
 import com.aritxonly.teak.common.search.teakSearchUnderlay
 import top.yukonga.miuix.kmp.basic.Scaffold
-import com.aritxonly.teak.common.material.teakBackdropRecording
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal enum class SettingsPane { Single, Categories, Details }
@@ -137,7 +134,7 @@ private fun SettingsPaneScaffold(runtime: SettingsPageRuntime, pane: SettingsPan
             disc = disc,
             slots = ActivityPageSlots(topBarActions = { if (search != null) SettingsCategorySearchButton(search) }), content = content)
     } else PageChromeScope {
-        // 两栏共用主题，但外壳、滚动、弹层和玻璃采样各自持有，不能再套整页内容宽度限制。
+        // 两栏共用主题，但外壳、滚动、弹层和弹层宿主各自持有，不能再套整页内容宽度限制。
         TeakPageScaffold(title = title, onBack = back, showBackButton = pane == SettingsPane.Categories || detail, limitContentWidth = false,
             pageState = rememberTeakPageScrollState(), backgroundColor = MiuixTheme.colorScheme.surface,
             contentModifier = Modifier.background(MiuixTheme.colorScheme.surface).smartRefresh(runtime.settings.smartRefresh),
@@ -151,11 +148,9 @@ private fun SettingsPaneScaffold(runtime: SettingsPageRuntime, pane: SettingsPan
 private fun SettingsPaneBody(session: SettingsBrowserSession, values: Map<String, SettingValue>, runtime: SettingsPageRuntime,
     controller: IndexedSettingsStateHolder, categories: Boolean, motion: SettingsSearchMotion) {
     val background = MiuixTheme.colorScheme.surface
-    val backdrop = rememberLayerBackdrop { drawRect(background); drawContent() }
-    CompositionLocalProvider(LocalTeakBackdrop provides backdrop) {
-        Scaffold(containerColor = Color.Transparent, contentWindowInsets = WindowInsets(0, 0, 0, 0)) {
-            Box(Modifier.fillMaxSize().background(background)) {
-                Box(Modifier.fillMaxSize().teakBackdropRecording(backdrop)) {
+    Scaffold(containerColor = Color.Transparent, contentWindowInsets = WindowInsets(0, 0, 0, 0)) {
+        Box(Modifier.fillMaxSize().background(background)) {
+            Box(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize().settingsUnderlay(session.navigation.searching, motion)) {
                         if (categories) SettingsCategoryList(session, Modifier.fillMaxSize(), runtime)
                         else SettingsCategoryContent(session, values, runtime, controller, Modifier.fillMaxSize())
@@ -179,7 +174,6 @@ private fun SettingsPaneBody(session: SettingsBrowserSession, values: Map<String
                             SettingsSearchResults(search, hits, Modifier.fillMaxSize().blockTouches(!session.navigation.searching), runtime)
                         } else Box(Modifier.fillMaxSize())
                     }
-                }
                 if (categories || session.navigation.searching) SettingsSearchDock(session, topBarMode = categories)
             }
         }

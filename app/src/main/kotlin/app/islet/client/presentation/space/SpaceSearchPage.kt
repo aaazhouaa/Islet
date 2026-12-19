@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.islet.client.ui.*
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import com.aritxonly.teak.common.navigation.TeakPagerTabs
 import com.aritxonly.teak.common.search.TeakSearchTransitionDefaults
 import kotlinx.coroutines.launch
@@ -72,9 +71,8 @@ internal fun SpaceSearchOverlay(runtime: SpaceScreenRuntime, chrome: SpaceChrome
                 }
             }
         }
-        // 和原独立窗口一致：不采样底层空间页背景，避免把头图带进搜索材质。
-        CompositionLocalProvider(LocalTeakBackdrop provides null) {
-            Column(
+        // 和原独立窗口一致：直接铺页面底色，不做任何背景采样。
+        Column(
                 Modifier.fillMaxSize()
                     .background(MiuixTheme.colorScheme.background)
                     .navigationBarsPadding()
@@ -99,6 +97,5 @@ internal fun SpaceSearchOverlay(runtime: SpaceScreenRuntime, chrome: SpaceChrome
                 if (ui.dynamic) SpaceDynamicSearchResults(runtime, state.query)
                 else SpaceVideoSearchResults(runtime)
             }
-        }
     }
 }

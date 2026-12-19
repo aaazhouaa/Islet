@@ -21,10 +21,7 @@ import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
 import com.aritxonly.teak.common.chrome.ProgressiveTopBarMaterial
 import com.aritxonly.teak.common.chrome.rememberTeakPageScrollState
 import com.aritxonly.teak.common.interaction.blockTouches
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import com.aritxonly.teak.common.search.TeakSearchTransitionDefaults
-import com.aritxonly.teak.common.material.teakBackdropRecording
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 搜索栏高度：和首页「点搜索后」的顶栏同一份尺寸（见 [HomeTopBarHeight]）。 */
@@ -61,11 +58,6 @@ internal fun LibrarySearchPage(
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     // 搜索页自己的滚动/采样状态，不能写回页面外壳那一份（否则退出后顶栏进度会被归零）。
     val scrollState = rememberTeakPageScrollState()
-    // 搜索栏要采样内容做渐进模糊，和首页搜索页同一套录制层。
-    val backdrop = rememberLayerBackdrop {
-        drawRect(colors.background)
-        drawContent()
-    }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -84,10 +76,9 @@ internal fun LibrarySearchPage(
                 },
         ) {
             CompositionLocalProvider(
-                LocalTeakBackdrop provides backdrop,
                 LocalTeakPageScrollState provides scrollState,
             ) {
-                Box(Modifier.fillMaxSize().teakBackdropRecording(backdrop)) {
+                Box(Modifier.fillMaxSize()) {
                     if (!state.committed) {
                         SearchLanding(
                             history = content.history,

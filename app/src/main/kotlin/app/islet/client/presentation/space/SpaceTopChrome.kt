@@ -17,7 +17,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.chrome.TeakTopGlassButton
+import com.aritxonly.teak.common.chrome.TeakTopOverlayButton
 import com.aritxonly.teak.common.navigation.TeakPagerTabs
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.More
@@ -60,11 +60,11 @@ internal fun SpaceTopChrome(state: SpaceChromeState, onBack: () -> Unit) {
         }
     }
     val actions: @Composable androidx.compose.foundation.layout.RowScope.(Color) -> Unit = { tint ->
-        TeakTopGlassButton(onClick = { state.tools.search = true }) {
+        TeakTopOverlayButton(onClick = { state.tools.search = true }) {
             Icon(MiuixIcons.Search, contentDescription = "搜索", tint = tint, modifier = Modifier.size(20.dp))
         }
         com.aritxonly.teak.common.navigation.TeakMorphMenuAnchor(state.morphMenu) { onClick ->
-            TeakTopGlassButton(onClick = onClick) {
+            TeakTopOverlayButton(onClick = onClick) {
                 Icon(MiuixIcons.More, contentDescription = "更多", tint = tint, modifier = Modifier.size(20.dp))
             }
         }

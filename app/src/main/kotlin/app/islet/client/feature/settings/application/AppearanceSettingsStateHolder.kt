@@ -141,10 +141,6 @@ internal class AppearanceSettingsStateHolder(
         }
     }
 
-    /** 高级材质（玻璃渲染管线）：默认关闭，需要时在设置里打开。 */
-
-    private val blurState = stateCell("blurState", prefs.getBoolean("blur", false))
-
     private val vibrationState = stateCell("vibrationState", prefs.getBoolean("vibration", false))
 
     private val commentFontScaleState =
@@ -163,22 +159,11 @@ internal class AppearanceSettingsStateHolder(
     /** 预测性返回默认关闭：不跟手预览，返回仍保持原有离散提交。 */
     private val predictiveBackEnabledState = stateCell("predictiveBackEnabledState", prefs.getBoolean("predictive_back", false))
 
-    private val refractionState = stateCell("refractionState", prefs.getBoolean("refraction", true))
-
-    /** 玻璃折射（边缘弯折 + 色散），关闭后只保留模糊。 */
-
     override var dynamicColor: Boolean
         get() = dynamicColorState.value
         set(value) {
             dynamicColorState.value = value
             prefs.edit().putBoolean("dynamic_color", value).apply()
-        }
-
-    override var refractionEnabled: Boolean
-        get() = refractionState.value
-        set(value) {
-            refractionState.value = value
-            prefs.edit().putBoolean("refraction", value).apply()
         }
 
     override var bottomBarRaise: Boolean
@@ -299,21 +284,6 @@ internal class AppearanceSettingsStateHolder(
             prefs.edit().putStringSet("scroll_top_pages", value).apply()
         }
 
-    override var blurEnabled: Boolean
-        get() = blurState.value
-        set(value) {
-            blurState.value = value
-            prefs.edit()
-                .putBoolean("blur", value)
-                .putBoolean("blur_pending", false)
-                .apply()
-        }
-
-    /**
-     * If the previous process died while blur was armed, disable blur before
-     * the first frame so a driver/shader crash cannot brick the app.
-     */
-
     override var vibrationEnabled: Boolean
         get() = vibrationState.value
         set(value) {
@@ -347,16 +317,6 @@ internal class AppearanceSettingsStateHolder(
     override fun setScrollTopPageEnabled(page: String, enabled: Boolean) {
         if (page !in allScrollTopPages) return
         scrollTopPages = if (enabled) scrollTopPages + page else scrollTopPages - page
-    }
-
-    override fun prepareBlurSession() {
-        // CPU/PixelCopy blur is safe; no driver crash guard needed.
-    }
-
-    override fun markBlurSessionHealthy() {
-        if (prefs.getBoolean("blur_pending", false)) {
-            prefs.edit().putBoolean("blur_pending", false).apply()
-        }
     }
 
 }

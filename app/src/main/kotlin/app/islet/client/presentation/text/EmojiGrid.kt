@@ -1,8 +1,4 @@
 package app.islet.client.ui
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
-import top.yukonga.miuix.kmp.material.GlassShape
-import top.yukonga.miuix.kmp.glass.glassPanel
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.runtime.remember
@@ -14,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,22 +31,11 @@ import coil.compose.AsyncImage
 import app.islet.client.core.application.*
 
 @Composable
-internal fun EmojiGlassPanel(layout: EmojiGridLayout, spring: Float, onPick: (String) -> Unit,
+internal fun EmojiPanel(layout: EmojiGridLayout, spring: Float, onPick: (String) -> Unit,
     tabs: @Composable () -> Unit) {
     val panelHeight = layout.panelHeight
-    // Miuix 自带的 glassPanel 不认 Teak 的材质开关：这里显式跟随，关模糊时走 fallback 平面底。
-    val materialEnabled = LocalTeakMaterialSpec.current.enabled
-    val backdrop = LocalTeakBackdrop.current?.takeIf { materialEnabled }
-    val shape = remember {
-        GlassShape(
-            androidx.compose.foundation.shape.CornerSize(24.dp),
-            androidx.compose.foundation.shape.CornerSize(24.dp),
-            androidx.compose.foundation.shape.CornerSize(24.dp),
-            androidx.compose.foundation.shape.CornerSize(24.dp),
-        )
-    }
+    val shape = RoundedCornerShape(24.dp)
     Box(
-        // Miuix 自己的玻璃面板（glassPanel），不是 TeakUI 那一套玻璃。
         modifier = Modifier
             .fillMaxWidth()
             .height(panelHeight)
@@ -60,14 +46,8 @@ internal fun EmojiGlassPanel(layout: EmojiGridLayout, spring: Float, onPick: (St
                 translationY = (1f - spring) * 10f
                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
             }
-            .glassPanel(
-                backdrop = backdrop,
-                shape = shape,
-                fallback = Modifier.background(
-                    top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer,
-                    RoundedCornerShape(24.dp),
-                ),
-            ),
+            .clip(shape)
+            .background(top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.fillMaxSize().clipToBounds()) {
             tabs()

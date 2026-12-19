@@ -42,8 +42,6 @@ import com.aritxonly.teak.common.interaction.blockTouches
 import com.aritxonly.teak.common.theme.TeakUiStyle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private const val FeedUpWideBreakpoint = 736
@@ -76,7 +74,7 @@ private fun feedUpGrid(
 /**
  * UP 模式的内容层：和空间页一样用真正的 [HorizontalPager] 翻页。
  *
- * 窄屏的头像行就是这一页的顶栏：悬浮在内容之上，背后是渐进模糊，卡片从下面穿过去。
+ * 窄屏的头像行就是这一页的顶栏：悬浮在内容之上，背后是渐变，卡片从下面穿过去。
  * 宽屏保持作者侧栏 + pager 的两栏结构。
  *
  * 相邻页保持组合（`beyondViewportPageCount = 1`）：滑到一半时下一 UP 的首屏
@@ -182,7 +180,7 @@ internal fun FeedUpPagerLayout(
 /**
  * 窄屏 UP 页：全屏内容 + 悬浮头像顶栏。
  *
- * 顶栏背后是这一页自己的 backdrop 采样出的渐进模糊（和首页顶栏同一套材质参数），
+ * 顶栏背后是这一页自己的 backdrop 采样出的渐变（和首页顶栏同一套材质参数），
  * 所以卡片会从模糊下面穿过去；顶栏高度用测量值决定列表的顶部留白，不写死。
  */
 @Composable
@@ -203,16 +201,11 @@ private fun FeedUpFloatingPage(
     val atTop by rememberFeedUpAtTop(feed.state)
     val headerProgress = rememberFeedUpHeaderProgress(atTop, LocalSettingsBindings.current.animationsEnabled)
     val pageBackground = MiuixTheme.colorScheme.background
-    val backdrop = rememberLayerBackdrop {
-        drawRect(pageBackground)
-        drawContent()
-    }
     val materialVisible by remember(headerProgress) {
         androidx.compose.runtime.derivedStateOf { headerProgress.value > 0f }
     }
     Box(rootModifier) {
-        val capture = if (materialVisible) Modifier.layerBackdrop(backdrop) else Modifier
-        Box(Modifier.fillMaxSize().then(capture)) {
+        Box(Modifier.fillMaxSize()) {
             UpPager(
                 pager = feed.pager, order = feed.order, state = feed.state, actions = feed.actions,
                 media = feed.media, liveMids = feed.liveMids, columns = feed.columns,
@@ -235,7 +228,7 @@ private fun FeedUpFloatingPage(
         ) {
             if (materialVisible) {
                 Box(Modifier.matchParentSize().teakProgressiveBarBlur(
-                    backdropOverride = backdrop, materialProgress = headerProgress,
+                    materialProgress = headerProgress,
                 ))
             }
             CompositionLocalProvider(LocalFeedAvatarLabelFade provides headerProgress) {

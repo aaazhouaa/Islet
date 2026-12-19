@@ -34,7 +34,7 @@ internal fun LibrarySearchResults(
     val loading = content.loading
     val error = content.error
     val gridState = rememberLazyGridState()
-    // 内容滚到搜索栏下面时，搜索栏的渐进模糊才出现。
+    // 内容滚到搜索栏下面时，搜索栏的渐变才出现。
     TrackTeakPageScroll(gridState)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 600.dp

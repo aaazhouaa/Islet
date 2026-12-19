@@ -14,7 +14,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 fun BoxScope.TeakComposerBackground() {
     when (TeakUiStyle.design) {
         TeakDesign.Classic -> {
-            Box(Modifier.matchParentSize().teakClassicBarGlass())
+            Box(Modifier.matchParentSize().teakClassicBarSurface())
             Box(Modifier.matchParentSize().background(
                 MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.62f),
             ))

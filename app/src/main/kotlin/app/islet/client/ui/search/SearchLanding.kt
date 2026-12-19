@@ -32,7 +32,7 @@ internal fun SearchLanding(
 ) {
     val colors = MiuixTheme.colorScheme
     // 内容从顶栏下方开始，但整块可以滚到顶栏下面（顶部留白放 contentPadding 里），
-    // 这样滚动时是顶栏的渐进模糊，而不是被一条白边裁断。
+    // 这样滚动时是顶栏的渐变，而不是被一条白边裁断。
     val statusTop = if (style.includeStatusBar) {
         WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     } else {
@@ -54,7 +54,7 @@ internal fun SearchLanding(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = TeakUiStyle.design.contentInset(16.dp),
-            // 顶栏高度放进列表留白：列表本身铺满窗口，滚上去的内容由顶栏做渐进模糊。
+            // 顶栏高度放进列表留白：列表本身铺满窗口，滚上去的内容由顶栏做渐变。
             // 媒体库搜索的输入栏是页面里真实占位的一行，不再额外留顶栏高度，
             // 搜索记录紧贴输入框下方（只留 6dp）。
             top = statusTop + style.topContentPadding + if (style.includeStatusBar) 14.dp else 6.dp,

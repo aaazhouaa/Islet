@@ -15,7 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 
 /**
- * 页面标题折叠 / 返回键玻璃显隐的进度状态。
+ * 页面标题折叠 / 返回键显隐的进度状态。
  *
  * 统一描述“内容滚到哪、大标题折叠到哪、返回键露出多少”，
  * 由页面在滚动时写入，由 scaffold / 顶栏 / 返回键读取。
@@ -24,7 +24,7 @@ import androidx.compose.runtime.snapshotFlow
 class TeakPageScrollState {
     var scrollableState by mutableStateOf<androidx.compose.foundation.gestures.ScrollableState?>(null)
         internal set
-    /** 是否已经滚出顶部，决定返回键是否露出玻璃背景。 */
+    /** 是否已经滚出顶部，决定返回键是否露出平面背景。 */
     var backRevealed by mutableStateOf(false)
         private set
 

@@ -1,7 +1,5 @@
 package com.aritxonly.teak.common.navigation
 
-import android.graphics.RenderEffect
-import android.graphics.Shader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -22,19 +20,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teak.common.chrome.TeakMotion
-import com.aritxonly.teak.common.material.*
+import com.aritxonly.teak.common.material.TeakPanel
+import com.aritxonly.teak.common.material.TeakSurfaceDefaults
 import com.aritxonly.teak.common.theme.TeakUiStyle
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -54,11 +51,10 @@ internal fun ScrollableSegment(
     if (classic) {
         Box(modifier.height(40.dp).clipToBounds()) { content() }
     } else {
-        TeakGlassSurface(
-            modifier = modifier.height(40.dp), shape = Capsule(), materialAlpha = materialAlpha,
-            flatBackgroundAlpha = TeakGlassDefaults.flatBackgroundAlpha(),
-            recipe = TeakGlassRecipes.floatingNavigation(LocalTeakMaterialSpec.current.fineTuning),
-            backdrop = LocalTeakBackdrop.current,
+        TeakPanel(
+            modifier = modifier.height(40.dp), shape = Capsule(),
+            color = TeakSurfaceDefaults.containerColor(),
+            alphaProvider = { materialAlpha },
         ) { content() }
     }
 }
@@ -121,10 +117,6 @@ private fun ScrollableSegmentLabel(
     val colors = MiuixTheme.colorScheme
     val classic = TeakUiStyle.isClassic
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
-    val blur = remember(density) {
-        RenderEffect.createBlurEffect(1.5f * density.density, 1.5f * density.density, Shader.TileMode.DECAL)
-            .asComposeRenderEffect()
-    }
     Box(
         Modifier.width(with(density) { geometry.item.toDp() }).height(if (classic) 36.dp else 32.dp)
             .selectable(selected = index == active, interactionSource = interactions, indication = null,
@@ -142,17 +134,6 @@ private fun ScrollableSegmentLabel(
                 scaleY = scaleX
                 alpha = 1f - geometry.edgeFade(index, current.value)
             })
-        // 清晰/模糊两层交叉淡入，不在越过阈值时突然切换 RenderEffect。
-        // 模糊层覆盖整个槽位，给字形周围留出采样空间，避免在字形包围盒处硬截断。
-        Box(Modifier.matchParentSize().clearAndSetSemantics {}.graphicsLayer {
-            renderEffect = blur
-            translationX = if (index == active) 0f else direction * geometry.edgeInset(index, current.value)
-            scaleX = geometry.labelScale(index, current.value)
-            scaleY = scaleX
-            alpha = geometry.edgeFade(index, current.value) * .45f
-        }, contentAlignment = Alignment.Center) {
-            Text(text = label, fontSize = 13.sp, maxLines = 1, color = color)
-        }
     }
 }
 

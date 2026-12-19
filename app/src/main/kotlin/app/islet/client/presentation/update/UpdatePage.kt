@@ -29,11 +29,8 @@ import androidx.compose.ui.unit.sp
 import app.islet.client.core.domain.update.*
 import app.islet.client.feature.update.application.UpdateUiState
 import com.aritxonly.teak.common.chrome.TrackTeakPageScroll
-import com.aritxonly.teak.common.material.TeakGlassButton
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
+import com.aritxonly.teak.common.material.TeakPanelButton
 import androidx.compose.runtime.CompositionLocalProvider
-import com.aritxonly.teak.common.material.teakBackdropRecording
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
@@ -62,9 +59,8 @@ private fun UpdateCheckContent(current: String, state: UpdateUiState, download: 
     val scroll = rememberScrollState()
     TrackTeakPageScroll(scroll)
     val surface = MiuixTheme.colorScheme.surface
-    val backdrop = rememberLayerBackdrop { drawRect(surface); drawContent() }
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().teakBackdropRecording(backdrop).verticalScroll(scroll)
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)
             .padding(horizontal = 24.dp)
             .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp,
                 bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 170.dp),
@@ -78,10 +74,8 @@ private fun UpdateCheckContent(current: String, state: UpdateUiState, download: 
                 else Text("当前版本暂无更新日志", color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
             }
         }
-        CompositionLocalProvider(LocalTeakBackdrop provides backdrop) {
-            UpdateBottomActions(state, download, onCheck, onDownload, onHistory,
-                Modifier.align(Alignment.BottomCenter))
-        }
+        UpdateBottomActions(state, download, onCheck, onDownload, onHistory,
+            Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -120,16 +114,16 @@ private fun UpdateBottomActions(state: UpdateUiState, download: String, onCheck:
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (download.isNotBlank()) Text(download, fontSize = 13.sp)
         if (state.release != null && !state.history) {
-            TeakGlassButton(onClick = onDownload, prominent = true, capsule = true, colors = primaryButtons,
+            TeakPanelButton(onClick = onDownload, prominent = true, capsule = true, colors = primaryButtons,
                 enabled = state.release.apk != null, modifier = Modifier.fillMaxWidth(), minHeight = 48.dp) {
                 Text(if (state.release.apk != null) "下载更新" else "此版本暂无 APK", color = colors.onPrimary)
             }
         } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TeakGlassButton(onClick = onCheck, enabled = !state.checking, prominent = true, colors = primaryButtons,
+            TeakPanelButton(onClick = onCheck, enabled = !state.checking, prominent = true, colors = primaryButtons,
                 capsule = true, minHeight = 48.dp, modifier = Modifier.weight(1f)) {
                 Text(if (state.checking) "正在检查…" else "检查更新", color = colors.onPrimary)
             }
-            TeakGlassButton(onClick = onHistory, capsule = true, minHeight = 48.dp, modifier = Modifier.weight(1f)) {
+            TeakPanelButton(onClick = onHistory, capsule = true, minHeight = 48.dp, modifier = Modifier.weight(1f)) {
                 Text(if (state.history) "返回检查" else "更新日志", color = colors.onSurface)
             }
         }

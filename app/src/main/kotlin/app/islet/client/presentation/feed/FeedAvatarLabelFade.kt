@@ -5,7 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 
 /**
- * 顶栏往下划时，头像下面的名称随渐进模糊一起淡出（UP 页顶栏用）。
+ * 顶栏往下划时，头像下面的名称随渐变一起淡出（UP 页顶栏用）。
  *
  * 用 CompositionLocal 而不是参数：头像项由 LazyRow 的 item builder 组装，
  * 逐层加参数会把已经 12 个参数的头像项再撑大一圈。

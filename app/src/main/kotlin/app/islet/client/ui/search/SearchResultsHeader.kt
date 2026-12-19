@@ -12,7 +12,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import app.islet.client.core.domain.SearchFilterState
-import com.aritxonly.teak.common.chrome.TeakTopGlassButton
+import com.aritxonly.teak.common.chrome.TeakTopOverlayButton
 import com.aritxonly.teak.common.icons.AppGlyph
 import com.aritxonly.teak.common.navigation.TeakMorphMenuAnchor
 import com.aritxonly.teak.common.navigation.TeakMorphMenuState
@@ -119,7 +119,7 @@ private fun FilterMenuAnchor(
         autoOpen = false,
     ) { open ->
         // 与返回键同一套顶栏按钮：紧凑竖屏 44dp、普通 40dp，经典样式只留图标。
-        TeakTopGlassButton(onClick = open) { FunnelGlyph() }
+        TeakTopOverlayButton(onClick = open) { FunnelGlyph() }
     }
 }
 

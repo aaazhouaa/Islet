@@ -146,7 +146,6 @@ class SettingsMigrationTest {
             val prefs = MemorySettingsPreferences()
             val state = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
             assertEquals(0, state.interfaceStyle)
-            assertFalse(state.blurEnabled)
             assertTrue(state.bottomBarRaise)
             assertEquals(2, state.sponsorSkipMode)
             assertFalse(state.videoInteraction)
@@ -169,8 +168,7 @@ class SettingsMigrationTest {
             assertEquals(3, state.progressBarMode)
             // 全屏显示互动按钮默认关闭。
             assertFalse(state.showFullscreenActions)
-            // 迁移不应把 blur / dynamic_auto_play / sponsor_skip_mode 写成旧默认值。
-            assertFalse(prefs.contains("blur"))
+            // 迁移不应把 dynamic_auto_play / sponsor_skip_mode 写成旧默认值。
             assertFalse(prefs.contains("dynamic_auto_play"))
             assertFalse(prefs.contains("sponsor_skip_mode"))
         } finally { scope.cancel() }

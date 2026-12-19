@@ -52,7 +52,7 @@ internal class PageChromePresentationState(scope: CoroutineScope) {
         get() = snapshot.readAllRequest
         set(value) = update { it.copy(readAllRequest = value) }
     /**
-     * 消息页右上角“更多”的玻璃形变菜单。
+     * 消息页右上角“更多”的形变菜单。
      *
      * 按钮画在 Activity 的顶栏 overlay 槽、宿主画在 menuOverlay 槽，两处共用这一份状态。
      */

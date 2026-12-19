@@ -26,14 +26,11 @@ import app.islet.client.ui.LocalCommentThreadOverlayHost
 import app.islet.client.ui.LocalVideoPageState
 import app.islet.client.ui.TeakActivityScaffold
 import app.islet.client.feature.video.presentation.CommentEditorScrim
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.teakBackdropRecording
 import com.aritxonly.teak.common.theme.LocalTeakContentColors
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 /**
  * 专栏页装配：和动态详情同一套外壳——评论页画在页面里，回复栏与楼中楼
- * 由页面级覆盖层托管，玻璃设置关闭时保持平面底。
+ * 由页面级覆盖层托管，浮层保持平面底。
  */
 @Composable
 internal fun ArticleContent(
@@ -66,27 +63,15 @@ internal fun ArticleContent(
             ),
             slots = ActivityPageSlots(
                 overlay = {
-                    val threadVisible = pageState.commentThreadVisible
-                    val threadBackdrop = rememberLayerBackdrop { drawContent() }
-                    if (threadVisible) {
-                        Box(Modifier.fillMaxSize().teakBackdropRecording(threadBackdrop)) {
-                            CommentThreadOverlaySlot()
-                        }
-                    } else {
-                        CommentThreadOverlaySlot()
+                    CommentThreadOverlaySlot()
+                    CommentEditorScrim(pageState.replyEditing) {
+                        pageState.dismissReply++
                     }
-                    CompositionLocalProvider(
-                        LocalTeakBackdrop provides if (threadVisible) threadBackdrop else LocalTeakBackdrop.current,
-                    ) {
-                        CommentEditorScrim(pageState.replyEditing) {
-                            pageState.dismissReply++
-                        }
-                        CommentReplyBar(
-                            modifier = Modifier.align(Alignment.BottomCenter),
-                            expandedVideoStyle = true,
-                            showSyncToDynamic = false,
-                        )
-                    }
+                    CommentReplyBar(
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        expandedVideoStyle = true,
+                        showSyncToDynamic = false,
+                    )
                 },
             ),
         ) {

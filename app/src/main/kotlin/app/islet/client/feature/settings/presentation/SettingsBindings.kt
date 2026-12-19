@@ -21,7 +21,6 @@ open class SettingsBindings internal constructor(
     private val projection = SettingsPresentationStateHolder(scope, state) { TeakMotion.enabled = controller.animationsEnabled }
     override var dynamicColor: Boolean by projection.property("dynamicColorState", { controller.dynamicColor }, { controller.dynamicColor = it })
     override var previewNoticeAcked: Boolean by projection.property("previewAckState", { controller.previewNoticeAcked }, { controller.previewNoticeAcked = it })
-    override var refractionEnabled: Boolean by projection.property("refractionState", { controller.refractionEnabled }, { controller.refractionEnabled = it })
     override var smartRefresh: Boolean by projection.property("smartRefreshState", { controller.smartRefresh }, { controller.smartRefresh = it })
     override var tabClickRefresh: Boolean by projection.property("tabClickRefreshState", { controller.tabClickRefresh }, { controller.tabClickRefresh = it })
     override var bottomBarRaise: Boolean by projection.property("bottomBarRaiseState", { controller.bottomBarRaise }, { controller.bottomBarRaise = it })
@@ -62,7 +61,6 @@ open class SettingsBindings internal constructor(
     override var scrollTopEnabled: Boolean by projection.property("scrollTopEnabledState", { controller.scrollTopEnabled }, { controller.scrollTopEnabled = it })
     override var scrollTopSide: Int by projection.property("scrollTopSideState", { controller.scrollTopSide }, { controller.scrollTopSide = it })
     override var scrollTopPages: Set<String> by projection.property("scrollTopPagesState", { controller.scrollTopPages }, { controller.scrollTopPages = it })
-    override var blurEnabled: Boolean by projection.property("blurState", { controller.blurEnabled }, { controller.blurEnabled = it })
     override var vibrationEnabled: Boolean by projection.property("vibrationState", { controller.vibrationEnabled }, { controller.vibrationEnabled = it })
     override var danmakuScale: Float by projection.property("danmakuScaleState", { controller.danmakuScale }, { controller.danmakuScale = it })
     override var danmakuSpeed: Float by projection.property("danmakuSpeedState", { controller.danmakuSpeed }, { controller.danmakuSpeed = it })
@@ -153,8 +151,6 @@ open class SettingsBindings internal constructor(
     override val searchHistory: List<String> by projection.readOnly("searchHistory") { controller.searchHistory }
     override fun isScrollTopPageEnabled(page: String): Boolean = controller.isScrollTopPageEnabled(page)
     override fun setScrollTopPageEnabled(page: String, enabled: Boolean) { controller.setScrollTopPageEnabled(page, enabled); projection.refresh() }
-    override fun prepareBlurSession() { controller.prepareBlurSession(); projection.refresh() }
-    override fun markBlurSessionHealthy() { controller.markBlurSessionHealthy(); projection.refresh() }
     override fun addSearchHistory(keyword: String) { controller.addSearchHistory(keyword); projection.refresh() }
     override fun clearSearchHistory() { controller.clearSearchHistory(); projection.refresh() }
     override fun removeSearchHistory(keywords: Collection<String>) { controller.removeSearchHistory(keywords); projection.refresh() }

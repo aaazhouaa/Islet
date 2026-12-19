@@ -41,7 +41,7 @@ internal fun RelationFeedList(runtime: RelationScreenRuntime) {
         if (!fans) item("order") {
             TeakPagerTabs(options = listOf("最近关注", "最常访问"), selected = if (frequent) 1 else 0,
                 onSelect = { order.frequent = it == 1 }, itemWidth = 94.dp,
-                plain = true, backdrop = null,
+                plain = true,
                 modifier = Modifier.padding(start = if (classic) 12.dp else 0.dp, bottom = 12.dp))
         }
         if (state.total > 0) item("total") {
