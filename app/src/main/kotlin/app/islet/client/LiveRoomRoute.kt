@@ -17,7 +17,7 @@ internal fun LiveRoomTheme(settings: SettingsBindings, content: @Composable () -
     CompositionLocalProvider(LocalSettingsBindings provides settings) {
         TeakTheme(dark = true, lightColors = hyperLightColors(), darkColors = hyperDarkColors(),
             materialColors = appMaterialColors(dark = true),
-            fontScale = settings.fontScale,
+            blurEnabled = settings.blurEnabled, refractionEnabled = settings.refractionEnabled, fontScale = settings.fontScale,
             hapticsEnabled = settings.vibrationEnabled,
         ) { content() }
     }

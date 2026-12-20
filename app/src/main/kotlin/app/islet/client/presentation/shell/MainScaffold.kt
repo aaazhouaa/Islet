@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import com.aritxonly.teak.common.search.teakSearchUnderlay
 import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
 import app.islet.client.feature.settings.presentation.SettingsBindings
+import com.aritxonly.teak.common.material.teakBackdropRecording
 
 @Composable
 internal fun MainScaffold(settings: SettingsBindings, shell: MainShellState, dark: Boolean, background: Color) {
@@ -28,7 +29,8 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
     val ui = shell.ui
     val homeFeed = shell.feeds.home
     val tabPagerState = shell.navigation.pager
-    val wideNavigation = shell.layout.wideNavigation
+    val backdrop = shell.backdrops.main
+    val wideNavigation = shell.backdrops.wideNavigation
     val floatingBottomSpacing = if (isWideFoldTopBar()) 0.dp else 4.dp
     Box(
         modifier = modifier
@@ -36,8 +38,11 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
             .background(background),
     ) {
         Box(Modifier.fillMaxSize()) {
+            // 录制正文已经上移和模糊后的画面，顶栏和屏幕正文使用同一份变换。
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .teakBackdropRecording(backdrop),
             ) {
                 // 三个 tab：横向相连的 pager（只由底栏点击切换，切换是同一套非线性动画）。
                 MainTabPager(tabPagerState, homeFeed, shell.feeds.session, settings, ui.dynamicRefreshTick,

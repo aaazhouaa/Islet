@@ -22,8 +22,10 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.material.TeakPanel
-import com.aritxonly.teak.common.material.teakControlShadow
+import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
+import com.aritxonly.teak.common.material.TeakGlassRecipes
+import com.aritxonly.teak.common.material.TeakGlassSurface
+import com.aritxonly.teak.common.material.teakContentControlShadow
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -34,12 +36,16 @@ internal fun VideoDanmakuControl(
 ) {
     val colors = MiuixTheme.colorScheme
     val dark = colors.background.luminance() < 0.5f
-    // 胶囊与文案始终可见：跟随顶栏材质进度会在页面顶部连同文字一起淡没，
-    // 要上滑滚出顶部才重新出现。
-    TeakPanel(
-        modifier = Modifier.teakControlShadow(Capsule()).height(40.dp),
+    // 胶囊与文案始终可见：不跟顶栏材质进度淡入淡出，否则页面顶部会连同文字一起消失。
+    val material = LocalTeakMaterialSpec.current
+    TeakGlassSurface(
+        modifier = Modifier.teakContentControlShadow(Capsule()).height(40.dp),
         shape = Capsule(),
-        color = com.aritxonly.teak.common.theme.LocalTeakContentColors.current.groupedBackground,
+        recipe = TeakGlassRecipes.floatingNavigation(material.fineTuning),
+        materialAlpha = 1f,
+        // 与 TeakPagerTabs / segment 共用同一平面底色和材质过渡，避免未显现时透明。
+        flatBackgroundAlpha = 1f,
+        flatBackgroundColor = com.aritxonly.teak.common.theme.LocalTeakContentColors.current.groupedBackground,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(

@@ -65,9 +65,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.material.TeakPanel
-import com.aritxonly.teak.common.material.TeakSurfaceDefaults
-import com.aritxonly.teak.common.material.teakControlShadow
+import com.aritxonly.teak.common.material.GlassMaterialInteraction
+import com.aritxonly.teak.common.material.TeakGlassSurface
+import com.aritxonly.teak.common.material.LocalTeakBackdrop
+import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -92,6 +93,10 @@ enum class TeakFloatingTabLayout {
 }
 
 /**
+ * Deadliner's compact floating bottom tab bar for the MIUIX design system. A caller that enables
+ * advanced material should register its content with a [LayerBackdrop] and either pass that
+ * backdrop here or provide it through [LocalTeakBackdrop].
+ *
  * 首页悬浮胶囊底栏移植并改造自 HyperPiliPlus 的原生实现，
  * 统一收进 TeakUI 供多个 App 复用；来源记录见 docs/PROVENANCE.md。
  */
@@ -104,6 +109,7 @@ fun TeakFloatingTabBar(
     layout: TeakFloatingTabLayout = TeakFloatingTabLayout.Horizontal,
     selectionVisible: Boolean = true,
     selectedContentColor: Color = Color.Unspecified,
+    backdrop: Backdrop? = LocalTeakBackdrop.current,
 ) {
     if (items.isEmpty()) return
 
@@ -179,17 +185,21 @@ fun TeakFloatingTabBar(
                         sign(dragFraction) * EaseOut.transform(abs(dragFraction))
                     IntOffset(offsetPx.roundToInt(), 0)
                 }
-                .teakControlShadow(
+                .teakFloatingNavigationShadow(
                     shape = TeakFloatingTabBarDefaults.ContainerShape,
-                    elevation = 8.dp,
+                    isDark = isDark,
                 ),
         ) {
-            TeakPanel(
+            TeakGlassSurface(
                 modifier = Modifier.fillMaxSize(),
                 shape = TeakFloatingTabBarDefaults.ContainerShape,
-                color = TeakSurfaceDefaults.containerColor(),
+                interaction = GlassMaterialInteraction(
+                    refractionScale = if (motion.isPressed) 1.06f else 1f,
+                    highlightScale = if (motion.isPressed) 1.04f else 1f,
+                ),
+                backdrop = backdrop,
             ) {}
-            // 角标要绘在平面底片的裁剪边界外。
+            // 角标要绘在玻璃底片的裁剪边界外。
             Box(Modifier.matchParentSize()) {
                 BoxWithConstraints(
                     modifier = Modifier

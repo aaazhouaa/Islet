@@ -270,6 +270,7 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridHead
                     selected = mode,
                     onSelect = onSelectMode,
                     itemWidth = 96.dp,
+                    backdrop = null,
                     plain = true,
                     position = modeProgress,
                 )

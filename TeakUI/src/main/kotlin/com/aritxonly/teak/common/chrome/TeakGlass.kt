@@ -5,13 +5,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,17 +24,21 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * 页内悬浮控件（返回键 / 搜索条 / 消息键通用）。
+ * 页内玻璃控件（返回键 / 搜索条 / 消息键通用）。
  *
- * 纯绘制：半透明竖向渐变底 + 上亮下暗的 1dp 高光描边 + 柔和投影 + 按压回弹。
- * 不采样任何页面内容，因此不存在录制依赖。
+ * 刻意不接底栏那套 `LayerBackdrop`：`layerBackdrop` 录制的正是"包含这些控件的页面内容"，
+ * 页内控件再去读它就会让 RenderNode 互相引用（hwui 无限递归 → 闪退）。
+ * 所以这里直接画：半透明竖向渐变底 + 上亮下暗的 1dp 高光描边 + 柔和投影 + 按压回弹。
+ * 观感与底栏一致（同一套色值/描边/阴影语言），只是不做 backdrop 模糊。
  */
 @Composable
-fun TeakPageChromeButton(
+fun TeakGlass(
     modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
     onClick: (() -> Unit)? = null,
@@ -51,14 +54,16 @@ fun TeakPageChromeButton(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium,
         ),
-        label = "teak_page_chrome_press",
+        label = "teak_glass_press",
     )
 
+    // 玻璃体：上亮下略灰的竖向渐变，白底上也能看出"有厚度"，不是一块死白
     val fill = if (isDark) {
         Brush.verticalGradient(listOf(Color(0xF233353C), Color(0xEB1B1C21)))
     } else {
         Brush.verticalGradient(listOf(Color(0xFAFFFFFF), Color(0xE6E9ECF1)))
     }
+    // 描边：上缘高光 → 下缘略深，形成玻璃边缘的那道亮/暗线
     val rim = if (isDark) {
         Brush.verticalGradient(listOf(Color(0x47FFFFFF), Color(0x0DFFFFFF)))
     } else {
@@ -99,9 +104,13 @@ fun TeakPageChromeButton(
     }
 }
 
-/** 页内悬浮控件的图标色：浅色近黑、深色近白，与底栏图标同源。 */
+/**
+ * 玻璃控件里的图标色：浅色近黑、深色近白，与底栏图标同源。
+ *
+ * 深色直接用主题的 onSurface：它已被统一降到 80%，硬编码纯白会在 OLED 黑底上过亮。
+ */
 @Composable
-fun teakPageChromeGlyphColor(): Color {
+fun teakGlassGlyphColor(): Color {
     val isDark = MaterialTheme.colorScheme.onSurface.luminance() > 0.5f
     return if (isDark) MaterialTheme.colorScheme.onSurface else Color(0xFF1B1C1F)
 }

@@ -53,10 +53,11 @@ internal data class MainShellFeeds(
     val dynamic: app.islet.client.feature.feed.presentation.FeedState,
     val unreadMessageCount: Int,
 )
-internal data class MainShellLayout(
+internal data class MainShellBackdrops(
+    val main: top.yukonga.miuix.kmp.blur.LayerBackdrop,
     val wideNavigation: Boolean,
 )
 internal data class MainShellState(
     val ui: MainShellUiStateHolder, val navigation: MainShellNavigation, val chrome: MainShellChrome,
-    val feeds: MainShellFeeds, val layout: MainShellLayout,
+    val feeds: MainShellFeeds, val backdrops: MainShellBackdrops,
 )

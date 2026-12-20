@@ -1,5 +1,5 @@
 package app.islet.client.ui
-import com.aritxonly.teak.common.modal.TeakPopupItem
+import top.yukonga.miuix.kmp.glass.GlassPopupItem
 
 import com.aritxonly.teak.common.modal.TeakActionSheet
 import com.aritxonly.teak.common.modal.AlertDialog
@@ -73,29 +73,29 @@ private fun MessagePrivateSessionMenu(
         menu.sessionMenuVisible = false
         onMutate(it)
     }
-    TeakAnchorMenu(
+    TeakGlassMenu(
         visible = menu.sessionMenuVisible && target != null,
         onDismiss = dismiss,
         anchorInWindow = menu.sessionAnchor,
     ) {
         if (target != null) {
-            TeakPopupItem(
+            GlassPopupItem(
                 text = if (target.pinned) "取消置顶" else "置顶会话", enabled = enabled,
                 onClick = { select(SessionAction.Pin) },
             )
             if (target.sessionType == 1) {
-                TeakPopupItem(
+                GlassPopupItem(
                     text = if (target.muted) "关闭免打扰" else "消息免打扰", enabled = enabled,
                     onClick = { select(SessionAction.Mute) },
                 )
             }
             if (target.talkerId > 0) {
-                TeakPopupItem(
+                GlassPopupItem(
                     text = "标为已读",
                     enabled = enabled && (target.unread > 0 || target.preferences.unreadDot),
                     onClick = { select(SessionAction.Read) },
                 )
-                TeakPopupItem(text = "删除会话", enabled = enabled, onClick = {
+                GlassPopupItem(text = "删除会话", enabled = enabled, onClick = {
                     menu.sessionMenuVisible = false
                     menu.confirmDelete = true
                 })
@@ -157,28 +157,28 @@ private fun MessageInboxMenuContent(
     val context = LocalContext.current
     val loading = snapshot.loading
     val busy = snapshot.busy
-    TeakPopupItem(
+    GlassPopupItem(
         text = "刷新消息",
         enabled = !loading && !busy,
         onClick = { dismiss { onRefresh() } },
     )
     // 保留服务端下发的快捷入口，联系人已在一级页顶栏。
     if (showContactsFallback) {
-        TeakPopupItem(text = "联系人", enabled = !loading && !busy, onClick = {
+        GlassPopupItem(text = "联系人", enabled = !loading && !busy, onClick = {
             dismiss { navigate(Route.MessageTools("contacts")) }
         })
     }
     val entries = (snapshot.menu + snapshot.outside).distinctBy { Triple(it.type, it.title, it.url) }
         .filterNot { it.type == 8 }
     entries.forEach { item ->
-        TeakPopupItem(
+        GlassPopupItem(
             text = item.title,
             enabled = !loading && !busy,
             onClick = { dismiss { messageMenuAction(context, item, menu, navigate) } },
         )
     }
     if (entries.none { it.type == 2 }) {
-        TeakPopupItem(text = "消息设置", enabled = !busy, onClick = {
+        GlassPopupItem(text = "消息设置", enabled = !busy, onClick = {
             dismiss { navigate(Route.MessageTools("settings")) }
         })
     }

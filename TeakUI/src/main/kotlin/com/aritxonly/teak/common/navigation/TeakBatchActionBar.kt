@@ -26,7 +26,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teak.common.chrome.TeakMotion
-import com.aritxonly.teak.common.material.TeakPanel
+import com.aritxonly.teak.common.material.LocalTeakBackdrop
+import com.aritxonly.teak.common.material.TeakGlassRecipes
+import com.aritxonly.teak.common.material.TeakGlassSurface
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -39,7 +41,7 @@ data class TeakBatchAction(
 )
 
 /**
- * 批量管理用的小型悬浮操作条：从右下角浮出，外观与底栏同一套胶囊。
+ * 批量管理用的小型悬浮操作条：从右下角浮出，外观与底栏同一套玻璃胶囊。
  *
  * 全选 / 删除 / 移动到 / 复制到都放在这里，避免再占一行列表空间。
  * 隐藏时保留到退场动画结束，避免底部突然“啪”地消失。
@@ -51,6 +53,7 @@ fun TeakBatchActionBar(
     onAction: (TeakBatchAction) -> Unit,
     modifier: Modifier = Modifier,
     selectedCount: Int = 0,
+    backdrop: top.yukonga.miuix.kmp.blur.Backdrop? = LocalTeakBackdrop.current,
 ) {
     var progress by remember { mutableFloatStateOf(if (visible) 1f else 0f) }
     androidx.compose.runtime.LaunchedEffect(visible) {
@@ -81,7 +84,7 @@ fun TeakBatchActionBar(
 
     val colors = MiuixTheme.colorScheme
     val p = progress.coerceIn(0f, 1f)
-    TeakPanel(
+    TeakGlassSurface(
         modifier = modifier
             .graphicsLayer {
                 alpha = p
@@ -91,7 +94,10 @@ fun TeakBatchActionBar(
             }
             .height(46.dp),
         shape = Capsule(),
-        color = com.aritxonly.teak.common.material.TeakSurfaceDefaults.containerColor(),
+        recipe = TeakGlassRecipes.floatingNavigation(
+            com.aritxonly.teak.common.material.LocalTeakMaterialSpec.current.fineTuning,
+        ),
+        backdrop = backdrop,
     ) {
         Row(
             modifier = Modifier

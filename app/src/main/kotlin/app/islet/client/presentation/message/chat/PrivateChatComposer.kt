@@ -24,6 +24,9 @@ import androidx.compose.ui.unit.sp
 import app.islet.client.ui.EmojiPanel
 import com.aritxonly.teak.common.chrome.TeakChromeDefaults
 import com.aritxonly.teak.common.chrome.TeakComposerBackground
+import com.aritxonly.teak.common.material.LocalTeakBackdrop
+import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
+import com.aritxonly.teak.common.material.TeakGlassRecipes
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -32,6 +35,9 @@ internal fun PrivateChatComposer(content: PrivateChatComposerContent, actions: P
     val uploading = content.uploading
     val onPickEmoji = actions.onPickEmoji
     val colors = MiuixTheme.colorScheme
+    val recipe = TeakGlassRecipes.floatingNavigation(LocalTeakMaterialSpec.current.fineTuning)
+    val backdrop = LocalTeakBackdrop.current
+    val material = PrivateChatComposerMaterial(recipe, backdrop)
     val density = LocalDensity.current
     val imeDp = with(density) {
         WindowInsets.ime.getBottom(density).toDp().value
@@ -67,7 +73,7 @@ internal fun PrivateChatComposer(content: PrivateChatComposerContent, actions: P
                     modifier = Modifier.padding(bottom = 6.dp),
                 )
             }
-            PrivateChatComposerRow(content, actions)
+            PrivateChatComposerRow(content, actions, material)
             if (uploading) {
                 Text(
                     text = "图片上传中…",

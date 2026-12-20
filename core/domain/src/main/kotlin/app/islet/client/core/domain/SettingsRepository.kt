@@ -2,6 +2,7 @@ package app.islet.client.core.domain
 
 interface AppearanceSettings {
     var dynamicColor: Boolean
+    var refractionEnabled: Boolean
     var tabClickRefresh: Boolean
     var bottomBarRaise: Boolean
     var animationsEnabled: Boolean
@@ -33,6 +34,7 @@ interface AppearanceSettings {
     var scrollTopEnabled: Boolean
     var scrollTopSide: Int
     var scrollTopPages: Set<String>
+    var blurEnabled: Boolean
     /** 全局触感/震动总开关；关闭后 App 内不再触发任何震动。 */
     var vibrationEnabled: Boolean
     var commentFontScale: Float
@@ -40,6 +42,8 @@ interface AppearanceSettings {
     var fontScale: Float
     fun isScrollTopPageEnabled(page: String): Boolean
     fun setScrollTopPageEnabled(page: String, enabled: Boolean)
+    fun prepareBlurSession()
+    fun markBlurSessionHealthy()
 }
 
 interface PlaybackSettings {

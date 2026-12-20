@@ -27,6 +27,9 @@ import app.islet.client.ui.TeakBareTheme
 import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
 import com.aritxonly.teak.common.chrome.LocalTeakPageScrollState
 import com.aritxonly.teak.common.chrome.rememberTeakPageScrollState
+import com.aritxonly.teak.common.material.LocalTeakBackdrop
+import com.aritxonly.teak.common.material.teakBackdropRecording
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 /**
  * 独立搜索页：从评论等页面进入，返回键回到原页面，不会清理原 Activity 栈。
@@ -67,9 +70,14 @@ private fun SearchScreen(settings: SettingsBindings, initialKeyword: String, onB
 
     TeakBareTheme(settings) { _, materialColors ->
         val background = materialColors.background
+        val backdrop = rememberLayerBackdrop {
+            drawRect(background)
+            drawContent()
+        }
         BackHandler(onBack = onBack)
         Box(Modifier.fillMaxSize().background(background)) {
-            Box(Modifier.fillMaxSize()) {
+            // 搜索内容录进 backdrop，顶栏玻璃只采样内容层，不会采到自己。
+            Box(Modifier.fillMaxSize().teakBackdropRecording(backdrop)) {
                 CompositionLocalProvider(
                     LocalTeakPageScrollState provides chrome,
                     LocalTopBarScrollProgress provides chrome.materialProgress,
@@ -89,25 +97,27 @@ private fun SearchScreen(settings: SettingsBindings, initialKeyword: String, onB
                     )
                 }
             }
-            HomeTopBar(
-                content = HomeTopBarContent(profile = null),
-                search = HomeTopBarSearch(
-                    active = true,
-                    query = query,
-                    resultsVisible = submitted != null,
-                ),
-                actions = HomeTopBarActions(
-                    onSearch = {},
-                    onOpenMessages = {},
-                    onOpenProfile = {},
-                    onQueryChange = { query = it },
-                    onSubmitSearch = { submitTyped(query.trim()) },
-                    onCancelSearch = onBack,
-                    onClearQuery = { query = "" },
-                    onOpenSearchPage = { submitted = null },
-                ),
-                modifier = Modifier.align(Alignment.TopCenter),
-            )
+            CompositionLocalProvider(LocalTeakBackdrop provides backdrop) {
+                HomeTopBar(
+                    content = HomeTopBarContent(profile = null),
+                    search = HomeTopBarSearch(
+                        active = true,
+                        query = query,
+                        resultsVisible = submitted != null,
+                    ),
+                    actions = HomeTopBarActions(
+                        onSearch = {},
+                        onOpenMessages = {},
+                        onOpenProfile = {},
+                        onQueryChange = { query = it },
+                        onSubmitSearch = { submitTyped(query.trim()) },
+                        onCancelSearch = onBack,
+                        onClearQuery = { query = "" },
+                        onOpenSearchPage = { submitted = null },
+                    ),
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
+            }
         }
     }
 }

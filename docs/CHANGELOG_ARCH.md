@@ -4,6 +4,12 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-20 恢复玻璃/高级材质管线
+
+- **恢复**：撤销 `f5bb30fc` 的删除部分——恢复 TeakUI 的 `TeakMaterial`/`TeakGlassSurface`/`TeakGlassIconButton`/`TeakGlassButton`/`TeakGlassPanel`/`TeakGlassShadow`、`GlassMaterialSpec/Modifier`、折射/采样/阴影、`OfficialMiuixGlassMaterial`、`TopBarGlassShadowHost`、`AdvancedMaterialDialogBlur`、`WindowGlassBackdropHost`，以及 app 侧整屏 `LayerBackdrop` 录制、`LocalTeakBackdrop`/`LocalTeakMaterialSpec`、渐进模糊与各页 `backdrop` 参数；恢复「高级材质」「折射」设置项、`miuix-blur`/`miuix-glass` 依赖、两个 Miuix 弹层补丁与 `docs/DEADLINER_GLASS_SYNC.md` 等文档。
+- **保留后续改动**：首页分段逐帧跟手、落页回写与 `interactive` 判定、视频页顶部 Tab 与「点我发弹幕」常显、全屏推荐交接、动态页落页回写、点赞三连等保持现状；`TeakPagerTabs` 恢复玻璃底座但 `materialAlphaProvider` 默认 `null`。
+- **验证**：`:TeakUI:test`、`:app:compileDebugKotlin`、`:app:assembleDebug`、`:app:testDebugUnitTest` 均通过；容器无设备，未做装机视觉与帧率验收。
+
 ## 2026-12-19 版本升级 1.1.6
 
 - **版本**：本地 tag 升到 `1.1.6`（`1.1.4`/`1.1.5` 未发布），构建时 versionName 取 tag、versionCode 为 10106。
