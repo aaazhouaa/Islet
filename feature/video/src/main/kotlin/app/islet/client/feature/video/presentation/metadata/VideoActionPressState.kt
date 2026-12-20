@@ -14,6 +14,7 @@ internal class VideoActionPressStateHolder {
     var isPressing by mutableStateOf(false)
     var press by mutableFloatStateOf(0f)
     var longPressFired by mutableStateOf(false)
+    var longPressStarted by mutableStateOf(false)
 }
 
 /** 三连蓄力进度（0..1）：点赞 / 投币 / 收藏三个图标同时显示同一个进度。 */
@@ -73,6 +74,7 @@ internal fun VideoActionTripleCharge(
         // 短按不闪圈：先等过点按窗口，再开始蓄力。
         delay(TripleHoldDelayMs)
         if (!state.isPressing) return@LaunchedEffect
+        state.longPressStarted = true
         haptics.pulseVibrate()
         val startNanos = System.nanoTime()
         while (state.isPressing) {

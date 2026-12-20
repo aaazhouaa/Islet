@@ -41,6 +41,7 @@ internal fun Modifier.videoActionPressInput(
         // 否则上一次三连后的快速点按可能被抬手逻辑吞掉。
         state.isPressing = true
         state.longPressFired = false
+        state.longPressStarted = false
         state.press = 1f
         var canceled = false
         while (true) {
@@ -57,7 +58,7 @@ internal fun Modifier.videoActionPressInput(
             }
         }
         state.isPressing = false
-        if (!canceled && !state.longPressFired) onClick()
+        if (!canceled && !state.longPressFired && !state.longPressStarted) onClick()
     }
 }
 
@@ -65,7 +66,7 @@ internal fun Modifier.videoActionPressInput(
 internal fun VideoActionVisual(
     modifier: Modifier, label: String, value: Long, iconRes: Int,
     onClick: () -> Unit, state: VideoActionPressStateHolder, animatedTint: Color,
-    charge: TripleChargeStateHolder? = null,
+    chargeColor: Color, charge: TripleChargeStateHolder? = null,
 ) {
     Column(
         modifier = modifier
@@ -81,7 +82,7 @@ internal fun VideoActionVisual(
         ) {
             if (charge != null) {
                 // 进度只在绘制阶段读取，蓄力时只重绘这一圈，不带着整项重组。
-                val ringColor = animatedTint
+                val ringColor = chargeColor
                 Canvas(Modifier.size(25.dp)) {
                     val progress = charge.progress
                     if (progress <= 0f) return@Canvas

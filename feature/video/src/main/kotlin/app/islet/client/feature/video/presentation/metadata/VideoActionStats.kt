@@ -49,7 +49,7 @@ internal fun ActionStat(
     if (onLongPress != null && charge != null) {
         VideoActionTripleCharge(state, charge, onLongPress)
     }
-    VideoActionVisual(modifier, label, value, iconRes, onClick, state, animatedTint, charge)
+    VideoActionVisual(modifier, label, value, iconRes, onClick, state, animatedTint, accentColor, charge)
 }
 
 internal enum class ActionKind { ThumbUp, ThumbDown, Coin, Star, Download, WatchLater, Share }

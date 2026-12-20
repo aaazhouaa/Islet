@@ -4,6 +4,12 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-20 长按点赞中途松手不再触发点赞，蓄力进度环统一主题色
+
+- **中途松手**：`VideoActionPressStateHolder` 新增 `longPressStarted`，蓄力真正开始（过了点按窗口）时置位；抬手时已开始蓄力则不执行普通点赞，仅进度回弹。
+- **进度环颜色**：`VideoActionVisual` 的环形进度改用单独的 `chargeColor`（由 `ActionStat` 传入 `accentColor`），点赞/投币/收藏三处环都显示主题色，不再跟随各自未选中/选中态的图标色。
+- **验证**：`:feature:video:compileDebugKotlin` 通过；容器无设备，未做装机手感与视觉验收。
+
 ## 2026-12-20 恢复玻璃/高级材质管线
 
 - **恢复**：撤销 `f5bb30fc` 的删除部分——恢复 TeakUI 的 `TeakMaterial`/`TeakGlassSurface`/`TeakGlassIconButton`/`TeakGlassButton`/`TeakGlassPanel`/`TeakGlassShadow`、`GlassMaterialSpec/Modifier`、折射/采样/阴影、`OfficialMiuixGlassMaterial`、`TopBarGlassShadowHost`、`AdvancedMaterialDialogBlur`、`WindowGlassBackdropHost`，以及 app 侧整屏 `LayerBackdrop` 录制、`LocalTeakBackdrop`/`LocalTeakMaterialSpec`、渐进模糊与各页 `backdrop` 参数；恢复「高级材质」「折射」设置项、`miuix-blur`/`miuix-glass` 依赖、两个 Miuix 弹层补丁与 `docs/DEADLINER_GLASS_SYNC.md` 等文档。
