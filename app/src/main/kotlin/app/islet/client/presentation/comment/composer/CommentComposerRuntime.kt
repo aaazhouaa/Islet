@@ -7,6 +7,8 @@ import kotlinx.coroutines.*
 internal class CommentComposerPresentationStateHolder {
     val focusRequester = FocusRequester()
     var pickerOwner: CommentComposerStateHolder? by mutableStateOf(null)
+    /** 选择器结果已经回来（取消或选中），等窗口恢复后再把焦点和键盘还给输入框。 */
+    var pickerReturned: Boolean by mutableStateOf(false)
 }
 internal data class CommentComposerRuntime(val controller: CommentComposerStateHolder, val scope: CoroutineScope)
 

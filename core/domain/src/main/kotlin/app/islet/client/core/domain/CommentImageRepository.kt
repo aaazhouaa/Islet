@@ -3,6 +3,6 @@ package app.islet.client.core.domain
 import app.islet.client.core.common.Outcome
 
 interface CommentImageRepository {
-    /** 返回旧上传入口已编码的 pictures 值，表现层只传递，不解析或拼装字段。 */
-    suspend fun upload(reference: String): Outcome<String?>
+    /** 按顺序上传一组本地图片，返回可直接作为 pictures 字段的 JSON 数组；任一张失败返回 null。 */
+    suspend fun upload(references: List<String>): Outcome<String?>
 }

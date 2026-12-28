@@ -1,6 +1,7 @@
 package app.islet.client.ui
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,14 +9,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import com.aritxonly.teak.common.material.TeakGlassRecipes
 import app.islet.client.AppGraph
-import kotlinx.coroutines.launch
+import app.islet.client.feature.comment.application.CommentComposerImageLimit
 
 @Composable
 fun CommentReplyBar(
@@ -30,35 +33,60 @@ fun CommentReplyBar(
     val presentation = remember(controller) { CommentComposerPresentationStateHolder() }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
+    val context = LocalContext.current
+    val imagePickerContract = remember {
+        ActivityResultContracts.PickMultipleVisualMedia(CommentComposerImageLimit)
+    }
     val imagePicker = key(controller) {
-        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        rememberLauncherForActivityResult(imagePickerContract) { uris ->
             val owner = presentation.pickerOwner
-            presentation.pickerOwner = null
-            if (uri != null && owner === controller && controller.selectImage(uri.toString())) {
-                if (expandedVideoStyle) {
-                    controller.setEditing(true)
-                    page.replyEditing = true
+            if (owner !== controller) return@rememberLauncherForActivityResult
+            // 结果回调跑在 onResume 之前：这里不能清 pickerOwner，否则暂停期间的
+            // true→false 组合从来看不到，选择器冷却不会生效，IME 收起会被误判成用户收键盘。
+            presentation.pickerReturned = true
+            if (uris.isNotEmpty()) {
+                if (controller.state.value.pendingImages.size + uris.size > CommentComposerImageLimit) {
+                    context.showToast("最多选择${CommentComposerImageLimit}张图片")
                 }
-                runtime.scope.launch { controller.upload(uri.toString()) }
-            }
-            // 选择器收起后回到编辑面板：取消或选中都把焦点和键盘还给输入框。
-            if (owner === controller) {
-                runCatching { presentation.focusRequester.requestFocus() }
-                keyboard?.show()
+                if (controller.selectImages(uris.map { it.toString() })) {
+                    if (expandedVideoStyle) {
+                        controller.setEditing(true)
+                        page.replyEditing = true
+                    }
+                }
             }
         }
+    }
+    // 选择器收起后回到编辑面板：回调时窗口还没恢复焦点，requestFocus/showSoftInput 都会被系统忽略，
+    // 等恢复后的下一帧再要焦点和键盘，拿到焦点才结束选择器会话（IME 冷却从这一刻起算）。
+    val pickerActive = presentation.pickerOwner === controller
+    LaunchedEffect(controller, pickerActive, presentation.pickerReturned) {
+        if (!pickerActive || !presentation.pickerReturned) return@LaunchedEffect
+        var focused = false
+        var attempts = 0
+        while (!focused && attempts++ < 5) {
+            withFrameNanos { }
+            focused = runCatching { presentation.focusRequester.requestFocus() }.getOrDefault(false)
+        }
+        if (focused) keyboard?.show()
+        // 两个标记要一起在挂起结束后改：提前改会让本 effect 重启并在 withFrameNanos 处被取消。
+        presentation.pickerReturned = false
+        presentation.pickerOwner = null
     }
     val actions = CommentComposerActions(
         controller, page, runtime.scope, presentation.focusRequester, focusManager, keyboard,
         expandedVideoStyle,
     ) {
         presentation.pickerOwner = controller
-        imagePicker.launch("image/*")
+        presentation.pickerReturned = false
+        // 对齐 PiliPlus 的暂停失焦：先把焦点放掉，返回后的重新聚焦才会真正把键盘叫回来。
+        focusManager.clearFocus()
+        imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
     CommentComposerEffects(
         page, controller, actions,
         snapshot.showEmoji || snapshot.showMentionPicker,
-        pickerActive = presentation.pickerOwner === controller,
+        pickerActive = pickerActive,
     )
     // 首帧面板还没组合时 FocusRequester 未 attach，requestFocus 会被吞掉；
     // editing 变 true 后再补一次，否则键盘不弹、面板停在屏外。
@@ -87,8 +115,8 @@ fun CommentReplyBar(
     val material = CommentComposerMaterial(
         TeakGlassRecipes.floatingNavigation(LocalTeakMaterialSpec.current.fineTuning), LocalTeakBackdrop.current)
     key(controller) {
-        val preview = remember(snapshot.pendingPreview) { snapshot.pendingPreview?.let(Uri::parse) }
-        val content = CommentComposerContent(snapshot, preview, page.replyTarget.name, presentation.focusRequester)
+        val images = remember(snapshot.pendingImages) { snapshot.pendingImages.map(Uri::parse) }
+        val content = CommentComposerContent(snapshot, images, page.replyTarget.name, presentation.focusRequester)
         CommentComposerBody(content, actions, material, modifier, expandedVideoStyle, showSyncToDynamic)
     }
 }

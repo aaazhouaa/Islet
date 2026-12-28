@@ -7,7 +7,7 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 
 internal data class CommentComposerContent(
     val snapshot: CommentComposerUiState,
-    val pendingPreview: Uri?,
+    val pendingImages: List<Uri>,
     val replyName: String?,
     val focusRequester: FocusRequester,
 )

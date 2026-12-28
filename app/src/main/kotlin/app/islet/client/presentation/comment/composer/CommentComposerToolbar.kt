@@ -25,7 +25,7 @@ internal fun CommentComposerToolbar(
     toggleEmoji: () -> Unit = actions::toggleEmoji,
 ) {
     val foreground = Color(0xFF666666)
-    val enabled = (content.snapshot.draft.isNotBlank() || content.snapshot.pendingPictures != null) &&
+    val enabled = (content.snapshot.draft.isNotBlank() || content.snapshot.pendingImages.isNotEmpty()) &&
         !content.snapshot.sending && !content.snapshot.uploading
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (showSyncToDynamic) {
@@ -51,7 +51,10 @@ internal fun CommentComposerToolbar(
         Spacer(Modifier.weight(1f))
         ComposerIconButton(ComposerIcon.Emoji, foreground, toggleEmoji)
         ComposerIconButton(ComposerIcon.Mention, foreground, actions::insertMention)
-        ComposerIconButton(ComposerIcon.Image, foreground, actions.pickImage)
+        // 楼中楼回复不支持带图（对齐 PiliPlus：只有根评论的输入栏显示图片入口）。
+        if (content.replyName == null) {
+            ComposerIconButton(ComposerIcon.Image, foreground, actions.pickImage)
+        }
         Spacer(Modifier.width(4.dp))
         ComposerPublishButton("发布", enabled, actions::send)
     }

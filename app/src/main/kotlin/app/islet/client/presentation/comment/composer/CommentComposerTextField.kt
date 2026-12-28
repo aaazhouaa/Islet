@@ -36,7 +36,6 @@ internal fun CommentComposerTextField(
     val emotes = LocalRichTextDependencies.current.emotes
     LaunchedEffect(emotes) { emotes.ensure() }
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val pendingPreview = content.pendingPreview
     val focusRequester = content.focusRequester
     var field by remember { mutableStateOf(TextFieldValue(draft, selection = TextRange(draft.length))) }
     LaunchedEffect(draft) {
@@ -51,8 +50,7 @@ internal fun CommentComposerTextField(
             .padding(
                 top = if (expanded) 12.dp else 13.dp, bottom = 13.dp,
                 start = 16.dp,
-                end = if (expanded) 16.dp else (8f + 64f +
-                    (if (pendingPreview != null) 30f else 0f)).dp,
+                end = if (expanded) 16.dp else (8f + 64f).dp,
             ),
         contentAlignment = Alignment.CenterStart,
     ) {

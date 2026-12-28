@@ -50,9 +50,16 @@ internal fun CommentComposerBody(
             modifier = modifier,
             trigger = {},
             field = {
-                // 编辑面板输入区固定上下限：高度随内容小幅变化，不在打字时整块面板抖。
-                Box(Modifier.fillMaxWidth().heightIn(min = 116.dp, max = 160.dp)) {
-                    CommentComposerTextField(content, actions, expanded = true)
+                Column {
+                    CommentComposerImageStrip(
+                        content.pendingImages,
+                        onRemove = actions::removeImage,
+                        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 8.dp),
+                    )
+                    // 编辑面板输入区固定上下限：高度随内容小幅变化，不在打字时整块面板抖。
+                    Box(Modifier.fillMaxWidth().heightIn(min = 116.dp, max = 160.dp)) {
+                        CommentComposerTextField(content, actions, expanded = true)
+                    }
                 }
             },
             collapsedAction = {
@@ -124,6 +131,11 @@ internal fun CommentComposerBody(
                 )
             }
 
+            CommentComposerImageStrip(
+                content.pendingImages,
+                onRemove = actions::removeImage,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+            )
             CommentComposerRow(content, actions, material)
             if (failed || uploading) {
                 Text(

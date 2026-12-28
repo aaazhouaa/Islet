@@ -19,6 +19,7 @@ internal class CommentComposerActions(
 ) {
     fun setDraft(value: String) = controller.setDraft(value)
     fun pickEmoji(value: String) = controller.appendEmoji(value)
+    fun removeImage(index: Int) = controller.removeImage(index)
     fun toggleSyncToDynamic() = controller.toggleSyncToDynamic()
     fun insertMention() { controller.showMentionPicker(true) }
     fun closeMentionPicker() { controller.showMentionPicker(false) }

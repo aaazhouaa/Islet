@@ -4,6 +4,14 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-28 评论选图返回后编辑面板自动关闭、展开面板看不到图片缩略图
+
+- **现象与根因（面板自关）**：详情页/动态详情/专栏的评论编辑面板选完图片返回后，面板自己收起，上传完的图片也看不到缩略图。`CommentReplyBar` 的选图回调里原来先 `presentation.pickerOwner = null` 再要焦点/弹键盘：ActivityResult 回调跑在 `onResume` 之前，`pickerOwner` 在暂停期 true→false 切换，组合从未观察到 `pickerActive=true`，`ComposerImeDismissEffect` 的 `LaunchedEffect(pickerActive)` 从未启动，选择器冷却（`pickerCooling`）根本没生效；选择器收起时系统隐藏 IME 的边沿（`docked` true→false）被当成「用户主动收起键盘」，触发 `exit()` → `dismiss()` 把面板关掉（行内输入栏那条路径则是 `saveAndDetach()` 把待发送图片一起清掉）。同时回调里的 `requestFocus()`/`keyboard.show()` 在窗口未恢复焦点时会被系统忽略，键盘回不来。
+- **改动 1（选择器会话跨过暂停期）**：`CommentComposerPresentationStateHolder` 新增 `pickerReturned`；结果回调只记录结果并保留 `pickerOwner`，由组合内的 `LaunchedEffect` 在恢复后的下一帧（`withFrameNanos`，最多 5 帧）拿到焦点并 `keyboard.show()` 后才清 `pickerOwner`，这样 `pickerActive=true` 一定会被组合观察到，IME 冷却从这一刻起算，覆盖选择器收起造成的 IME 变化。
+- **改动 2（展开面板补缩略图）**：缩略图原来只画在行内 `CommentComposerActionRow`，展开式编辑面板（`CommentEditorSheet` + `CommentComposerToolbar`）没有任何预览。抽出共用 `CommentComposerPreview`（26dp 圆角缩略图），在工具栏「图片」按钮左侧渲染 `pendingPreview`，选图后上传中/上传完成都能看到。
+- **对齐 PiliPlus（`lib/pages/video/reply_new/view.dart`、`lib/pages/common/publish/common_rich_text_pub_page.dart`、`lib/http/msg.dart`）**：PiliPlus 的回复面板是独立路由，不跟 IME 耦合，所以不会因键盘收起被关掉；它选图后直接用本地文件画缩略图（带 × 移除）并等到发送时才 `upload_bfs`（`category=daily`/`biz=new_dyn`）上传，`pictures` 传 `{img_width,img_height,img_size,img_src}` 数组；楼中楼回复页（`root != 0`）不显示图片入口；暂停时 `focusNode.unfocus()`、恢复后 post-frame `requestFocus()`。已在 Islet 上对齐：（1）选图改多选（`PickMultipleVisualMedia`，最多 9 张，超出 toast），本地 uri 存 `pendingImages`，缩略图条（`CommentComposerImageStrip`，56dp，可横滑，每张右上角 × 移除），展开面板放输入区上方、行内输入栏放在胶囊上方；（2）上传改到发送时：`CommentComposerStateHolder.send` 先 `images.upload(pendingImages)`（`CommentImageRepository.upload` 改收列表，infra 并行上传后合并成一个 `pictures` 数组，任一张失败整批作废），失败保留图片可重试、不调 sender，`uploading` 期间屏蔽选图/移除；（3）`saveAndDetach`/`bindTarget`（非 `root`）/移除图片递增 `imageGeneration`，在途上传结果作废；（4）上传文件名从 `image` 改为 `image.<mime 子类型>`（与私信上传/PiliPlus 原始文件名一致）；（5）选图前 `focusManager.clearFocus()`，返回后重新聚焦；（6）楼中楼回复（`replyName != null`）隐藏图片入口，`bindTarget` 切到非 `root` 目标时丢弃待发图片（B 站不支持楼中楼带图）。仍与 PiliPlus 不同的：无裁剪、点缩略图不进退查看器。
+- **验证**：`:app:compileDebugKotlin` 通过；`:app:testDebugUnitTest --tests "app.islet.client.feature.comment.*"` 5 类 68 例全部通过；`:infra:bili:testDebugUnitTest --tests "app.islet.client.infra.bili.BiliCommentImageRepositoryTest"` 3 例通过（列表并行上传合并、空列表/任一张失败无载荷、取消传播）。容器无设备，未做装机验收；手动清单：详情页评论区选图返回（选图/取消各一次）面板不自动关且键盘回来、缩略图显示在上传中和上传完成后、上传完成后直接点发布能带图发出、全屏评论面板选图返回键盘回来且图片保留。
+
 ## 2026-12-28 版本升级 1.1.7
 
 - **版本**：本地 tag 升到 `1.1.7`，构建时 versionName 取 tag、versionCode 为 10107。

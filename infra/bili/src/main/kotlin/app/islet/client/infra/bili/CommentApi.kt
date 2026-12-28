@@ -178,7 +178,8 @@ internal suspend fun BiliApiContext.uploadCommentImage(uri: android.net.Uri): St
             .setType(okhttp3.MultipartBody.FORM)
             .addFormDataPart(
                 "file_up",
-                "image",
+                // 对齐 PiliPlus/私信上传：文件名带上扩展名，接口会按扩展名判类型。
+                "image.${mime.substringAfter('/')}",
                 bytes.toRequestBody(mime.toMediaTypeOrNull()),
             )
             .addFormDataPart("category", "daily")
