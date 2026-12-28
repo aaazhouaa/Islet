@@ -69,6 +69,15 @@ class BiliCookieJar(context: Context) : CookieJar {
 
     fun value(name: String): String = cookies[name]?.value.orEmpty()
 
+    /** 登录参数用的持久化设备 buvid（XY 开头），与 Cookie 里的 buvid3 分开，登出清 Cookie 时保留。 */
+    val deviceBuvid: String
+        get() {
+            prefs.getString(KEY_DEVICE_BUVID, null)?.takeIf { it.isNotBlank() }?.let { return it }
+            val generated = generateBiliDeviceBuvid()
+            prefs.edit().putString(KEY_DEVICE_BUVID, generated).apply()
+            return generated
+        }
+
     /** 拼成 Cookie 请求头；播放器直接拉流时也要带，否则部分 CDN 会 403。 */
     fun header(): String = cookies.values.joinToString("; ") { "${it.name}=${it.value}" }
 
@@ -98,5 +107,6 @@ class BiliCookieJar(context: Context) : CookieJar {
 
     private companion object {
         const val KEY_COOKIES = "cookies_v1"
+        const val KEY_DEVICE_BUVID = "device_buvid"
     }
 }

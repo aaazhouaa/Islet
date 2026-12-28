@@ -24,6 +24,9 @@ internal const val BILI_APP_TRACE_ID =
     "11111111111111111111111111111111:1111111111111111:0:0"
 internal const val BILI_APP_STATISTICS =
     """{"appId":1,"platform":3,"version":"8.43.0","abtest":""}"""
+/** HD 端（BiliDroid/2.0.1、mobi_app=android_hd）的 statistics，appId=5 对应 HD 客户端。 */
+internal const val BILI_HD_STATISTICS =
+    """{"appId":5,"platform":3,"version":"2.0.1","abtest":""}"""
 /** Android App 的 appkey / appsec，用于 app.bilibili.com 的签名。 */
 internal const val BILI_APP_KEY = "dfca71928277209b"
 internal const val BILI_APP_SEC = "b5475a8825547a4fc26c7d518eaaa02e"

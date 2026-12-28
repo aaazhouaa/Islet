@@ -33,8 +33,8 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import app.islet.client.core.model.user.GeetestResult
 import app.islet.client.feature.login.application.CredentialsLoginUiState
 import app.islet.client.presentation.login.GeetestDialog
-import app.islet.client.presentation.login.GeetestResponse
-import app.islet.client.presentation.login.consumeGeetestResult
+import app.islet.client.presentation.login.consumeGeetestEvent
+import app.islet.client.presentation.login.toLoginGeetestResult
 
 /** 密码 / 短信登录共用的输入行样式与状态提示，两套表单都从这里取件。 */
 
@@ -106,31 +106,38 @@ internal fun CredentialsTextField(
 }
 
 /**
- * 极验流程统一编排：state.geetest 出现时弹 WebView，结果经 consumeGeetestResult
+ * 极验流程统一编排：state.geetest 出现时弹 WebView，结果经 consumeGeetestEvent
  * 回传后调用 onVerified（由各表单决定是重试登录还是重发短信）。
  */
 @Composable
-internal fun GeetestFlow(state: CredentialsLoginUiState, onVerified: (GeetestResponse, String) -> Unit) {
-    val challenge = state.geetest ?: return
-    var showDialog by remember(challenge) { mutableStateOf(true) }
-    var token by remember(challenge) { mutableStateOf(challenge.recaptchaToken) }
+internal fun GeetestFlow(state: CredentialsLoginUiState, onVerified: (GeetestResult) -> Unit) {
+    val session = state.geetest ?: return
+    var showDialog by remember(session) { mutableStateOf(true) }
+    val currentOnVerified by androidx.compose.runtime.rememberUpdatedState(onVerified)
     if (!showDialog) return
     GeetestDialog(
-        gt = challenge.geeGt,
-        challenge = challenge.geeChallenge,
-        onSuccess = { onVerified(it, token) },
-        onError = { message -> showDialog = false },
+        gt = session.geeGt,
+        challenge = session.geeChallenge,
+        isV4 = session.recaptchaType == "geetest4",
+        onError = { showDialog = false },
         onDismiss = { showDialog = false },
     )
     // bridge 回调在 WebView 线程暂存，这里轮询消费。
-    LaunchedEffect(challenge) {
+    LaunchedEffect(session) {
         while (showDialog) {
             kotlinx.coroutines.delay(200)
-            val response = consumeGeetestResult()
-            if (response != null) {
-                showDialog = false
-                onVerified(response, token)
-                break
+            val event = consumeGeetestEvent() ?: continue
+            when (event.type) {
+                "success" -> {
+                    val response = event.response ?: continue
+                    showDialog = false
+                    currentOnVerified(response.toLoginGeetestResult(session))
+                    break
+                }
+                else -> {
+                    showDialog = false
+                    break
+                }
             }
         }
     }
@@ -145,9 +152,8 @@ internal fun PasswordLoginForm(controller: app.islet.client.feature.login.applic
     var password by remember { mutableStateOf("") }
     var riskCode by remember { mutableStateOf("") }
 
-    GeetestFlow(state) { response, token ->
+    GeetestFlow(state) { geetest ->
         scope.launch {
-            val geetest = GeetestResult(response.challenge, response.validate, response.seccode, token)
             // 风控短信的极验要回到「重发短信」，不能拿它去重试密码登录。
             if (controller.state.value.geetestForRiskSms) {
                 controller.sendRiskSms(geetest)
@@ -205,9 +211,9 @@ internal fun SmsLoginForm(controller: app.islet.client.feature.login.application
         }
     }
 
-    GeetestFlow(state) { response, token ->
+    GeetestFlow(state) { geetest ->
         scope.launch {
-            controller.send(86, tel, GeetestResult(response.challenge, response.validate, response.seccode, token))
+            controller.send(86, tel, geetest)
         }
     }
 

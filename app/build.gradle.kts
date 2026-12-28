@@ -165,6 +165,8 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:common"))
     testImplementation("junit:junit:4.13.2")
+    // 纯 JVM 单测解析极验 WebView bridge 回传的 JSONObject（Android 自带 org.json 在本地单测中不可用）。
+    testImplementation(libs.json.jvm)
     implementation(project(":core:model"))
     implementation(project(":TeakUI"))
     implementation(project(":danmaku-engine"))
