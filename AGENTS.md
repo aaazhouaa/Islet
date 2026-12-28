@@ -260,6 +260,7 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 
 | 日期 | 变更 | 位置 |
 |---|---|---|
+| 2026-12-28 | 版本升级 1.1.7（本地 tag，versionCode 10107） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-28 | 修复推荐跳转返回旧页后不自动续播（onResume 提前消费 pendingResume，续播统一交给 ON_RESUME 的 resumeDecoding 之后；多级返回时 pauseAll 不再清掉已挂起页面的 pendingResume；续播撤销改按本页 ended 复核） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-28 | 正文表情对齐 PiliPlus：动态/图文解析 `rich_text_nodes` 表情；表情占位固定 20dp × size；私信 `e_infos.size` 传入渲染 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-28 | 推荐视频跳转恢复旧页暂停（厂商转场不再旁路 onClick）；toast 统一入口新提示顶掉旧提示不再排队；评论图片上传改用 upload_bfs 并输出 pictures 数组 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

@@ -4,6 +4,10 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-28 版本升级 1.1.7
+
+- **版本**：本地 tag 升到 `1.1.7`，构建时 versionName 取 tag、versionCode 为 10107。
+
 ## 2026-12-28 从推荐视频返回旧页后自动续播失效（onResume 提前消费 pendingResume）
 
 - **现象与根因**：详情页点推荐视频跳转再返回后，旧页停在暂停态（位置保留、画面恢复，但不自动续播）；后台播放关闭时从后台回前台同样不续播。`c7708e8c` 让离开的旧页 `player.stop()` 释放解码器并登记 `pendingResume`，但 `VideoActivity.onResume` 里的 `VideoPageBus.resumeIfPending()` 先于生命周期 ON_RESUME 执行：此时播放器还是 stop 后的 IDLE，`play()` 无源可播却把 `pendingResume` 消费掉；API 29+ 的 ON_RESUME 由 `ReportFragment` 的 `onActivityPostResumed` 在 `onResume()` 返回后才派发，`PlayerLifecycleEffects` 的 ON_RESUME 再 `resumeDecoding()` → `prepareSource(autoPlay = false)` 把 `playWhenReady` 写回 false，随后 `resumeIfPending()` 已是空操作。
