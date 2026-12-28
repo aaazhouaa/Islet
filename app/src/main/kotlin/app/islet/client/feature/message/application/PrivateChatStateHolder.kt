@@ -57,7 +57,7 @@ internal class PrivateChatStateHolder(
                 if (attempt < 2) wait(400)
             }
             mutable.update { if (loaded != null) it.copy(messages = loaded.items, emotes = loaded.emotes,
-                historyCursor = loaded.next, loading = false, loadErrorText = null)
+                emoteSizes = loaded.emoteSizes, historyCursor = loaded.next, loading = false, loadErrorText = null)
                 else it.copy(loadError = true, loadErrorText = loadFailure, loading = false) }
             if (loaded != null) acknowledgeLatest(token)
             val avatar = repository.myAvatar()
@@ -79,7 +79,8 @@ internal class PrivateChatStateHolder(
             ensureCurrent(token)
             mutable.update { current -> when (result) {
                 is Outcome.Success -> current.copy(messages = (result.value.items + current.messages)
-                    .distinctBy { it.id }.sortedBy { it.sequence }, historyCursor = result.value.next, emotes = current.emotes + result.value.emotes)
+                    .distinctBy { it.id }.sortedBy { it.sequence }, historyCursor = result.value.next,
+                    emotes = current.emotes + result.value.emotes, emoteSizes = current.emoteSizes + result.value.emoteSizes)
                 is Outcome.Failure -> current.copy(historyError = result.error.chatText("历史消息加载失败"))
             } }
         } finally {
@@ -95,7 +96,8 @@ internal class PrivateChatStateHolder(
         if (result is Outcome.Failure) return result
         val page = (result as Outcome.Success).value
         val updates = page.items.associateBy { it.id }
-        mutable.update { it.copy(emotes = it.emotes + page.emotes, messages = (it.messages.filterNot { item -> item.id in updates } + page.items)
+        mutable.update { it.copy(emotes = it.emotes + page.emotes, emoteSizes = it.emoteSizes + page.emoteSizes,
+            messages = (it.messages.filterNot { item -> item.id in updates } + page.items)
             .sortedBy { item -> item.sequence }) }
         return if (shouldAcknowledge()) acknowledgeLatest(token) else Outcome.Success(Unit)
     }

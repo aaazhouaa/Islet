@@ -4,6 +4,13 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-28 正文表情对齐 PiliPlus：动态 rich_text_nodes 表情、尺寸 20dp × size、私信大表情
+
+- **动态/图文表情（根因）**：动态页与动态详情的正文只取 `module_dynamic.desc.text` / `major.opus.summary.text`，没有解析同一对象里的 `rich_text_nodes`；正文里的 `[表情]` 只能靠个人表情面板快照（`/x/emote/user/panel/web`，未登录为空）匹配，面板里没有的表情包（装扮表情、大表情等）就原样显示成 `[xxx]` 文本。对照 PiliPlus `lib/pages/dynamics/widgets/rich_node_panel.dart` 与 `lib/pages/article/widgets/opus_content.dart`：`RICH_TEXT_NODE_TYPE_EMOJI` 节点自带 `emoji.webp_url/gif_url/icon_url` 与 `size`。`FeedContentMapper` 现在解析 `desc` 与 `opus.summary` 的 `rich_text_nodes`（webp → gif → icon_url → url，size 默认 1），写入 `FeedItem.emotes/emoteSizes`；`FeedCardText`/`ForwardedFeedText` 传给 `EmoteTextContent.extraEmotes/extraEmoteSizes`；`RouteJsonCodec` 的 `Feed` 快照同步编解码这两个字段，避免跨页丢失。
+- **表情尺寸**：原来占位按正文字号缩放（1.25×，size≥2 时 2×），评论 14sp 下大表情只有 28sp，而 PiliPlus 是 `size * 20.0` 逻辑像素（普通 20dp、大表情 40dp）。`RichTextEmote` 改为固定 `20dp × size`（经 `Density.toSp()` 换算，不随正文字号与字体缩放变化），`RichTextRenderContext` 增加 `density` 并进入 `remember` 键。
+- **私信表情尺寸**：`e_infos` 的 `size` 之前未使用（只取 url），大表情在私信里按普通尺寸显示；`ChatMessagePage` 新增 `emoteSizes`，`PrivateMessageMapper` 读取 `e_infos.size`，经 `PrivateChatUiState`/`PrivateChatStateHolder` 传到 `ChatBubble` 的 `extraEmoteSizes`；`RichTextPolicy` 的尺寸查表兼容带方括号的键（`e_infos.text` 就是 `[表情]`）。
+- **验证**：`FeedItemMapperTest` 新增 rich_text_nodes 表情用例（desc 与 opus.summary 两条、webp 优先、无图跳过）、`ImMappingTest` 断言 `e_infos.size`、`RouteJsonCodecTest` 快照含表情；`:infra:bili:testDebugUnitTest`（含 `FeedItemMapperTest`/`ImMappingTest`/`FeedPageMapperTest`）、`:core:application:test`、`:infra:storage:testDebugUnitTest`、`:app:compileDebugKotlin` 通过。容器无设备，未做装机验收；手动清单：动态/图文/转发动态含装扮表情与大表情的显示（含未登录）、动态详情与返回、评论区大表情尺寸、私信大表情。
+
 ## 2026-12-28 推荐视频跳转误报播放失败（转场旁路暂停）+ toast 不排队 + 评论图片上传改用 upload_bfs
 
 - **推荐视频跳转（根因）**：详情页尾部相关推荐走 `RelatedRow` → `TeakOneTake.openVideo`，而 `TeakOneTake` 的成功路径自己构造 `Route.Video` 并 `startActivity`，调用方的 `onClick`（`VideoScreenPager.onRelated` 里的 `page.pauseAll()` + `fullscreenHandoff.openedFrom = page` + `navigateToVideo(fullscreen=...)`）只在转场失败兜底时才执行。正常点推荐视频时旧页播放器不暂停、不释放解码器，新页起播就报解码失败，换源链把解码失败当画质问题弹「当前清晰度播放失败，已切换到兼容画质」「播放失败，请尝试切换清晰度」；同类旁路还让首页卡片的 `state.open(video)` 与动态卡片的 `FeedActions.open`（`markSeen`）在正常路径不执行。

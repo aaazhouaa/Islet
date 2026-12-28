@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import app.islet.client.core.application.*
@@ -51,4 +52,6 @@ internal class RichTextRenderContext(val content: EmoteTextContent, val style: E
     val decorations: EmoteTextDecorations, val actions: RichTextActions, val linkColor: Color,
     val biliTitles: Map<String, ResolvedVideoLink>, val analysis: RichTextAnalysis,
     /** 关键词着色：主题色，深色模式压到 80%。 */
-    val wordSearchColor: Color = linkColor)
+    val wordSearchColor: Color = linkColor,
+    /** 表情占位按 dp 固定换算 sp（不随正文字号缩放）。 */
+    val density: Density)

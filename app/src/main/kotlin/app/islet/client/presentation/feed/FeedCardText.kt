@@ -41,6 +41,8 @@ internal fun FeedCardText(item: FeedItem, expanded: Boolean) {
                 // 接口正文常以空行结尾；直接渲染会给最后一行再留一整行高度，
                 // 看起来就是文字和下面视频中间空了一大块。
                 text = item.text.trimEnd(),
+                extraEmotes = item.emotes,
+                extraEmoteSizes = item.emoteSizes,
             ),
             style = EmoteTextStyle(
                 color = colors.onBackground,

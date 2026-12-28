@@ -66,6 +66,32 @@ class FeedItemMapperTest {
         assertNull(result.imageAspectRatios["https://img/b.jpg"])
         assertEquals("https://img/pgc.jpg@720w_405h_1c.webp", result.pgcCover)
     }
+    @Test fun richTextEmojiNodesProvideEmoteUrlsAndSizes() {
+        val nodes = JSONArray()
+            .put(JSONObject().put("type", "RICH_TEXT_NODE_TYPE_TEXT").put("text", "文字"))
+            .put(JSONObject().put("type", "RICH_TEXT_NODE_TYPE_EMOJI").put("text", "[笑哭]")
+                .put("emoji", JSONObject().put("icon_url", "//img/emote.png").put("size", 1)))
+            .put(JSONObject().put("type", "RICH_TEXT_NODE_TYPE_EMOJI").put("orig_text", "[大表情]")
+                .put("emoji", JSONObject().put("webp_url", "//img/big.webp").put("gif_url", "//img/big.gif")
+                    .put("icon_url", "//img/big.png").put("size", 2)))
+            .put(JSONObject().put("type", "RICH_TEXT_NODE_TYPE_EMOJI").put("text", "[无图]")
+                .put("emoji", JSONObject().put("size", 1)))
+        val raw = item(desc = "文字[笑哭][大表情][无图]")
+        raw.getJSONObject("modules").getJSONObject("module_dynamic").getJSONObject("desc")
+            .put("rich_text_nodes", nodes)
+        val result = parseFeedItem(raw)!!
+        assertEquals(mapOf("笑哭" to "https://img/emote.png", "大表情" to "https://img/big.webp"), result.emotes)
+        assertEquals(mapOf("笑哭" to 1, "大表情" to 2), result.emoteSizes)
+    }
+    @Test fun opusSummaryEmojiNodesAreParsedToo() {
+        val summary = JSONObject().put("text", "[大表情]").put("rich_text_nodes", JSONArray().put(
+            JSONObject().put("type", "RICH_TEXT_NODE_TYPE_EMOJI").put("text", "[大表情]")
+                .put("emoji", JSONObject().put("icon_url", "https://img/big.png").put("size", 2))))
+        val major = JSONObject().put("opus", JSONObject().put("summary", summary))
+        val result = parseFeedItem(item(major = major))!!
+        assertEquals("https://img/big.png", result.emotes["大表情"])
+        assertEquals(2, result.emoteSizes["大表情"])
+    }
     @Test fun originalForwardingStillStopsAfterOneLevel() {
         val raw = item("one").put("orig", item("two").put("orig", item("three")))
         val result = parseFeedItem(raw)!!

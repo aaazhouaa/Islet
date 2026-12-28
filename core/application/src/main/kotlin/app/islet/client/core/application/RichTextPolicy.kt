@@ -143,7 +143,8 @@ private fun addRichEmotes(
         val url = emotes[token] ?: emotes[match.value] ?: continue
         val start = match.range.first; val end = match.range.last + 1
         if (hits.any { it.start < end && start < it.end }) continue
-        hits += RichTextHit(start, end, emoteToken = token, emoteUrl = url, emoteSize = sizes[token] ?: 1)
+        // 字典键可能带方括号（私信 e_infos.text 就是 `[表情]`），尺寸同样两种键都认。
+        hits += RichTextHit(start, end, emoteToken = token, emoteUrl = url, emoteSize = sizes[token] ?: sizes[match.value] ?: 1)
     }
 }
 

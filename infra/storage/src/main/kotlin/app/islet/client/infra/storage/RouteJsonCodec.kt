@@ -120,6 +120,7 @@ class RouteJsonCodec {
         put("isCharge", d.isCharge)
         put("pgcCover", d.pgcCover); put("pgcTitle", d.pgcTitle); put("pgcLabel", d.pgcLabel)
         put("moduleTag", d.moduleTag); put("ipLocation", d.ipLocation)
+        put("emotes", JSONObject(d.emotes)); put("emoteSizes", JSONObject(d.emoteSizes))
         put("liveRecommendation", d.liveRecommendation?.let {
             JSONObject().put("roomId", it.roomId).put("title", it.title).put("cover", it.cover)
                 .put("live", it.live).put("areaName", it.areaName).put("watched", it.watched)
@@ -147,6 +148,8 @@ class RouteJsonCodec {
         ),
         commentOid = d.getString("commentOid"),
         commentType = d.getInt("commentType"),
+        emotes = d.optJSONObject("emotes")?.let { o -> o.keys().asSequence().associateWith { o.optString(it) } }.orEmpty(),
+        emoteSizes = d.optJSONObject("emoteSizes")?.let { o -> o.keys().asSequence().associateWith { o.optInt(it, 1) } }.orEmpty(),
         attachments = FeedAttachments(
             title = d.optString("title"),
             orig = d.optJSONObject("orig")?.let(::readFeed),

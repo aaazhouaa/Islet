@@ -18,14 +18,13 @@ import coil.compose.AsyncImage
 import app.islet.client.core.application.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-/** 普通表情占正文的 1.25 倍，大表情按官方客户端约两倍行高显示。 */
-private fun emoteScale(size: Int): Float = if (size >= 2) 2f else 1.25f
+/** 与 PiliPlus 一致：表情固定 20dp × size（普通 20dp、大表情 40dp），不随正文字号缩小。 */
+private val EmoteUnitSize = 20.dp
 
 internal fun AnnotatedString.Builder.appendRichEmote(runtime: RichTextRenderContext, inline: MutableMap<String, InlineTextContent>, hit: RichTextHit, key: String) {
-    val fontSize = runtime.style.fontSize
     val token = hit.emoteToken.orEmpty()
-    // 占位高度同时决定行高：大表情不把 Placeholder 撑到两倍就会被上一行裁掉。
-    val edge = fontSize * emoteScale(hit.emoteSize)
+    // 占位高度同时决定行高：大表情不把 Placeholder 撑到 40dp 就会被上一行裁掉。
+    val edge = with(runtime.density) { (EmoteUnitSize * hit.emoteSize.coerceAtLeast(1)).toSp() }
     appendInlineContent(key, "[$token]")
     inline[key] = InlineTextContent(
         Placeholder(

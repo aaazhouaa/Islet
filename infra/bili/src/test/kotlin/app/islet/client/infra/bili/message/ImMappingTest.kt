@@ -27,9 +27,10 @@ class ImMappingTest {
         val result = mapPrivateMessagePage(JSONObject("""{"messages":[
             {"msg_key":1,"msg_seqno":1,"msg_type":5,"content":"9"},
             {"msg_key":2,"msg_seqno":2,"msg_type":10,"content":"{\"title\":\"通知\",\"jump_uri\":\"https://example.com\",\"jump_uri_2\":\"https://example.com/2\"}"}],
-            "e_infos":[{"text":"[表情]","url":"still","gif_url":"animated"}]}"""), 1, null)
+            "e_infos":[{"text":"[表情]","url":"still","gif_url":"animated","size":2}]}"""), 1, null)
         assertEquals(1, result.items.size)
         assertEquals(2, result.items.single().card!!.children.size)
         assertEquals("animated", result.emotes["[表情]"])
+        assertEquals(2, result.emoteSizes["[表情]"])
     }
 }

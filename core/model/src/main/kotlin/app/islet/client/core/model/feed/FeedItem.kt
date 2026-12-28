@@ -15,6 +15,9 @@ data class FeedItem(
     val commentType: Int = 17,
     val attachments: FeedAttachments = FeedAttachments(),
     val imageAspectRatios: Map<String, Double?> = emptyMap(),
+    /** 动态正文 `rich_text_nodes` 自带的表情字典（不含方括号）与尺寸；正文渲染靠它显示未下载表情包。 */
+    val emotes: Map<String, String> = emptyMap(),
+    val emoteSizes: Map<String, Int> = emptyMap(),
 ) {
     val name get() = author.name
     val face get() = author.face

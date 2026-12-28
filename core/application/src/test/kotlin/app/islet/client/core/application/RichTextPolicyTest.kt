@@ -30,6 +30,12 @@ class RichTextPolicyTest {
             emoteSizes = mapOf("big" to 2),
         )
         assertEquals(listOf(2, 1), plan.hits.map { it.emoteSize })
+        // 私信 e_infos 的尺寸键带方括号，也要能命中。
+        val bracketed = analyzeRichText(
+            "[big]", mapOf("[big]" to "big-url"), emptyMap(), false,
+            emoteSizes = mapOf("[big]" to 2),
+        )
+        assertEquals(2, bracketed.hits.single().emoteSize)
     }
 
     @Test fun longPackageEmoteNamesAreRecognizedWithoutTruncation() {

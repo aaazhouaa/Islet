@@ -35,6 +35,7 @@ internal fun ChatBubble(
     otherAvatar: String,
     myAvatar: String,
     emotes: Map<String, String> = emptyMap(),
+    emoteSizes: Map<String, Int> = emptyMap(),
     talkerId: Long = 0,
 ) {
     val colors = MiuixTheme.colorScheme
@@ -73,7 +74,7 @@ internal fun ChatBubble(
             } else if (message.text.isNotBlank()) {
                 EmoteText(
                     content = EmoteTextContent(
-                        text = message.text, extraEmotes = emotes,
+                        text = message.text, extraEmotes = emotes, extraEmoteSizes = emoteSizes,
                     ),
                     style = EmoteTextStyle(
                         color = if (mine) colors.onPrimary else colors.onBackground,

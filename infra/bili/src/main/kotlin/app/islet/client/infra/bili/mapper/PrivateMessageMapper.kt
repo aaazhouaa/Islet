@@ -38,6 +38,8 @@ internal fun mapPrivateMessagePage(data: JSONObject, own: Long, before: Long?): 
         )
     }.sortedBy { it.sequence }
     val next = data.optString("min_seqno").toLongOrNull() ?: 0L
+    val infos = data.optJSONArray("e_infos").objects()
     return ChatMessagePage(items, sessionContinuation(before ?: 0L, next, data.optInt("has_more") == 1),
-        data.optJSONArray("e_infos").objects().associate { it.s("text") to it.s("gif_url").ifBlank { it.s("url") } })
+        infos.associate { it.s("text") to it.s("gif_url").ifBlank { it.s("url") } },
+        infos.associate { it.s("text") to (it.optInt("size", 1).takeIf { size -> size > 0 } ?: 1) })
 }

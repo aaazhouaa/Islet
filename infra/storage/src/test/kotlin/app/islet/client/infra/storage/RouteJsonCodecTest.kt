@@ -63,6 +63,8 @@ class RouteJsonCodecTest {
         ),
         commentOid = "oid",
         commentType = 11,
+        emotes = mapOf("表情" to "https://img/emote.png"),
+        emoteSizes = mapOf("表情" to 2),
         attachments = FeedAttachments(
             title = "文章",
             isCollection = true,

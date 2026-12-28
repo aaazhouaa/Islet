@@ -46,17 +46,18 @@ internal fun EmoteText(content: EmoteTextContent, style: EmoteTextStyle, modifie
     }
     val inline = remember(map, text, style.fontSize) { mutableMapOf<String, InlineTextContent>() }
     val wordSearchColor = com.aritxonly.teak.common.theme.teakAccentTextColor()
+    val density = androidx.compose.ui.platform.LocalDensity.current
     val runtime = RichTextRenderContext(content, style, decorations,
         RichTextActions(
             { dependencies.openVideo(context, it) },
             { url -> scope.launch { app.islet.client.openBiliOrExternal(context, url) } },
             onMentionClick, onSeek, onWordSearchClick),
-        linkColor, biliTitles, analysis, wordSearchColor)
+        linkColor, biliTitles, analysis, wordSearchColor, density)
     val annotated = remember(map, sizes, text, content.prefix, style.prefixColor, style.prefixWeight,
         decorations.prefixBadge != null, decorations.prefixColon, decorations.onPrefixClick != null, style.fontSize, decorations.trailingContent != null,
         analysis.mentionList, style.mentionColor, style.replyTargetMentionColor, style.vipMentionColor,
         content.vipMentions, onMentionClick != null, analysis.hasUrl, linkColor, biliTitles, onSeek != null,
-        analysis.hasWordSearch, onWordSearchClick != null, wordSearchColor) {
+        analysis.hasWordSearch, onWordSearchClick != null, wordSearchColor, density) {
         buildRichText(runtime, inline)
     }
     AnnotatedEmoteText(annotated, inline, style, modifier)

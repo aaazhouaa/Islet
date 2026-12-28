@@ -76,3 +76,19 @@ core:application:test、infra:bili:testDebugUnitTest、app:assembleDebug 和分�
 页面观察测试原先锁定“不再更新”的行为，本轮改为验证预加载完成自动更新。
 仍需装机核对：浏览一部分表情后重启/断网，已见图片命中磁盘；未见图片不应批量下载，
 联网后滚动到新区域才加载；切包/大字体/窄屏下保持固定高度。
+
+## 正文表情对齐 PiliPlus（2026-12-28）
+
+- **动态 / 图文正文**：此前只读 `module_dynamic.desc.text` / `major.opus.summary.text`，
+  正文里的 `[表情]` 只靠个人表情面板快照匹配，面板没有的表情（装扮表情、大表情，或未登录时全部）
+  原样显示为 `[xxx]` 文本。对照 PiliPlus `rich_node_panel.dart` / `opus_content.dart`，
+  改为解析 `rich_text_nodes` 的 `RICH_TEXT_NODE_TYPE_EMOJI` 节点：`emoji.webp_url` → `gif_url` →
+  `icon_url` → `url`，`size` 默认 1；写入 `FeedItem.emotes/emoteSizes`，由 `FeedCardText` /
+  `ForwardedFeedText` 传给 `EmoteTextContent`；`RouteJsonCodec` 的 Feed 快照同步编解码。
+- **尺寸**：`RichTextEmote` 由「字号 × 1.25 / ×2」改为固定 `20dp × size`（PiliPlus 的
+  `size * 20.0`），经 `Density.toSp()` 换算，不随正文字号与字体缩放变化；大表情 40dp。
+- **私信**：`e_infos.size` 之前未使用；`ChatMessagePage.emoteSizes` 经 `PrivateChatStateHolder`
+  传到 `ChatBubble` 的 `extraEmoteSizes`。
+- **验证**：`FeedItemMapperTest`（rich_text_nodes 表情）、`ImMappingTest`（e_infos.size）、
+  `RouteJsonCodecTest`（快照表情）；`:infra:bili:testDebugUnitTest`、`:core:application:test`、
+  `:infra:storage:testDebugUnitTest`、`:app:compileDebugKotlin` 通过；容器无设备，未做装机验收。

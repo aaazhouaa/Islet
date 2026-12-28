@@ -32,6 +32,8 @@ internal fun ForwardedFeedText(item: FeedItem) {
         EmoteText(
             content = EmoteTextContent(
                 text = item.text,
+                extraEmotes = item.emotes,
+                extraEmoteSizes = item.emoteSizes,
             ),
             style = EmoteTextStyle(
                 color = colors.onBackground,
