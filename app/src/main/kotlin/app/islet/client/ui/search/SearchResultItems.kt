@@ -75,9 +75,6 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.videoResultRows
     enableOneTake: Boolean = true,
     /**
      * 点击后、跳转前执行的准备动作（例如把当前列表塞进播放队列）。
-     *
-     * 不能写进 [onOpenVideo]：厂商转场由系统动画自己启动 VideoActivity，
-     * [onOpenVideo] 只是动画失败时的兜底，正常路径永远不会执行。
      */
     onBeforeOpen: ((app.islet.client.data.VideoItem) -> Unit)? = null,
     /** 页内标签切换动画：由页面传入 contentSwitchItem()，卡片读同一份进度一起滑入。 */
@@ -120,7 +117,7 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.videoResultRows
         val open = {
             onBeforeOpen?.invoke(video)
             if (enableOneTake) {
-                oneTake.open(itemContext, video, cardRadiusPx) { onOpenVideo(video) }
+                oneTake.open(itemContext, cardRadiusPx) { onOpenVideo(video) }
             } else {
                 onOpenVideo(video)
             }

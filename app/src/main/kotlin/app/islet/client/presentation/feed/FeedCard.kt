@@ -88,7 +88,7 @@ private fun Modifier.feedCardGestures(
             indication = null,
             onClick = {
                 if (presentation.animatedOpen && item.mid > 0L) {
-                    oneTake.openFeed(context, item, cardRadiusPx) { actions.onOpen() }
+                    oneTake.openFeed(context, cardRadiusPx) { actions.onOpen() }
                 } else {
                     actions.onOpen()
                 }
@@ -153,6 +153,6 @@ private fun FeedCardMedia(
         } else actions.onOpen()
     }
     FeedCardAttachments(item, actions, presentation) { video ->
-        oneTake.open(context, video, cardRadiusPx) { actions.onOpenVideo(video) }
+        oneTake.open(context, cardRadiusPx) { actions.onOpenVideo(video) }
     }
 }

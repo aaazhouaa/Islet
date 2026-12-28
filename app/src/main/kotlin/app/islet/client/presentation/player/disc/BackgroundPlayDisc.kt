@@ -55,7 +55,7 @@ private fun rememberDiscRuntime(settings: SettingsBindings, dependencies: DiscDe
                         startPositionMs = dependencies.playback.positionMs.coerceAtLeast(0L),
                     ),
                 )
-                oneTake.open(context, target, radiusPx) { onOpenFallback(target) }
+                oneTake.open(context, radiusPx) { onOpenFallback(target) }
             }
         }
     }

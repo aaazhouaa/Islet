@@ -25,8 +25,7 @@ internal fun LazyGridScope.libraryModeGridItems(
     videoResultRows(
         videos = rows,
         keyPrefix = "library-${layout.mode}-",
-        // 队列必须在点击时、跳转前就准备好：厂商转场会由系统动画自己起 VideoActivity，
-        // onOpenVideo 只是动画失败时的兜底，正常路径根本不执行，写在那里等于没准备。
+        // 队列必须在点击时、跳转前就准备好；onOpenVideo 只负责真正跳转。
         onBeforeOpen = { video ->
             if (!content.batchMode) {
                 // 稍后再看把整页当成一个本地合集；收藏/历史只保留普通连播队列。

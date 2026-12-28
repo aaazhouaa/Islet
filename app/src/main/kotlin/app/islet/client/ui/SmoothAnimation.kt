@@ -107,18 +107,30 @@ private var lastToast: Toast? = null
 private var lastToastMessage: String? = null
 private var lastToastAtMs = 0L
 
-/** 短提示约 2 秒：这段时间内重复触发同一条文案只刷新显示时间，不再往系统队列里再排一条。 */
-private const val TOAST_REFRESH_WINDOW_MS = 2_000L
+/** 短提示约 2 秒：这段时间内同一条文案已经在显示时不再重复弹。 */
+private const val TOAST_DEDUPE_WINDOW_MS = 2_000L
 
-fun Context.showToast(message: String) {
+/**
+ * 全局唯一的 toast 入口。
+ *
+ * 新提示先取消上一条再显示：Android 每次 show() 都会往系统队列排一条，
+ * 连续操作（连点点赞/取消）会把系统队列排满，提示滞后一条条播完。
+ * 同一条文案在显示窗口内重复触发时直接忽略，避免反复弹出。
+ */
+fun Context.showToast(message: String, duration: Int = Toast.LENGTH_SHORT) {
+    if (message.isBlank()) return
     val appContext = applicationContext ?: this
     synchronized(toastLock) {
         val now = android.os.SystemClock.elapsedRealtime()
-        val repeated = message == lastToastMessage && now - lastToastAtMs < TOAST_REFRESH_WINDOW_MS
-        if (repeated) lastToast?.cancel()
+        // 同一条文案还在提示窗口内：忽略并续上窗口，连续重复触发不会隔两秒又弹一次。
+        if (message == lastToastMessage && now - lastToastAtMs < TOAST_DEDUPE_WINDOW_MS) {
+            lastToastAtMs = now
+            return
+        }
+        lastToast?.cancel()
         lastToastMessage = message
         lastToastAtMs = now
-        lastToast = Toast.makeText(appContext, message, Toast.LENGTH_SHORT).also { it.show() }
+        lastToast = Toast.makeText(appContext, message, duration).also { it.show() }
     }
 }
 

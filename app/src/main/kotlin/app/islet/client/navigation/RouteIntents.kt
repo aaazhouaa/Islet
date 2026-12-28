@@ -6,6 +6,7 @@ import app.islet.client.SpaceActivity
 import app.islet.client.FeedDetailActivity
 import app.islet.client.core.navigation.Route
 import app.islet.client.infra.storage.RouteJsonCodec
+import app.islet.client.ui.showToast
 
 /** Activity 自己持有 Intent 快照，叠开页面与进程重建不共享传参槽。 */
 private const val EXTRA_ROUTE = "app.islet.client.ROUTE"
@@ -38,6 +39,6 @@ internal fun readRouteIntent(intent: Intent): Route? = intent.getStringExtra(EXT
 
 /** 非法入口保留原关闭行为，同时让用户知道原因，而不是看到页面一闪而过。 */
 internal fun android.app.Activity.finishForMissingRoute(argument: String) {
-    android.widget.Toast.makeText(this, "缺少$argument，无法打开页面", android.widget.Toast.LENGTH_LONG).show()
+    showToast("缺少$argument，无法打开页面", android.widget.Toast.LENGTH_LONG)
     finish()
 }

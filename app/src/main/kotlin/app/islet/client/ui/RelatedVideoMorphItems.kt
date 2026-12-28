@@ -26,18 +26,18 @@ internal fun rememberRelatedVideoMorphItems(): (VideoItem) -> List<TeakMorphMenu
                 TeakMorphMenuItem(text = video.bvid) {
                     val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
                     clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("BV 号", video.bvid))
-                    toast(context, "已复制 BV 号")
+                    context.showToast("已复制 BV 号")
                 },
                 TeakMorphMenuItem(text = "添加至稍后再看") {
                     scope.launch {
                         val result = AppGraph.videoActions.watchLater(video.aid)
-                        toast(context, if (result is Outcome.Failure) "添加失败，请稍后重试" else "已添加至稍后再看")
+                        context.showToast(if (result is Outcome.Failure) "添加失败，请稍后重试" else "已添加至稍后再看")
                     }
                 },
                 TeakMorphMenuItem(text = "不感兴趣", danger = true) {
                     scope.launch {
                         val result = AppGraph.recommendationActions.dislike(video, RecommendationReason(1, ""))
-                        toast(context, if (result is Outcome.Failure) "操作失败，请重试" else "将为您减少相关推荐")
+                        context.showToast(if (result is Outcome.Failure) "操作失败，请重试" else "将为您减少相关推荐")
                     }
                 },
                 TeakMorphMenuItem(
@@ -47,14 +47,10 @@ internal fun rememberRelatedVideoMorphItems(): (VideoItem) -> List<TeakMorphMenu
                 ) {
                     scope.launch {
                         val result = AppGraph.blockUser(video.ownerMid)
-                        toast(context, if (result is Outcome.Failure) "拉黑失败，请稍后重试" else "已拉黑 ${video.ownerName}")
+                        context.showToast(if (result is Outcome.Failure) "拉黑失败，请稍后重试" else "已拉黑 ${video.ownerName}")
                     }
                 },
             )
         }
     }
-}
-
-private fun toast(context: android.content.Context, message: String) {
-    android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
 }

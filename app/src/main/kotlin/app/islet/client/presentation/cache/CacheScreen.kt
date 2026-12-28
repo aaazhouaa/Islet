@@ -70,7 +70,6 @@ internal fun CacheScreen(queue: DownloadQueueStateHolder, onOpen: (app.islet.cli
                     onOpen = {
                         oneTake.open(
                             context = context,
-                            video = playable,
                             radiusPx = cacheRadiusPx,
                         ) { onOpen(playable) }
                     },

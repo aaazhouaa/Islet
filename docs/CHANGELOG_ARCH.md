@@ -4,6 +4,14 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-28 推荐视频跳转误报播放失败（转场旁路暂停）+ toast 不排队 + 评论图片上传改用 upload_bfs
+
+- **推荐视频跳转（根因）**：详情页尾部相关推荐走 `RelatedRow` → `TeakOneTake.openVideo`，而 `TeakOneTake` 的成功路径自己构造 `Route.Video` 并 `startActivity`，调用方的 `onClick`（`VideoScreenPager.onRelated` 里的 `page.pauseAll()` + `fullscreenHandoff.openedFrom = page` + `navigateToVideo(fullscreen=...)`）只在转场失败兜底时才执行。正常点推荐视频时旧页播放器不暂停、不释放解码器，新页起播就报解码失败，换源链把解码失败当画质问题弹「当前清晰度播放失败，已切换到兼容画质」「播放失败，请尝试切换清晰度」；同类旁路还让首页卡片的 `state.open(video)` 与动态卡片的 `FeedActions.open`（`markSeen`）在正常路径不执行。
+- **改动 1（转场不再旁路调用方跳转）**：`TeakOneTake.openVideo/openFeed` 不再自建路由，统一执行调用方传入的跳转回调；厂商转场选项通过 `TeakOneTake.takePendingOptions()` 交给 `navigateToVideo`/`navigateToFeed` 在 `startActivity(intent, options)` 时消费。`OneTakeAnchor.open/openFeed` 去掉不再需要的 `video/dynamic` 参数，同步更新 8 处调用；`SearchResultItems`/`LibraryGridItems` 里「正常路径不会执行 onOpenVideo」的注释一并纠正。
+- **改动 2（toast 统一入口，不再排队）**：`showToast` 改为新提示先 `cancel()` 上一条再 `show()`，连续操作（连点点赞/取消）不会把系统 toast 队列排满；同一文案在 2s 窗口内重复触发直接忽略并顺延窗口，避免反复弹出；新增可选 `duration` 参数。其余 6 个文件里的直接 `Toast.makeText(...).show()`（相关推荐/热门菜单、番剧打开失败、弹幕点赞、更新页、路由缺失）全部收敛到 `showToast`。
+- **改动 3（评论图片上传）**：`uploadCommentImage` 原来打 `/x/dynamic/feed/dyn_img/upload` + `file` 字段，选图后上传就失败（返回 null，输入框底部显示「发送失败，请确认已登录后重试」）。改为网页版评论带图同一条链路 `/x/dynamic/feed/draw/upload_bfs`：multipart `file_up` + `category=daily` + `biz=new_dyn` + `csrf`，先 `ensureBuvid()`；返回的 `image_url/image_width/image_height/img_size` 由 `commentPicturePayload` 组装成 `pictures` 要求的 **JSON 数组**（原来返回单个对象）；失败时记录接口 code/message。输入框失败文案改为「发送失败，请重试」。
+- **验证**：`:app:compileDebugKotlin`、`:infra:bili:compileDebugKotlin` 通过；新增 `CommentPicturePayloadTest`（3 例：数组载荷含响应宽高与 img_size、缺失宽高回退本地图片头、空图地址无载荷）随 `:infra:bili:testDebugUnitTest` 通过。容器无设备，未做装机验收；手动清单：详情页尾部推荐/全屏推荐跳转起播（含连跳与返回、后台播放开启）、连续点赞/取消只显示最新一条 toast、评论选图上传后发送带图评论。
+
 ## 2026-12-28 短信验证码登录「获取验证码」报「请使用其他方式注册或登录」
 
 - **定位**：该文案是 B 站 `/x/passport-login/sms/send` 返回的 `message` 被 `smsSend` 失败分支原样展示，不是本地拦截。对照 PiliPlus `lib/http/login.dart` 与 `AccountManager` 拦截器合并后的实际上线请求，Islet 首包有多处差异：显式传了 4 个空字符串极验字段（`gee_challenge`/`gee_validate`/`gee_seccode`/`recaptcha_token`）、漏传 `statistics`（BAC 文档列为必要，HD 端对应 `{"appId":5,"platform":3,"version":"2.0.1","abtest":""}`）、`buvid`/`local_id` 直接用 Cookie `buvid3` 且 `smsSend` 直连 `http` 不经网关 `beforeRequest`（登出 `cookieJar.clear()` 后 `buvid3` 为空）、请求头 `app-key` 为 `android_hd`（PiliPlus 经拦截器 `baseHeaders` 覆盖后实为 `android64`）且缺 `buvid`/`referer`/`env`/`x-bili-trace-id`/`x-bili-aurora-zone`。另外实测线上 `/x/safecenter/captcha/pre` 当前返回 `recaptcha_type=geetest4`（v4），而 Islet 弹窗只实现了极验 v3、忽略 `recaptcha_type`，且用 `loadDataWithBaseURL` 而非真实 `passport.bilibili.com` origin 页面加载极验。

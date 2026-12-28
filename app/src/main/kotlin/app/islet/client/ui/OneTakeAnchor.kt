@@ -11,7 +11,6 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalView
 import app.islet.client.TeakOneTake
-import app.islet.client.data.VideoItem
 import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -23,7 +22,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
  * val oneTake = rememberOneTakeAnchor()
  * VideoGridCard(
  *     modifier = oneTake.modifier,
- *     onClick = { oneTake.open(context, video, radiusPx) { 普通跳转() } },
+ *     onClick = { oneTake.open(context, radiusPx) { 普通跳转() } },
  * )
  * ```
  * 它自己记着卡片在屏幕上的矩形，点的时候交给厂商转场当放大起点。
@@ -45,25 +44,23 @@ class OneTakeAnchor internal constructor() {
      */
     fun open(
         context: Context,
-        video: VideoItem,
         radiusPx: Float,
         backgroundColor: Int = 0,
         fallback: () -> Unit,
     ) {
         val color = if (backgroundColor != 0) backgroundColor else this.backgroundColor
-        TeakOneTake.openVideo(context, video, screenRect(), radiusPx, color, fallback)
+        TeakOneTake.openVideo(context, screenRect(), radiusPx, color, fallback)
     }
 
     /** 从整张动态卡片放大到动态详情。 */
     fun openFeed(
         context: Context,
-        dynamic: app.islet.client.data.FeedItem,
         radiusPx: Float,
         backgroundColor: Int = 0,
         fallback: () -> Unit,
     ) {
         val color = if (backgroundColor != 0) backgroundColor else this.backgroundColor
-        TeakOneTake.openFeed(context, dynamic, screenRect(), radiusPx, color, fallback)
+        TeakOneTake.openFeed(context, screenRect(), radiusPx, color, fallback)
     }
 
     /** 只在真正起飞时换算一次：布局坐标 → 屏幕矩形。 */

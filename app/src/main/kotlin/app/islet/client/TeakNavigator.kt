@@ -90,17 +90,20 @@ fun navigateToFeed(
     context: Context, dynamic: app.islet.client.data.FeedItem,
     commentRoot: Long = 0L, commentTarget: Long = 0L,
 ) {
-    context.startActivity(createRouteIntent(
-        context, Route.Feed(dynamic.id, dynamic, commentRoot, commentTarget),
-    ))
+    context.startActivity(
+        createRouteIntent(context, Route.Feed(dynamic.id, dynamic, commentRoot, commentTarget)),
+        TeakOneTake.takePendingOptions(),
+    )
 }
 
 fun navigateToVideo(
     context: Context, video: VideoItem, fromVideoPage: Boolean = false, fullscreen: Boolean = false,
 ) {
     context.teakTapHaptic()
-    context.startActivity(createRouteIntent(context,
-        Route.Video(video.bvid, video.aid, video, fromVideoPage, fullscreen = fullscreen)))
+    context.startActivity(
+        createRouteIntent(context, Route.Video(video.bvid, video.aid, video, fromVideoPage, fullscreen = fullscreen)),
+        TeakOneTake.takePendingOptions(),
+    )
 }
 
 /** 只有 BV 号时直接开播放页，由 VideoActivity 自己拉详情。 */

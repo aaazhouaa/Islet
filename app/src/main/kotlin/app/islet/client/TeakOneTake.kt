@@ -1,20 +1,18 @@
 package app.islet.client
-import app.islet.client.navigation.createRouteIntent
 import android.app.Activity
 import android.app.ActivityOptions
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.PixelCopy
 import android.view.View
-import app.islet.client.data.VideoItem
 import java.lang.reflect.Method
 
 /**
@@ -34,6 +32,15 @@ object TeakOneTake {
     @Volatile
     private var resolved = false
 
+    /** 厂商转场选项：openWith 暂存，紧跟其后的 navigateToVideo / navigateToFeed 启动 Activity 时消费。 */
+    private var pendingOptions: Bundle? = null
+
+    internal fun takePendingOptions(): Bundle? {
+        val options = pendingOptions
+        pendingOptions = null
+        return options
+    }
+
     /** release 仅保留转场路径诊断，避免把窗口策略问题误判为路由问题。 */
     private fun trace(message: String) {
         Log.i(TAG, message)
@@ -44,31 +51,23 @@ object TeakOneTake {
      * 用厂商卡片转场打开视频页。
      * @param anchor 卡片在**屏幕坐标系**里的矩形（px）
      * @param radiusPx 卡片圆角（px）
-     * @param fallback 拿不到条件时退回普通跳转
+     * @param launch 调用方的跳转动作（navigateToVideo 等），转场选项会由它消费
      */
     @JvmStatic
     fun openVideo(
         context: Context,
-        video: VideoItem,
         anchor: Rect?,
         radiusPx: Float,
         foregroundColor: Int = 0,
-        fallback: () -> Unit,
+        launch: () -> Unit,
     ) {
-        openWith(context, anchor, radiusPx, foregroundColor, fallback) { activity, opts ->
-            val intent = createRouteIntent(activity,
-                app.islet.client.core.navigation.Route.Video(video.bvid, video.aid, video,
-                    fromVideoPage = activity is VideoActivity))
-            val options = opts?.toBundle()
+        openWith(context, anchor, radiusPx, foregroundColor, launch) { activity, opts ->
             trace(
                 "launch mode=route-intent source=${activity.javaClass.simpleName} target=VideoActivity " +
-                    "animType=${options?.getInt("android:activity.animType", -1) ?: -1} " +
-                    "flags=${intent.flags} anchor=$anchor " +
-                    "orientation=${activity.resources.configuration.orientation} " +
-                    "smallestWidth=${activity.resources.configuration.smallestScreenWidthDp} " +
-                    "requestedOrientation=${activity.requestedOrientation} " +
-                    "window=${activity.windowManager.currentWindowMetrics.bounds}")
-            activity.startActivity(intent, options)
+                    "animType=${opts?.toBundle()?.getInt("android:activity.animType", -1) ?: -1} " +
+                    "anchor=$anchor orientation=${activity.resources.configuration.orientation} " +
+                    "smallestWidth=${activity.resources.configuration.smallestScreenWidthDp}")
+            launchWithOptions(opts, launch)
         }
     }
 
@@ -76,16 +75,30 @@ object TeakOneTake {
     @JvmStatic
     fun openFeed(
         context: Context,
-        dynamic: app.islet.client.data.FeedItem,
         anchor: Rect?,
         radiusPx: Float,
         foregroundColor: Int = 0,
-        fallback: () -> Unit,
+        launch: () -> Unit,
     ) {
-        openWith(context, anchor, radiusPx, foregroundColor, fallback) { activity, opts ->
-            val intent = createRouteIntent(activity,
-                app.islet.client.core.navigation.Route.Feed(dynamic.id, dynamic))
-            activity.startActivity(intent, opts?.toBundle())
+        openWith(context, anchor, radiusPx, foregroundColor, launch) { activity, opts ->
+            trace(
+                "launch mode=route-intent source=${activity.javaClass.simpleName} target=FeedDetailActivity " +
+                    "animType=${opts?.toBundle()?.getInt("android:activity.animType", -1) ?: -1} anchor=$anchor",
+            )
+            launchWithOptions(opts, launch)
+        }
+    }
+
+    /**
+     * 厂商转场只给调用方的跳转加启动选项：选项暂存给 navigateToVideo / navigateToFeed 消费，
+     * 真正跳转仍由调用方回调执行，暂停旧播放器等副作用不能因为走了转场就被跳过。
+     */
+    private fun launchWithOptions(options: ActivityOptions?, launch: () -> Unit) {
+        pendingOptions = options?.toBundle()
+        try {
+            launch()
+        } finally {
+            pendingOptions = null
         }
     }
 

@@ -38,7 +38,7 @@ internal fun ForwardedFeedBlock(
             .clip(ContinuousCornerShape(12.dp))
             .background(colors.surfaceContainerHigh)
             .clickable(interactionSource = null, indication = null) {
-                forwardedOneTake.openFeed(context, item, forwardedRadiusPx) { onOpen() }
+                forwardedOneTake.openFeed(context, forwardedRadiusPx) { onOpen() }
             }
             .padding(10.dp),
     ) {

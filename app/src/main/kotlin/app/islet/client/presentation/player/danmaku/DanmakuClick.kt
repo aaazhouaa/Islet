@@ -1,5 +1,4 @@
 package app.islet.client.ui
-import android.widget.Toast
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -118,7 +117,7 @@ private fun bindDanmakuVoteActions(page: VideoPagePresentationState, hit: Player
         if (page.cid == activeCid) scope.launch {
             val result = page.danmakuLiker?.invoke(id)
                 ?: Outcome.Failure(app.islet.client.core.common.AppError.Unknown("弹幕点赞入口已关闭"))
-            if (page.cid == activeCid) Toast.makeText(context, result.toLikeMessage(), Toast.LENGTH_SHORT).show()
+            if (page.cid == activeCid) context.showToast(result.toLikeMessage())
         }
     }
 }

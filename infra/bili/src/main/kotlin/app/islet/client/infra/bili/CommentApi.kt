@@ -162,29 +162,31 @@ internal suspend fun BiliApiContext.addCommentByOid(
         ?: 0L
 }
 
-/** 上传评论图片，返回可直接塞进 `pictures` 的 JSON；失败返回 null。 */
+/** 上传评论图片，返回可直接塞进 `pictures` 的 JSON 数组；失败返回 null。 */
 
 internal suspend fun BiliApiContext.uploadCommentImage(uri: android.net.Uri): String? = withContext(Dispatchers.IO) {
     cancellableCatching {
+        ensureBuvid()
         val resolver = appContext.contentResolver
         val bytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: return@cancellableCatching null
         val mime = resolver.getType(uri) ?: "image/jpeg"
         // 只读图片头拿宽高：整张解码一张几十兆的照片只为两个数字，很容易 OOM。
         val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
         android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        val width = bounds.outWidth.coerceAtLeast(0)
-        val height = bounds.outHeight.coerceAtLeast(0)
+        // 评论带图与网页版同一条上传链路：upload_bfs + file_up/category/biz/csrf。
         val body = okhttp3.MultipartBody.Builder()
             .setType(okhttp3.MultipartBody.FORM)
             .addFormDataPart(
-                "file",
+                "file_up",
                 "image",
                 bytes.toRequestBody(mime.toMediaTypeOrNull()),
             )
+            .addFormDataPart("category", "daily")
+            .addFormDataPart("biz", "new_dyn")
             .addFormDataPart("csrf", csrf)
             .build()
         val request = Request.Builder()
-            .url("$API/x/dynamic/feed/dyn_img/upload")
+            .url("$API/x/dynamic/feed/draw/upload_bfs")
             .header("User-Agent", UA)
             .header("Referer", "https://www.bilibili.com/")
             .header("Origin", "https://www.bilibili.com")
@@ -195,16 +197,33 @@ internal suspend fun BiliApiContext.uploadCommentImage(uri: android.net.Uri): St
             if (text.isBlank()) return@use null
             JSONObject(text)
         } ?: return@cancellableCatching null
-        if (json.optInt("code", 0) != 0) return@cancellableCatching null
+        if (json.optInt("code", 0) != 0) {
+            log("API", "uploadCommentImage fail code=${json.optInt("code")} message=${json.optString("message")}")
+            return@cancellableCatching null
+        }
         val data = json.optJSONObject("data") ?: return@cancellableCatching null
-        val url = data.s("image_url").ifBlank { data.s("url") }
-        if (url.isBlank()) return@cancellableCatching null
-        JSONObject().apply {
+        commentPicturePayload(data, bounds.outWidth, bounds.outHeight)
+    }.getOrNull()
+}
+
+/**
+ * 把 upload_bfs 返回的 data 节点转成评论 pictures 字段的 JSON 数组。
+ * 接口要求的 `pictures` 是数组（单个对象会被当成无效参数），元素字段为 img_src/img_width/img_height/img_size。
+ */
+internal fun commentPicturePayload(data: JSONObject, fallbackWidth: Int, fallbackHeight: Int): String? {
+    val url = data.s("image_url").ifBlank { data.s("url") }
+    if (url.isBlank()) return null
+    val width = data.optInt("image_width").takeIf { it > 0 } ?: fallbackWidth.coerceAtLeast(0)
+    val height = data.optInt("image_height").takeIf { it > 0 } ?: fallbackHeight.coerceAtLeast(0)
+    val size = data.optDouble("img_size", 0.0).takeIf { it > 0.0 }
+    return JSONArray().apply {
+        put(JSONObject().apply {
             put("img_src", url)
             put("img_width", width)
             put("img_height", height)
-        }.toString()
-    }.getOrNull()
+            if (size != null) put("img_size", size)
+        })
+    }.toString()
 }
 
 /** 发送弹幕（videoup 的普通滚动弹幕）。 */

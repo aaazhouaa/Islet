@@ -40,7 +40,6 @@ internal fun HomeFeedCard(
     val openCard = {
         oneTake.open(
             context = context,
-            video = video,
             radiusPx = radiusPx,
             backgroundColor = bgArgb,
         ) { onOpen() }

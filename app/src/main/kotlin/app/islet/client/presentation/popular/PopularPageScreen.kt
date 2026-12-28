@@ -229,7 +229,7 @@ private fun rememberPopularVideoMorphItems(
                     clipboard?.setPrimaryClip(
                         android.content.ClipData.newPlainText("BV 号", video.bvid),
                     )
-                    android.widget.Toast.makeText(context, "已复制 BV 号", android.widget.Toast.LENGTH_SHORT).show()
+                    context.showToast("已复制 BV 号")
                 },
                 com.aritxonly.teak.common.navigation.TeakMorphMenuItem(text = "添加至稍后再看") {
                     scope.launch {
@@ -239,7 +239,7 @@ private fun rememberPopularVideoMorphItems(
                         } else {
                             "已添加至稍后再看"
                         }
-                        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+                        context.showToast(message)
                     }
                 },
                 com.aritxonly.teak.common.navigation.TeakMorphMenuItem(
@@ -254,7 +254,7 @@ private fun rememberPopularVideoMorphItems(
                         } else {
                             "已拉黑 ${video.ownerName}"
                         }
-                        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+                        context.showToast(message)
                     }
                 },
             )

@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.islet.client.ui.showToast
 import coil.compose.AsyncImage
 import app.islet.client.BrandPink
 import app.islet.client.core.model.pgc.BangumiCard
@@ -241,7 +242,7 @@ internal fun openBangumi(context: android.content.Context, seasonId: Long, epId:
             ),
         )
     }.onFailure {
-        android.widget.Toast.makeText(context, "无法打开番剧", android.widget.Toast.LENGTH_SHORT).show()
+        context.showToast("无法打开番剧")
     }
 }
 

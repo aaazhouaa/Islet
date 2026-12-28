@@ -37,7 +37,7 @@ internal fun RelatedRow(
     Box(Modifier.fillMaxWidth().padding(horizontal = horizontalPadding)) {
         SearchResultRow(
             video = item,
-            onClick = { oneTake.open(context, item, radiusPx, backgroundColor) { onClick() } },
+            onClick = { oneTake.open(context, radiusPx, backgroundColor) { onClick() } },
             modifier = oneTake.modifier,
             // 相关推荐/投稿列表不显示发布时间行里的日期：前者直接不要，后者挪到 UP 名字的位置。
             showDate = false,

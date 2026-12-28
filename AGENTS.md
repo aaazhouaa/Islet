@@ -260,6 +260,7 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 
 | 日期 | 变更 | 位置 |
 |---|---|---|
+| 2026-12-28 | 推荐视频跳转恢复旧页暂停（厂商转场不再旁路 onClick）；toast 统一入口新提示顶掉旧提示不再排队；评论图片上传改用 upload_bfs 并输出 pictures 数组 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-28 | 短信验证码登录对齐 PiliPlus 参数/请求头/设备 buvid，修复「获取验证码」报「请使用其他方式注册或登录」；极验支持 v3/v4 与真实 passport origin 注入 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-28 | 推荐视频跳转起播报「解码失败/画质切换失败/播放失败」：解码/解析失败先原地重试一次；旧页不可见时停播放器释放解码器，返回时按原位重新 prepare | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-20 | 长按点赞中途松手不再触发点赞；三图标蓄力进度环统一主题色 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

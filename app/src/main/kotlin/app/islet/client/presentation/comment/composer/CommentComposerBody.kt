@@ -78,7 +78,7 @@ internal fun CommentComposerBody(
             status = {
                 if (content.snapshot.failed || content.snapshot.uploading) {
                     Text(
-                        text = if (content.snapshot.uploading) "图片上传中…" else "发送失败，请确认已登录后重试",
+                        text = if (content.snapshot.uploading) "图片上传中…" else "发送失败，请重试",
                         color = colors.onBackgroundVariant,
                         fontSize = 11.sp,
                         modifier = Modifier.padding(start = 16.dp, top = 5.dp),
@@ -127,7 +127,7 @@ internal fun CommentComposerBody(
             CommentComposerRow(content, actions, material)
             if (failed || uploading) {
                 Text(
-                    text = if (uploading) "图片上传中…" else "发送失败，请确认已登录后重试",
+                    text = if (uploading) "图片上传中…" else "发送失败，请重试",
                     color = if (uploading) colors.onBackgroundVariant else MaterialTheme.colorScheme.error,
                     fontSize = 11.sp,
                     modifier = Modifier.padding(start = 16.dp, top = 5.dp),
