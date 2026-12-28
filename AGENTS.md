@@ -260,6 +260,7 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 
 | 日期 | 变更 | 位置 |
 |---|---|---|
+| 2026-12-28 | 推荐视频跳转起播报「解码失败/画质切换失败/播放失败」：解码/解析失败先原地重试一次；旧页不可见时停用视频轨让出解码器，返回时恢复 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-20 | 长按点赞中途松手不再触发点赞；三图标蓄力进度环统一主题色 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-20 | 恢复 `f5bb30fc` 删除的玻璃/高级材质管线（保留首页横滑逐帧跟手、视频页 Tab 常显、点赞三连等后续改动） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-19 | 版本升级 1.1.6（本地 tag，versionCode 10106） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

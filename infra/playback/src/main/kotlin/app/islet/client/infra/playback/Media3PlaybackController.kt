@@ -23,6 +23,7 @@ import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import app.islet.client.core.application.*
 import kotlinx.coroutines.*
+import app.islet.client.core.domain.playbackDecodeRetryDelay
 import app.islet.client.core.domain.playbackNetworkRetryDelay
 import app.islet.client.core.domain.playbackRestartPositionMs
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,6 +57,8 @@ class Media3PlaybackController(
     private val videoHandoff = Media3VideoHandoff(player)
     val videoOutputTarget = videoHandoff.target
     private var retryJob: Job? = null
+    private var decodeRetryCount = 0
+    private var decodeRetryJob: Job? = null
     private var mediaKey: String? = null
 
     // ---- DASH 鑷€傚簲婧?----
@@ -105,7 +108,9 @@ class Media3PlaybackController(
                 prepareSource(source.copy(dash = null), recovering = true)
                 return
             }
-            if (!retryNetworkFailure(failure)) listeners.forEach { it.onError(failure) }
+            if (!retryNetworkFailure(failure) && !retryDecodeFailure(failure)) {
+                listeners.forEach { it.onError(failure) }
+            }
         }
     }
     init {
@@ -187,6 +192,8 @@ class Media3PlaybackController(
             retryJob?.cancel()
             retryCount = 0
             dashFallbackDone = false
+            decodeRetryCount = 0
+            decodeRetryJob?.cancel()
         }
         lastSource = source
         val continued = continuePlaybackSource(mediaKey, source, refresh())
@@ -318,6 +325,27 @@ class Media3PlaybackController(
         dashTracks = emptyList()
         dashQuality = 0
         pendingDashQuality = null
+    }
+
+    /**
+     * 解码/解析失败多是一次性的解码器争抢（推荐跳转时新旧播放器短暂并存，或返回旧页时新页还没销毁）：
+     * 旧页让出视频轨后，短暂等待重搭一次即可；网络重试与换源策略都不动它，每次起播只重试一次。
+     */
+    private fun retryDecodeFailure(failure: PlaybackFailure): Boolean {
+        if (released || lastSource == null) return false
+        val waitMs = playbackDecodeRetryDelay(failure.code, failure.httpStatus, decodeRetryCount) ?: return false
+        val revision = sourceRevision
+        decodeRetryCount++
+        decodeRetryJob?.cancel()
+        decodeRetryJob = recoveryScope.launch {
+            delay(waitMs)
+            if (released || revision != sourceRevision) return@launch
+            val source = lastSource ?: return@launch
+            val current = refresh()
+            prepareSource(source.copy(resumePositionMs = current.positionMs,
+                autoPlay = current.playWhenReady, speed = current.speed), recovering = true)
+        }
+        return true
     }
 
     private fun retryNetworkFailure(failure: PlaybackFailure): Boolean {

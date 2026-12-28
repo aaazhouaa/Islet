@@ -13,6 +13,21 @@ fun playbackNetworkRetryDelay(code: String, attempted: Int): Long? =
     } else null
 
 /**
+ * 解码/解析失败后先原地重建一次播放源，再交给换源策略。
+ *
+ * 相关推荐跳转时新旧两个播放器会短暂并存，返回旧页时旧页恢复视频轨也比新页销毁早一步，
+ * 这些瞬间可能一时分配不到硬件解码器；等旧页让出解码器后重新起播即可恢复，重试一次足够，
+ * 不必把用户推向换画质；持续失败的真不支持格式重试一次后仍走原失败路径。
+ */
+fun playbackDecodeRetryDelay(code: String, httpStatus: Int?, attempted: Int): Long? {
+    if (attempted > 0) return null
+    return when (classifyPlaybackFailure(code, httpStatus)) {
+        PlaybackFailureKind.Decoding, PlaybackFailureKind.Parsing -> 600L
+        else -> null
+    }
+}
+
+/**
  * 播放地址已过期（服务端签名约 120 分钟失效）：CDN 对越权的字节请求返回 403/410。
  * 命中后应重新拉取播放地址在原进度续播，而不是切到同样已过期的备用地址。
  *

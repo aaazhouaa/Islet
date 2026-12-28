@@ -4,6 +4,13 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-28 推荐视频跳转起播误报「解码失败 / 画质切换失败 / 播放失败」
+
+- **现象与定位**：从详情页尾部/全屏抽屉点推荐视频（新开 `VideoActivity`，standard 模式）后，经常弹「当前清晰度播放失败，已切换到兼容画质」「播放失败，请尝试切换清晰度」或失败面板「视频解码失败」。这些都是 `Media3PlaybackController` 报 `ERROR_CODE_DECODING_*` 后 `PlayerObserverEffects` 换源链的输出；点重播又能正常播放。原因推断为：旧视频页只 `pauseAll()` 暂停，组合与 `ExoPlayer` 实例都保留（硬件解码器未释放），新页又建第二个 `ExoPlayer`，两个播放器同时争抢硬解实例；错误一旦被报出，换源链就把解码问题误当成画质问题走「原地址 → durl」并在失败后提示换画质。容器无真机，根因未用真机日志确认。
+- **改动 1（让旧页让出解码器）**：`PlayerLifecycleEffects` 的 `BindPlayerLifecycle` 新增 `videoWanted` 参数（来自 `PlayerCompositionEffects` 的 `!ui.fsAudioOnly.value`）；暂停钩子（`pauseAll`/`pauseFor` 同步调用）在 `playback.pause()` 后停用视频轨；`ON_STOP` 在非画中画时停用视频轨；`ON_RESUME` 先恢复视频轨（听视频模式下不恢复画面）再走 `page.resumeIfPending()`。实现使用 `playback.setVideoEnabled`，与听视频同一机制。
+- **改动 2（原地重试一次）**：`core:domain` 新增 `playbackDecodeRetryDelay(code, httpStatus, attempted)`（Decoding/Parsing 且首次 → 600ms，其余 null）；`Media3PlaybackController` 在非恢复性 `prepareSource` 时清零重试计数并取消旧重试，`onPlayerError` 在原网络重试之后追加一次解码重试（延迟后按当前实时位置/播放意图原地重搭 `lastSource`）。重试不计入换源、不弹 toast；仍失败才进入原换源与失败面板路径。不限于首帧前，返回旧页与新页销毁交错时的解码失败也能恢复。
+- **验证**：`PlaybackNetworkRecoveryPolicyTest` 新增解码重试策略用例并随 `:core:domain:test` 通过；`:app:assembleDebug` 通过；`:feature:video:testDebugUnitTest` 141 例中仅改动前既有失败 `cachedRecommendationsAreAvailableBeforeNetwork` 失败。`:infra:playback:testDebugUnitTest` 因离线缓存缺 `org.robolectric:android-all-instrumented:13-robolectric-9030017-i7` 未能运行。容器无设备，未做装机验证；手动清单：推荐跳转起播（含连续多次跳转与直接返回）、返回旧页续播且画面恢复、旋转全屏、画中画进出、后台播放（含后台时切其他视频再返回）。
+
 ## 2026-12-20 长按点赞中途松手不再触发点赞，蓄力进度环统一主题色
 
 - **中途松手**：`VideoActionPressStateHolder` 新增 `longPressStarted`，蓄力真正开始（过了点按窗口）时置位；抬手时已开始蓄力则不执行普通点赞，仅进度回弹。
