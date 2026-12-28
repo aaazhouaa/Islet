@@ -49,3 +49,4 @@ __pycache__/
 # Release workflow generated notes
 /release-notes.md
 /docs/PORTRAIT_PLAYER_COLLAPSE_ALIGNMENT.md
+/.aicode/

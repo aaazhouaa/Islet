@@ -30,10 +30,14 @@ fun VideoDetailEntry(
     LaunchedEffect(commentCount) { events.onCommentCount(commentCount) }
     val playing by holders.ui.playing
     val qualities = detail.playInfo?.qualities.orEmpty()
-    val selectedQuality = if (selection.autoQuality) {
-        ports.automaticQuality.select(qualities)
-    } else {
-        qualities.firstOrNull { it.id == selection.quality } ?: qualities.firstOrNull()
+    // 自动档只在清晰度列表或选择变化时选一次：select() 现读系统网速，放组合体里每次重组都重算，
+    // 网速估计跳档会让 quality 变来变去，播放源反复重建、恢复标记反复清零。
+    val selectedQuality = remember(qualities, selection.autoQuality, selection.quality) {
+        if (selection.autoQuality) {
+            ports.automaticQuality.select(qualities)
+        } else {
+            qualities.firstOrNull { it.id == selection.quality } ?: qualities.firstOrNull()
+        }
     }
     // 半屏不再压清晰度：设置里选多少就是多少，「自动」档则由自动选档器按网络决定。
     // 之前「半屏先 720P、全屏再升级」的策略会让手动选的最高档在小窗里被悄悄降掉。
