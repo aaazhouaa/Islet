@@ -102,8 +102,24 @@ val EaseOutSoft: Easing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
 /** 果冻：终点冲过头约 12%，再回收。 */
 val JellyEasing: Easing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
 
+private val toastLock = Any()
+private var lastToast: Toast? = null
+private var lastToastMessage: String? = null
+private var lastToastAtMs = 0L
+
+/** 短提示约 2 秒：这段时间内重复触发同一条文案只刷新显示时间，不再往系统队列里再排一条。 */
+private const val TOAST_REFRESH_WINDOW_MS = 2_000L
+
 fun Context.showToast(message: String) {
-    Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    val appContext = applicationContext ?: this
+    synchronized(toastLock) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        val repeated = message == lastToastMessage && now - lastToastAtMs < TOAST_REFRESH_WINDOW_MS
+        if (repeated) lastToast?.cancel()
+        lastToastMessage = message
+        lastToastAtMs = now
+        lastToast = Toast.makeText(appContext, message, Toast.LENGTH_SHORT).also { it.show() }
+    }
 }
 
 fun Context.copyToClipboard(label: String, text: String) {
