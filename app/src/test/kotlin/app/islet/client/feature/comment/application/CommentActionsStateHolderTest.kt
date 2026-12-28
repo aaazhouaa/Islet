@@ -17,7 +17,7 @@ class CommentActionsStateHolderTest {
         var posts = 0
         var mutations = 0
         var mutation: suspend () -> Outcome<Unit> = { Outcome.Success(Unit) }
-        override suspend fun page(query: CommentQuery, page: Int): Outcome<CommentPage> = error("unused")
+        override suspend fun page(query: CommentQuery, page: Int, offset: String): Outcome<CommentPage> = error("unused")
         override suspend fun post(post: CommentPost): Outcome<CommentPostResult?> { posts++; return postAction() }
         override suspend fun like(query: CommentQuery, rpid: Long, liked: Boolean): Outcome<Unit> { likes++; return likeAction() }
         override suspend fun report(query: CommentQuery, rpid: Long): Outcome<Unit> { mutations++; return mutation() }

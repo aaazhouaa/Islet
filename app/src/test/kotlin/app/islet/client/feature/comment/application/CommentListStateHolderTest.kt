@@ -12,14 +12,26 @@ class CommentListStateHolderTest {
     private class Fake : CommentContentRepository {
         var load: suspend (CommentQuery, Int) -> Outcome<CommentPage> = { _, page -> Outcome.Success(CommentPage(emptyList(), page, true, 0)) }
         val requests = mutableListOf<Pair<CommentQuery, Int>>()
-        override suspend fun page(query: CommentQuery, page: Int): Outcome<CommentPage> {
-            requests += query to page; return load(query, page)
+        val offsets = mutableListOf<String>()
+        override suspend fun page(query: CommentQuery, page: Int, offset: String): Outcome<CommentPage> {
+            requests += query to page; offsets += offset; return load(query, page)
         }
         override suspend fun post(post: CommentPost): Outcome<CommentPostResult?> = error("unused")
         override suspend fun like(query: CommentQuery, rpid: Long, liked: Boolean): Outcome<Unit> = error("unused")
         override suspend fun report(query: CommentQuery, rpid: Long): Outcome<Unit> = error("unused")
         override suspend fun delete(query: CommentQuery, rpid: Long): Outcome<Unit> = error("unused")
         override suspend fun block(mid: Long): Outcome<Unit> = error("unused")
+    }
+    @Test fun nextOffsetIsPassedOnLoadMoreAndClearedOnReset() = runBlocking {
+        val fake = Fake().apply { load = { _, page ->
+            Outcome.Success(CommentPage(listOf(item(page.toLong())), page, page >= 3, 99,
+                nextOffset = if (page == 1) "cursor-1" else "cursor-$page"))
+        } }
+        val holder = CommentListStateHolder(fake, query)
+        holder.reset(); holder.loadMore(); holder.loadMore()
+        assertEquals(listOf("", "cursor-1", "cursor-2"), fake.offsets)
+        holder.reset()
+        assertEquals("", fake.offsets.last())
     }
     @Test fun paginationDeduplicatesAndRetainsServerTotal() = runBlocking {
         val fake = Fake().apply { load = { _, page -> Outcome.Success(CommentPage(

@@ -95,6 +95,34 @@ internal suspend fun BiliApiContext.commentsByOid(
     mapCommentPage(data, page, upMid)
 }
 
+/**
+ * 主评论列表（网页新版接口）：旧 `/x/v2/reply` 的 sort=0（按时间）已经返回空列表，
+ * 且不包含刚发的/仅自己可见的评论；改用 wbi 签名的 `/x/v2/reply/wbi/main`。
+ * mode：2=按时间（最新在前），3=按热度；分页靠 pagination_str 的 offset。
+ */
+internal suspend fun BiliApiContext.commentsMainByOid(
+    oid: String,
+    type: Int,
+    page: Int,
+    upMid: Long = 0,
+    mode: Int = 3,
+    offset: String = "",
+): CommentPage = withContext(Dispatchers.IO) {
+    val data = dataRequest(
+        "/x/v2/reply/wbi/main",
+        mapOf(
+            "oid" to oid,
+            "type" to type.toString(),
+            "mode" to mode.toString(),
+            "pagination_str" to "{\"offset\":\"$offset\"}",
+            "plat" to "1",
+            "web_location" to "1315875",
+        ),
+        signed = true,
+    )
+    mapCommentMainPage(data, page, upMid)
+}
+
 internal suspend fun BiliApiContext.replies(aid: Long, root: Long, page: Int = 1, upMid: Long = 0): CommentPage =
     repliesByOid(aid.toString(), 1, root, page, upMid)
 

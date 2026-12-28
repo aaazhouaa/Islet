@@ -24,7 +24,7 @@ data class CommentPost(
 data class CommentPostResult(val rpid: Long, val comment: CommentItem? = null)
 
 interface CommentContentRepository {
-    suspend fun page(query: CommentQuery, page: Int): Outcome<CommentPage>
+    suspend fun page(query: CommentQuery, page: Int, offset: String = ""): Outcome<CommentPage>
     suspend fun post(post: CommentPost): Outcome<CommentPostResult?>
     suspend fun like(query: CommentQuery, rpid: Long, liked: Boolean): Outcome<Unit>
     suspend fun report(query: CommentQuery, rpid: Long): Outcome<Unit>

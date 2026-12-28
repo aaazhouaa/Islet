@@ -103,6 +103,7 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun sponsorSegments(bvid: String) = api.sponsorSegments(bvid)
     suspend fun comments( aid: Long, page: Int, upMid: Long = 0, sort: Int = 2, ) = api.comments(aid, page, upMid, sort)
     suspend fun commentsByOid( oid: String, type: Int, page: Int, upMid: Long = 0, sort: Int = 2, ) = api.commentsByOid(oid, type, page, upMid, sort)
+    suspend fun commentsMainByOid( oid: String, type: Int, page: Int, upMid: Long = 0, mode: Int = 3, offset: String = "", ) = api.commentsMainByOid(oid, type, page, upMid, mode, offset)
     suspend fun replies(aid: Long, root: Long, page: Int = 1, upMid: Long = 0) = api.replies(aid, root, page, upMid)
     suspend fun repliesByOid( oid: String, type: Int, root: Long, page: Int = 1, upMid: Long = 0, sortTime: Boolean = false, ) = api.repliesByOid(oid, type, root, page, upMid, sortTime)
     suspend fun addComment( aid: Long, message: String, root: Long = 0, parent: Long = 0, pictures: String? = null, atNameToMid: Map<String, Long> = emptyMap(), syncToDynamic: Boolean = false, upMid: Long = 0, ) = api.addComment(aid, message, root, parent, pictures, atNameToMid, syncToDynamic, upMid)

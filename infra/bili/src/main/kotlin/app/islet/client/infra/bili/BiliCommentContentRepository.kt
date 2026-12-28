@@ -3,9 +3,12 @@ package app.islet.client.infra.bili
 import app.islet.client.core.domain.*
 
 class BiliCommentContentRepository(private val backend: BiliBackend) : CommentContentRepository {
-    override suspend fun page(query: CommentQuery, page: Int) = biliOutcome {
+    override suspend fun page(query: CommentQuery, page: Int, offset: String) = biliOutcome {
         if (query.root > 0) backend.repliesByOid(query.oid, query.type, query.root, page, query.upMid, !query.sortHot)
-        else backend.commentsByOid(query.oid, query.type, page, query.upMid, if (query.sortHot) 2 else 0)
+        else backend.commentsMainByOid(
+            query.oid, query.type, page, query.upMid,
+            mode = if (query.sortHot) 3 else 2, offset = offset,
+        )
     }
     override suspend fun post(post: CommentPost) = biliOutcome {
         backend.addCommentByOid(

@@ -18,3 +18,21 @@ internal fun mapCommentPage(data: JSONObject, page: Int, upMid: Long, includeTop
         total = pageData?.optInt("acount") ?: 0,
     )
 }
+
+/** 新版主评论列表（`/x/v2/reply/wbi/main`）：top 是对象（admin/upper），分页靠 cursor.next_offset。 */
+internal fun mapCommentMainPage(data: JSONObject, page: Int, upMid: Long): CommentPage {
+    val list = mutableListOf<CommentItem>()
+    val top = data.optJSONObject("top")
+    top?.optJSONObject("admin")?.let { list += parseComment(it, upMid, true) }
+    top?.optJSONObject("upper")?.let { list += parseComment(it, upMid, true) }
+    data.optJSONArray("top_replies")?.objects()?.forEach { list += parseComment(it, upMid, true) }
+    data.optJSONArray("replies")?.objects()?.forEach { list += parseComment(it, upMid, false) }
+    val cursor = data.optJSONObject("cursor")
+    return CommentPage(
+        items = list.distinctBy { it.rpid },
+        page = page,
+        isEnd = cursor?.optBoolean("is_end", false) ?: true,
+        total = cursor?.optInt("all_count") ?: 0,
+        nextOffset = cursor?.optJSONObject("pagination_reply")?.optString("next_offset").orEmpty(),
+    )
+}

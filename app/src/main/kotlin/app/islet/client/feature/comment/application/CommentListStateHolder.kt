@@ -28,6 +28,8 @@ internal class CommentListStateHolder(
     val state = mutableState.asStateFlow()
     private var revision = 0L
     private var closed = false
+    /** 下一页游标：主评论列表（wbi/main）靠它翻页，重置时清空。 */
+    private var nextOffset = ""
 
     fun close() {
         if (closed) return
@@ -39,6 +41,7 @@ internal class CommentListStateHolder(
     suspend fun reset(query: CommentQuery = mutableState.value.query) {
         if (closed) return
         revision++
+        nextOffset = ""
         mutableState.value = CommentListState(query = query)
         reload()
     }
@@ -71,9 +74,10 @@ internal class CommentListStateHolder(
         val policy = CommentAiBlockPolicy(blockConfig())
         val replace = page == 1
         var target = page
+        var offset = if (replace) "" else nextOffset
         var skipped = 0
         while (true) {
-            val result = repository.page(query, target)
+            val result = repository.page(query, target, offset)
             currentCoroutineContext().ensureActive()
             if (closed || version != revision) return
             if (result is Outcome.Failure) {
@@ -81,6 +85,7 @@ internal class CommentListStateHolder(
                 return
             }
             val pageData = (result as Outcome.Success).value
+            offset = pageData.nextOffset
             val filtered = policy.filter(pageData.items)
             // 整页都是 AI 评论时继续往后取，否则用户只会看到空评论区；上限避免极端情况下空转翻页。
             if (filtered.isEmpty() && pageData.items.isNotEmpty() && !pageData.isEnd && skipped < FILTERED_PAGE_SKIPS) {
@@ -88,6 +93,7 @@ internal class CommentListStateHolder(
                 skipped++
                 continue
             }
+            nextOffset = offset
             mutableState.update {
                 val items = if (replace) filtered else (it.items + filtered).distinctBy { item -> item.rpid }
                 it.copy(items = items, total = pageData.total.takeIf { count -> count > 0 } ?: items.size,

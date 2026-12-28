@@ -14,7 +14,7 @@ class CommentThreadStateHolderTest {
         var sent: CommentPost? = null
         var beforePost: suspend () -> Unit = {}
         var beforeDelete: suspend () -> Unit = {}
-        override suspend fun page(query: CommentQuery, page: Int): Outcome<CommentPage> = error("unused")
+        override suspend fun page(query: CommentQuery, page: Int, offset: String): Outcome<CommentPage> = error("unused")
         override suspend fun post(post: CommentPost): Outcome<CommentPostResult?> { sent = post; beforePost(); return postResult }
         override suspend fun like(query: CommentQuery, rpid: Long, liked: Boolean): Outcome<Unit> = error("unused")
         override suspend fun report(query: CommentQuery, rpid: Long): Outcome<Unit> = error("unused")

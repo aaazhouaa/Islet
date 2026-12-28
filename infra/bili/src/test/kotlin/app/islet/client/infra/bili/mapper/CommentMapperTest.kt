@@ -153,6 +153,29 @@ class CommentMapperTest {
         assertFalse(none.upReplied)
     }
 
+    @Test fun wbiMainPageReadsTopCursorAndNextOffset() {
+        val data = JSONObject("""{
+            "top": {
+                "admin": null,
+                "upper": {"rpid": 100, "member": {"uname": "UP"}, "content": {"message": "置顶"}}
+            },
+            "replies": [
+                {"rpid": 200, "ctime": 1798478840, "member": {"uname": "A"},
+                 "content": {"message": "最新一条", "pictures": [{"img_src": "https://i0.hdslb.com/a.jpg"}]}},
+                {"rpid": 201, "ctime": 1798478416, "member": {"uname": "B"}, "content": {"message": "第二条"}}
+            ],
+            "cursor": {"is_end": false, "all_count": 2000,
+                "pagination_reply": {"next_offset": "CAEaADIDCOgI"}}
+        }""")
+        val page = mapCommentMainPage(data, 1, upMid = 0L)
+        assertEquals(listOf(100L, 200L, 201L), page.items.map { it.rpid })
+        assertTrue(page.items.first().isTop)
+        assertEquals(listOf("https://i0.hdslb.com/a.jpg"), page.items[1].pictures)
+        assertEquals(2000, page.total)
+        assertFalse(page.isEnd)
+        assertEquals("CAEaADIDCOgI", page.nextOffset)
+    }
+
     @Test fun panelEmotesNormalizeLabelsAndDropMissingTextOrImage() {
         val data = JSONObject("""{"packages":[{"emote":[
             {"text":"[ doge ]","url":"https://example.com/doge.png"},
