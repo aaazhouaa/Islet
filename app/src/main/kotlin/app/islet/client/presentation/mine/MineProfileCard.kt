@@ -12,10 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.drawscope.Stroke
-import app.islet.client.trimBottom
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -62,37 +58,39 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
             .background(colors.surfaceContainer, cardShape)
             .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
     ) {
-        Row(Modifier.fillMaxWidth().trimBottom(24.dp), verticalAlignment = Alignment.Bottom) {
-            // 描边画在外侧，同时把头像缩到 66dp：整体外径仍是原来的 76dp，不会比内描边时更大。
-            Box(
-                modifier = Modifier
-                    .size(76.dp)
-                    .drawBehind {
-                        drawCircle(
-                            color = colors.surfaceContainer,
-                            radius = size.minDimension / 2f - 2.5.dp.toPx(),
-                            style = Stroke(width = 5.dp.toPx()),
-                        )
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                AsyncImage(
-                    model = avatarModel, contentDescription = "头像",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(66.dp).clip(CircleShape).background(colors.surfaceContainerHigh),
-                )
-                // 与个人空间页同款弧线+圆点点缀，尺寸按 76dp 外径等比缩小。
-                AvatarAccent(outerSize = 76.dp)
+        Box(Modifier.fillMaxWidth()) {
+            // 头像在原位（左上角，向上溢出卡片顶部 24dp）；点头像进个人空间。
+            Box(Modifier.align(Alignment.TopStart).size(52.dp)) {
+                // 描边画在外侧，同时把头像缩到 66dp：整体外径仍是原来的 76dp，不会比内描边时更大。
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .offset(y = (-24).dp)
+                        .size(76.dp)
+                        .clickable(interactionSource = null, indication = null) {
+                            navigation.onOpenSpace(shown.mid)
+                        }
+                        .drawBehind {
+                            drawCircle(
+                                color = colors.surfaceContainer,
+                                radius = size.minDimension / 2f - 2.5.dp.toPx(),
+                                style = Stroke(width = 5.dp.toPx()),
+                            )
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AsyncImage(
+                        model = avatarModel, contentDescription = "头像",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(66.dp).clip(CircleShape).background(colors.surfaceContainerHigh),
+                    )
+                    // 与个人空间页同款弧线+圆点点缀，尺寸按 76dp 外径等比缩小。
+                    AvatarAccent(outerSize = 76.dp)
+                }
             }
-            Spacer(Modifier.weight(1f))
-            Button(onClick = { navigation.onOpenSpace(shown.mid) }, cornerRadius = 16.dp, minWidth = 0.dp,
-                colors = ButtonDefaults.buttonColors(color = colors.surfaceContainerHigh, contentColor = colors.onBackground),
-                minHeight = 32.dp, insideMargin = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
-                Text("个人空间 ↗", fontSize = 11.sp, color = colors.onBackground)
-            }
+            // 用户名在头像右侧，左边留出头像宽度和间距。
+            MineIdentity(shown, Modifier.fillMaxWidth().padding(start = 88.dp))
         }
-        Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) { MineIdentity(shown) }
 
         Spacer(Modifier.height(22.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -104,9 +102,9 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.MineIdentity(shown: UserProfile) {
+private fun MineIdentity(shown: UserProfile, modifier: Modifier = Modifier) {
     val colors = MiuixTheme.colorScheme
-    Column(modifier = Modifier.weight(1f)) {
+    Column(modifier = modifier) {
         MineNameAndLevel(shown)
         Spacer(Modifier.height(9.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {

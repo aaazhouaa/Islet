@@ -21,4 +21,8 @@ class BiliImageUrlTest {
         assertEquals("https://i/a@old", biliImageUrl("//i/a@old", 100))
         assertEquals("https://i/a?x=@", biliImageUrl("//i/a?x=@", 100))
     }
+    @Test fun localUrisAreNotGivenCdnSuffix() {
+        assertEquals("file:///data/cover.jpg", biliImageThumbUrl("file:///data/cover.jpg", 720))
+        assertEquals("content://media/1", biliImageThumbUrl("content://media/1", 720))
+    }
 }

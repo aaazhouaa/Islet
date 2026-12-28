@@ -17,7 +17,11 @@ class CollectionActivity : IsletActivity() {
             finish()
             return
         }
-        setContent { CollectionContent(mid = mid, seasonId = seasonId, onBack = { finish() }) }
+        setContent {
+            app.islet.client.ui.PhotoViewerRoot(animationsEnabled = AppGraph.settings.animationsEnabled) {
+                CollectionContent(mid = mid, seasonId = seasonId, onBack = { finish() })
+            }
+        }
     }
 
     companion object {

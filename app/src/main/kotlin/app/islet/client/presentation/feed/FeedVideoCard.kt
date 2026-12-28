@@ -1,6 +1,6 @@
 package app.islet.client.ui
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,19 +38,28 @@ internal fun FeedVideoCard(
     val metricsGradient = remember {
         Brush.verticalGradient(listOf(Color.Transparent, Color(0x66000000)))
     }
+    val coverOpener = rememberCoverPreviewOpener()
+    val coverAnchor = remember { CoverAnchor() }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(16f / 9f)
             .clip(ContinuousCornerShape(12.dp))
             .background(colors.surfaceContainerHigh)
-            .clickable(interactionSource = null, indication = null) { onOpenVideo(video) },
+            .coverAnchor(coverAnchor)
+            .combinedClickable(
+                interactionSource = null,
+                indication = null,
+                onClick = { onOpenVideo(video) },
+                onLongClick = { coverOpener.open(video.cover, coverAnchor, 12.dp) },
+            ),
     ) {
         AsyncImage(
             model = rememberImageRequest(video.cover),
             contentDescription = video.title,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
+            onSuccess = { putCoverThumb(video.cover, it.result.drawable) },
         )
         if (autoPlay) {
             InlineVideoPlayer(

@@ -48,6 +48,7 @@ internal fun LibraryPageShell(
     val menuState = remember { TeakMorphMenuState() }
     val searchHost = remember { LibrarySearchOverlayHost() }
     val (search, overlayVisible) = rememberLibrarySearchTransition(searchHost.searching)
+    PhotoViewerRoot(animationsEnabled = settings.animationsEnabled) {
     TeakActivityScaffold(
         settings = settings,
         onBack = onBack,
@@ -132,6 +133,7 @@ internal fun LibraryPageShell(
         ),
     ) {
         LibraryScreenRoute(context, fixedMode, title, searchOverlayHost = searchHost, initialFolderId = initialFolderId)
+    }
     }
 }
 

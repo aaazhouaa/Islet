@@ -62,12 +62,13 @@ internal fun VideoGridCard(
     val longPressRect = onLongPressRect ?: if (localMorph != null && pointState != null) {
         { rect -> localMorph.show(video, pointState, androidx.compose.ui.geometry.Offset(rect.left, rect.top)) }
     } else null
-    // 长按封面弹放大预览，长按文本区仍是操作菜单：长按回调里按按压点 y 是否落在
+    // 长按封面用评论区同款查看器打开大图，长按文本区仍是操作菜单：长按回调里按按压点 y 是否落在
     // 封面区域内分流（封面占卡片顶部 9:16 宽度比）；撤销态封面没有可看内容，不弹预览。
-    var coverPreview by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val coverOpener = rememberCoverPreviewOpener()
+    val coverAnchor = remember { CoverAnchor() }
     fun routeLongPress(cardWidthPx: Float, pressY: Float): Boolean {
         val inCover = !undo.blurred && pressY <= cardWidthPx * 9f / 16f
-        if (inCover) coverPreview = true
+        if (inCover) coverOpener.open(video.cover, coverAnchor, 16.dp)
         return inCover
     }
 
@@ -91,10 +92,10 @@ internal fun VideoGridCard(
                     indication = null,
                     onClick = onClick,
                     onLongClick = {
+                        val b = bounds.value
+                        if (routeLongPress(b.width, press.value.y)) return@combinedClickable
                         when {
                             longPressRect != null -> run {
-                                val b = bounds.value
-                                if (routeLongPress(b.width, press.value.y)) return@combinedClickable
                                 val p = androidx.compose.ui.geometry.Offset(b.left + press.value.x, b.top + press.value.y); longPressRect(androidx.compose.ui.geometry.Rect(p.x, p.y, p.x, p.y))
                             }
                             else -> onLongClick?.invoke()
@@ -105,6 +106,7 @@ internal fun VideoGridCard(
             GridVideoCover(
                 video, progress, selection.enabled, selection.selected, reserveMeta,
                 blurred = undo.blurred, undoMessage = undo.undoMessage,
+                modifier = Modifier.coverAnchor(coverAnchor),
             )
             GridVideoContent(
                 video, showOwner,
@@ -116,11 +118,6 @@ internal fun VideoGridCard(
             )
         }
     }
-    VideoCoverPreviewDialog(
-        visible = coverPreview,
-        coverUrl = video.cover,
-        onDismiss = { coverPreview = false },
-    )
 }
 
 

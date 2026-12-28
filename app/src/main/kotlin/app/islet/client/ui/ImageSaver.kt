@@ -5,6 +5,8 @@ import android.os.Environment
 import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -31,6 +33,12 @@ internal object ImageSaver {
     }
 
     private fun saveOne(context: Context, url: String) {
+        // 离线缓存的封面是本地 file:// 路径，直接读文件，不走网络。
+        if (url.startsWith("file://")) {
+            val path = android.net.Uri.parse(url).path ?: error("无效的本地路径")
+            File(path).inputStream().use { writeToGallery(context, url, it) }
+            return
+        }
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 20_000
@@ -39,28 +47,30 @@ internal object ImageSaver {
             setRequestProperty("Referer", "https://www.bilibili.com/")
         }
         try {
-            connection.inputStream.use { input ->
-                val resolver = context.contentResolver
-                val values = ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME, fileName(url))
-                    put(MediaStore.Images.Media.MIME_TYPE, mimeType(url))
-                    put(
-                        MediaStore.Images.Media.RELATIVE_PATH,
-                        "${Environment.DIRECTORY_PICTURES}/Islet",
-                    )
-                    put(MediaStore.Images.Media.IS_PENDING, 1)
-                }
-                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                    ?: error("无法创建相册条目")
-                resolver.openOutputStream(uri)?.use { output -> input.copyTo(output) }
-                    ?: error("无法写入相册")
-                values.clear()
-                values.put(MediaStore.Images.Media.IS_PENDING, 0)
-                resolver.update(uri, values, null, null)
-            }
+            connection.inputStream.use { writeToGallery(context, url, it) }
         } finally {
             connection.disconnect()
         }
+    }
+
+    private fun writeToGallery(context: Context, url: String, input: InputStream) {
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, fileName(url))
+            put(MediaStore.Images.Media.MIME_TYPE, mimeType(url))
+            put(
+                MediaStore.Images.Media.RELATIVE_PATH,
+                "${Environment.DIRECTORY_PICTURES}/Islet",
+            )
+            put(MediaStore.Images.Media.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+            ?: error("无法创建相册条目")
+        resolver.openOutputStream(uri)?.use { output -> input.copyTo(output) }
+            ?: error("无法写入相册")
+        values.clear()
+        values.put(MediaStore.Images.Media.IS_PENDING, 0)
+        resolver.update(uri, values, null, null)
     }
 
     private fun fileName(url: String): String {

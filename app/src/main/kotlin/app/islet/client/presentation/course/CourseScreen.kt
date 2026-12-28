@@ -2,6 +2,7 @@ package app.islet.client.presentation.course
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,7 +36,11 @@ import androidx.compose.ui.unit.sp
 import app.islet.client.core.model.course.CourseDetail
 import app.islet.client.core.model.course.CourseEpisode
 import app.islet.client.feature.course.application.CourseUiState
+import app.islet.client.ui.CoverAnchor
 import app.islet.client.ui.TeakLoading
+import app.islet.client.ui.coverAnchor
+import app.islet.client.ui.putCoverThumb
+import app.islet.client.ui.rememberCoverPreviewOpener
 import app.islet.client.ui.rememberImageRequest
 import app.islet.client.ui.rememberStatusBarTop
 import coil.compose.AsyncImage
@@ -72,14 +77,24 @@ internal fun CourseScreen(
             return@LazyColumn
         }
         item("course-cover") {
+            val coverOpener = rememberCoverPreviewOpener()
+            val coverAnchor = remember { CoverAnchor() }
             AsyncImage(
                 model = rememberImageRequest(course.cover),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                onSuccess = { putCoverThumb(course.cover, it.result.drawable) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(12.dp)),
+                    .clip(RoundedCornerShape(12.dp))
+                    .coverAnchor(coverAnchor)
+                    .combinedClickable(
+                        interactionSource = null,
+                        indication = null,
+                        onClick = {},
+                        onLongClick = { coverOpener.open(course.cover, coverAnchor, 12.dp) },
+                    ),
             )
         }
         item("course-title") {

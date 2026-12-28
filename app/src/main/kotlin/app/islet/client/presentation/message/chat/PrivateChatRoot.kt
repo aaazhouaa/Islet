@@ -31,6 +31,7 @@ internal fun PrivateChatRoot(session: MessageSession, onBack: (() -> Unit)? = nu
         ui.imagePickerOwner = null
     }
     val image = remember(content.composer.pendingImage) { content.composer.pendingImage?.let(android.net.Uri::parse) }
+    app.islet.client.ui.PhotoViewerRoot(animationsEnabled = AppGraph.settings.animationsEnabled) {
     TeakActivityScaffold(
         settings = AppGraph.settings,
         onBack = { onBack?.invoke() ?: (context as? android.app.Activity)?.finish() },
@@ -77,5 +78,6 @@ internal fun PrivateChatRoot(session: MessageSession, onBack: (() -> Unit)? = nu
         }
         PrivateChatMessageMenu(menu, controller, runtime.scope)
         ChatImageDialog(menu.image) { menu.image = null }
+    }
     }
 }

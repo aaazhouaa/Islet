@@ -31,6 +31,7 @@ internal fun VideoCoverFrame(
     imageSize: Int,
     blurred: Boolean,
     undoMessage: String?,
+    modifier: Modifier = Modifier,
     /** 封面上的内嵌画面（自动播放）；画在封面之上、压暗与信息层之下。 */
     media: (@Composable BoxScope.() -> Unit)? = null,
     metrics: @Composable BoxScope.() -> Unit,
@@ -49,7 +50,7 @@ internal fun VideoCoverFrame(
     val metricsVisible by remember { derivedStateOf { blurProgress < 0.99f } }
     val notice = undoMessage ?: lastNotice
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .aspectRatio(16f / 9f)
             .background(colors.surfaceContainerHigh),
@@ -58,6 +59,7 @@ internal fun VideoCoverFrame(
             model = rememberImageRequest(video.cover, crossfade = false, size = imageSize),
             contentDescription = video.title,
             contentScale = ContentScale.Crop,
+            onSuccess = { putCoverThumb(video.cover, it.result.drawable) },
             modifier = Modifier
                 .fillMaxSize()
                 // 模糊半径跟着状态渐变，不再点击后一帧直接变糊。

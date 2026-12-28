@@ -129,9 +129,9 @@ internal fun SearchResultRow(
     val morph = rememberSearchRowMorph(video, morphState, onMorphOpen, onLongPressRect)
     // 指针位置每帧都会变，用普通数组记录；菜单锚点同时换算到屏幕坐标。
     val pressPosition = remember { FloatArray(2) }
-    // 长按封面弹放大预览，长按文本区仍是操作菜单：长按时按按压点是否落在封面矩形内分流。
-    var coverPreview by remember { androidx.compose.runtime.mutableStateOf(false) }
-    val hasRowLongPress = morph.longPress != null || onLongClick != null
+    // 长按封面用评论区同款查看器打开大图，长按文本区仍是操作菜单：长按时按按压点是否落在封面矩形内分流。
+    val coverOpener = rememberCoverPreviewOpener()
+    val coverAnchor = remember { CoverAnchor() }
     // 封面宽度（含一点余量）的像素值：长按回调里没有 Density 作用域，组合期先换算好。
     val density = LocalDensity.current
     val coverWidthPx = remember(coverWidth, density) { with(density) { (coverWidth + 4.dp).toPx() } }
@@ -139,7 +139,7 @@ internal fun SearchResultRow(
         modifier = modifier
             .fillMaxWidth()
             .onPlaced(bounds::attach)
-            .then(if (morph.longPress == null && !hasRowLongPress) Modifier else Modifier.pointerInput(video.bvid) {
+            .then(Modifier.pointerInput(video.bvid) {
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -150,15 +150,15 @@ internal fun SearchResultRow(
                 }
             })
             .searchRowClicks(onClick, onLongClick, morph.longPress, bounds, pressPosition) {
-            // 按压点在本行内的 x 坐标落在封面宽度内 → 封面长按，弹预览；否则返回 false 走菜单。
+            // 按压点在本行内的 x 坐标落在封面宽度内 → 封面长按，打开查看器；否则返回 false 走菜单。
             val inCover = it.x <= coverWidthPx
-            if (inCover) coverPreview = true
+            if (inCover) coverOpener.open(video.cover, coverAnchor, 10.dp)
             inCover
         }
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        SearchVideoCover(video, coverWidth, coverHeight, onCoverColor)
+        SearchVideoCover(video, coverWidth, coverHeight, onCoverColor, Modifier.coverAnchor(coverAnchor))
         Spacer(Modifier.width(10.dp))
         // 高度只给下限：字号放大、两行标题时右列可撑高，UP 行不会被挤出容器裁掉。
         SearchResultInfo(video, showDate, metaLabel, Modifier.weight(1f).heightIn(min = coverHeight))
@@ -184,11 +184,6 @@ internal fun SearchResultRow(
             )
         }
     }
-    VideoCoverPreviewDialog(
-        visible = coverPreview,
-        coverUrl = video.cover,
-        onDismiss = { coverPreview = false },
-    )
 }
 
 /** 标题 + 播放/弹幕 + UP：右列高度不低于封面，标题与数据贴顶、UP 贴底。 */
@@ -283,10 +278,11 @@ private fun SearchVideoCover(
     coverWidth: androidx.compose.ui.unit.Dp,
     coverHeight: androidx.compose.ui.unit.Dp,
     onCoverColor: ((Color) -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     val colors = MiuixTheme.colorScheme
     Box(
-        modifier = Modifier
+        modifier = modifier
             .width(coverWidth)
             .height(coverHeight)
             .clip(ContinuousCornerShape(10.dp))
@@ -298,6 +294,7 @@ private fun SearchVideoCover(
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
             onSuccess = { state ->
+                putCoverThumb(video.cover, state.result.drawable)
                 onCoverColor?.let { report ->
                     // Coil 2 的 Success 只给 Drawable，这里取底下的 Bitmap 抽平均色。
                     val bitmap = (state.result.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
@@ -352,7 +349,7 @@ private fun Modifier.searchRowClicks(
     press: FloatArray,
     /** 整行长按时先问封面：返回 true 表示长按落在封面上，已由预览处理，不再弹菜单。 */
     onLongPressInCover: ((Offset) -> Boolean)? = null,
-): Modifier = if (onLongClick == null && longPress == null) {
+): Modifier = if (onLongClick == null && longPress == null && onLongPressInCover == null) {
     clickable(interactionSource = null, indication = null, onClick = onClick)
 } else {
     combinedClickable(
@@ -360,10 +357,12 @@ private fun Modifier.searchRowClicks(
         indication = null,
         onClick = onClick,
         onLongClick = {
+            // 封面长按优先打开查看器；落在文本区才走操作菜单。
+            if (onLongPressInCover != null && onLongPressInCover(Offset(press[0], press[1]))) return@combinedClickable
             if (longPress != null) {
                 val point = bounds.value.topLeft + Offset(press[0], press[1])
                 longPress(Rect(point, point))
-            } else if (onLongPressInCover == null || !onLongPressInCover(Offset(press[0], press[1]))) {
+            } else {
                 onLongClick?.invoke()
             }
         },

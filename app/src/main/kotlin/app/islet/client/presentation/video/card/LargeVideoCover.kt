@@ -31,8 +31,9 @@ internal fun LargeVideoCover(
     media: (@Composable BoxScope.() -> Unit)? = null,
     muted: Boolean = true,
     onToggleMute: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
-    VideoCoverFrame(video, imageSize = 1080, blurred = blurred, undoMessage = undoMessage, media = media) {
+    VideoCoverFrame(video, imageSize = 1080, blurred = blurred, undoMessage = undoMessage, modifier = modifier, media = media) {
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)

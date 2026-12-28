@@ -40,7 +40,10 @@ class SearchActivity : IsletActivity() {
         applyEdgeToEdge()
         val keyword = intent?.getStringExtra(EXTRA_KEYWORD).orEmpty()
         setContent {
-            SearchScreen(settings = AppGraph.settings, initialKeyword = keyword, onBack = { finish() })
+            val settings = AppGraph.settings
+            app.islet.client.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled) {
+                SearchScreen(settings = settings, initialKeyword = keyword, onBack = { finish() })
+            }
         }
     }
 

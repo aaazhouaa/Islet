@@ -13,14 +13,16 @@ class CacheActivity : IsletActivity() {
         applyEdgeToEdge()
         val settings = AppGraph.settings
         setContent {
-            TeakActivityScaffold(
-                settings = settings,
-                onBack = { finish() },
-                options = ActivityPageOptions(
-                    title = "离线缓存",
-                ),
-            ) {
-                CacheScreen(AppGraph.videoCache) { navigateToVideo(this@CacheActivity, it) }
+            app.islet.client.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled) {
+                TeakActivityScaffold(
+                    settings = settings,
+                    onBack = { finish() },
+                    options = ActivityPageOptions(
+                        title = "离线缓存",
+                    ),
+                ) {
+                    CacheScreen(AppGraph.videoCache) { navigateToVideo(this@CacheActivity, it) }
+                }
             }
         }
     }

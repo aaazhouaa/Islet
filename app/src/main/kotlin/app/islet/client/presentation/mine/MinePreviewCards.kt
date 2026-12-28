@@ -3,6 +3,7 @@ import com.aritxonly.teak.common.theme.TeakUiStyle
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -151,18 +152,27 @@ private fun MineVideoPreviews(section: MinePreviewSection, history: Boolean, nav
     val videos = androidx.compose.runtime.remember(section.entries, history) {
         section.entries.map { it.mineVideo(history) }
     }
+    val coverOpener = rememberCoverPreviewOpener()
     LazyRow(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         itemsIndexed(section.entries, key = { index, entry -> "${entry.bvid}-$index" }) { index, entry ->
             val video = videos.getOrNull(index) ?: entry.mineVideo(history)
-            Column(Modifier.width(width).clickable {
-                prepareQueue(videos, video.bvid)
-                navigation.onOpenVideo(video)
-            },
+            val coverAnchor = androidx.compose.runtime.remember(entry.bvid) { CoverAnchor() }
+            Column(Modifier.width(width).combinedClickable(
+                interactionSource = null,
+                indication = null,
+                onClick = {
+                    prepareQueue(videos, video.bvid)
+                    navigation.onOpenVideo(video)
+                },
+                onLongClick = { coverOpener.open(entry.cover, coverAnchor, 12.dp) },
+            ),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp))
-                    .background(MiuixTheme.colorScheme.surfaceContainerHigh)) {
+                    .background(MiuixTheme.colorScheme.surfaceContainerHigh)
+                    .coverAnchor(coverAnchor)) {
                     AsyncImage(rememberImageRequest(entry.cover), null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize())
+                        modifier = Modifier.fillMaxSize(),
+                        onSuccess = { putCoverThumb(entry.cover, it.result.drawable) })
                     if (entry.duration > 0) Text(formatDuration(entry.duration), color = Color.White,
                         fontSize = 10.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp)
                             .clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = 0.55f))

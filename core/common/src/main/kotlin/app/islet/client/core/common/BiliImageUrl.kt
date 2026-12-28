@@ -43,6 +43,8 @@ fun biliImageThumbUrl(url: String, width: Int): String {
         url.startsWith("http://") -> "https://${url.removePrefix("http://")}"
         else -> url
     }
+    // 本地文件/内容 Uri（离线缓存封面等）不能拼 CDN 缩放后缀，否则路径直接失效。
+    if (!normalized.startsWith("https://")) return normalized
     if (width <= 0 || normalized.contains("@") || normalized.isGifImage()) return normalized
     val query = normalized.indexOf('?').takeIf { it >= 0 }
     val base = if (query != null) normalized.substring(0, query) else normalized

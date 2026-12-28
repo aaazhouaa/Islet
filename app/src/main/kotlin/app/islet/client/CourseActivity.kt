@@ -18,7 +18,9 @@ class CourseActivity : IsletActivity() {
             return
         }
         setContent {
-            CourseContent(seasonId = seasonId, epId = epId, onBack = { finish() })
+            app.islet.client.ui.PhotoViewerRoot(animationsEnabled = AppGraph.settings.animationsEnabled) {
+                CourseContent(seasonId = seasonId, epId = epId, onBack = { finish() })
+            }
         }
     }
 

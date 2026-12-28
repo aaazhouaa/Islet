@@ -4,6 +4,14 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-28 长按视频封面改为评论区图片查看器并补齐全部视频入口；「我的」页头像进个人空间
+
+- **封面预览样式（改动）**：删除旧 `VideoCoverPreviewDialog`（居中圆角卡片 + 玻璃下载按钮），`CoverPreview.kt` 改为 `rememberCoverPreviewOpener` / `CoverAnchor`：长按封面走 `LocalPhotoViewer.open(images = [去掉 CDN 后缀的高清原图], origin = 封面矩形, originRadiusPx = 封面圆角)`，即评论区同一套全屏查看器（黑底、点按/下滑关闭、双击缩放、长按菜单保存到相册）。各列表封面的 `AsyncImage.onSuccess` 顺手 `putCoverThumb` 记缩略图，入场/退场共享元素动画可用。
+- **补齐的视频入口**：首页网格/大卡、搜索/热门/收藏/历史/稍后再看/相关推荐/空间投稿/空间合集/空间视频搜索（`SearchResultRow`）、动态视频卡（含转发，`FeedVideoCard`）、我的页历史/稍后再看预览（`MinePreviewCards`）、私信分享视频（`ChatSharedVideoCard`）、合集页视频行（`CollectionVideoRow`）、课程封面（`CourseScreen`）、离线缓存封面（`CacheCover`）。`SearchResultRow` 原来 `longPress != null` 时直接走形变菜单、封面分流永远不触发，已改为先判断封面再走菜单；`VideoGridCard`/`VideoLargeCard` 也不再要求存在菜单处理器才响应封面长按。收藏夹封面、空间合集卡片、番剧/影视、直播、专栏不是单个视频，未接入。
+- **补查看器宿主**：给 `SearchActivity`、`LibraryPageShell`（收藏/历史/稍后再看）、`CollectionActivity`、`CourseActivity`、`CacheActivity`、`PrivateChatRoot` 包上 `PhotoViewerRoot`；`core:common` 的 `biliImageThumbUrl` 对非 https 地址（离线缓存的 `file://` 封面）不再拼 CDN 后缀，`ImageSaver` 支持 `file://` 直接读文件写相册。
+- **「我的」页**：`MineProfileCard` 移除「个人空间 ↗」按钮，头像位置不变并支持点击进入个人空间，用户名/等级/大会员/硬币移到头像右侧。
+- **验证**：`:core:common:test`（含新增本地 Uri 不拼 CDN 后缀用例）、`:app:compileDebugKotlin`、`:app:assembleDebug` 通过。容器无设备，未做装机验收；手动清单：各入口长按封面打开评论区同款查看器并可长按保存、长按封面下方文本区仍走原操作菜单、离线缓存封面可预览保存、动态/私信/合集/课程点击行为不变、「我的」页点头像进个人空间且用户名在头像右侧。
+
 ## 2026-12-28 评论选图返回后编辑面板自动关闭、展开面板看不到图片缩略图
 
 - **现象与根因（面板自关）**：详情页/动态详情/专栏的评论编辑面板选完图片返回后，面板自己收起，上传完的图片也看不到缩略图。`CommentReplyBar` 的选图回调里原来先 `presentation.pickerOwner = null` 再要焦点/弹键盘：ActivityResult 回调跑在 `onResume` 之前，`pickerOwner` 在暂停期 true→false 切换，组合从未观察到 `pickerActive=true`，`ComposerImeDismissEffect` 的 `LaunchedEffect(pickerActive)` 从未启动，选择器冷却（`pickerCooling`）根本没生效；选择器收起时系统隐藏 IME 的边沿（`docked` true→false）被当成「用户主动收起键盘」，触发 `exit()` → `dismiss()` 把面板关掉（行内输入栏那条路径则是 `saveAndDetach()` 把待发送图片一起清掉）。同时回调里的 `requestFocus()`/`keyboard.show()` 在窗口未恢复焦点时会被系统忽略，键盘回不来。

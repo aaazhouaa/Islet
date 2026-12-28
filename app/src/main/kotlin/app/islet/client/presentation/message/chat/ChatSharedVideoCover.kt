@@ -1,5 +1,6 @@
 package app.islet.client
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,25 +21,38 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import app.islet.client.ui.formatCount
+import app.islet.client.ui.putCoverThumb
 import app.islet.client.ui.rememberImageRequest
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 import app.islet.client.core.model.message.SharedVideoInfo
 
 @Composable
-internal fun ChatSharedVideoCover(info: SharedVideoInfo) {
+internal fun ChatSharedVideoCover(
+    info: SharedVideoInfo,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
     val colors = MiuixTheme.colorScheme
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .aspectRatio(16f / 9f)
-            .background(colors.surfaceContainerHigh),
+            .background(colors.surfaceContainerHigh)
+            .combinedClickable(
+                interactionSource = null,
+                indication = null,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
     ) {
         AsyncImage(
             model = rememberImageRequest(info.cover),
             contentDescription = info.title,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
+            onSuccess = { putCoverThumb(info.cover, it.result.drawable) },
         )
         Box(
             modifier = Modifier

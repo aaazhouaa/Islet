@@ -2,6 +2,7 @@ package app.islet.client.presentation.collection
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,8 +43,12 @@ import app.islet.client.core.model.video.VideoItem
 import app.islet.client.feature.collection.application.CollectionUiState
 import app.islet.client.navigateToVideo
 import app.islet.client.ui.ActivityPageOptions
+import app.islet.client.ui.CoverAnchor
 import app.islet.client.ui.TeakActivityScaffold
 import app.islet.client.ui.TeakLoading
+import app.islet.client.ui.coverAnchor
+import app.islet.client.ui.putCoverThumb
+import app.islet.client.ui.rememberCoverPreviewOpener
 import app.islet.client.ui.rememberImageRequest
 import app.islet.client.ui.rememberStatusBarTop
 import coil.compose.AsyncImage
@@ -155,6 +160,8 @@ private fun CollectionScreen(
 @Composable
 private fun CollectionVideoRow(video: VideoItem, onClick: () -> Unit) {
     val colors = MiuixTheme.colorScheme
+    val coverOpener = rememberCoverPreviewOpener()
+    val coverAnchor = remember(video.bvid) { CoverAnchor() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -167,11 +174,19 @@ private fun CollectionVideoRow(video: VideoItem, onClick: () -> Unit) {
             model = rememberImageRequest(video.cover, size = 480),
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            onSuccess = { putCoverThumb(video.cover, it.result.drawable) },
             modifier = Modifier
                 .width(132.dp)
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(8.dp))
-                .background(colors.surfaceContainer),
+                .background(colors.surfaceContainer)
+                .coverAnchor(coverAnchor)
+                .combinedClickable(
+                    interactionSource = null,
+                    indication = null,
+                    onClick = onClick,
+                    onLongClick = { coverOpener.open(video.cover, coverAnchor, 8.dp) },
+                ),
         )
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {

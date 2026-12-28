@@ -24,8 +24,9 @@ internal fun GridVideoCover(
     reserveMeta: Boolean,
     blurred: Boolean = false,
     undoMessage: String? = null,
+    modifier: Modifier = Modifier,
 ) {
-    VideoCoverFrame(video, imageSize = 720, blurred = blurred, undoMessage = undoMessage) {
+    VideoCoverFrame(video, imageSize = 720, blurred = blurred, undoMessage = undoMessage, modifier = modifier) {
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)

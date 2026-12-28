@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -22,6 +23,8 @@ internal fun CacheRow(
     onDelete: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
+    val coverOpener = rememberCoverPreviewOpener()
+    val coverAnchor = remember(entry.id) { CoverAnchor() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -34,7 +37,12 @@ internal fun CacheRow(
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CacheCover(cover)
+        CacheCover(
+            cover,
+            onClick = onOpen.takeIf { entry.status == CacheStatus.Completed },
+            onLongClick = { coverOpener.open(cover, coverAnchor, 10.dp) },
+            modifier = Modifier.coverAnchor(coverAnchor),
+        )
         Spacer(Modifier.width(10.dp))
         CacheRowContent(entry)
         Spacer(Modifier.width(8.dp))

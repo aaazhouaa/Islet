@@ -260,6 +260,7 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 
 | 日期 | 变更 | 位置 |
 |---|---|---|
+| 2026-12-28 | 长按视频封面改为评论区图片查看器并补齐全部视频入口；「我的」页头像进个人空间、用户名移到头像右侧 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-28 | 修复评论选图返回后编辑面板自动关闭（pickerOwner 在暂停期被清掉导致 IME 冷却不生效）+ 展开面板补图片缩略图；对齐 PiliPlus：评论图片多选（最多 9 张，缩略图条可逐张移除）、发送时才上传并合并 pictures 数组、楼中楼回复不带图、上传文件名带扩展名、选图前先失焦 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-28 | 版本升级 1.1.7（本地 tag，versionCode 10107） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-28 | 修复推荐跳转返回旧页后不自动续播（onResume 提前消费 pendingResume，续播统一交给 ON_RESUME 的 resumeDecoding 之后；多级返回时 pauseAll 不再清掉已挂起页面的 pendingResume；续播撤销改按本页 ended 复核） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
