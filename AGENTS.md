@@ -260,6 +260,8 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 
 | 日期 | 变更 | 位置 |
 |---|---|---|
+| 2026-12-29 | 版本升级 1.1.8（本地 tag，versionCode 10108） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-29 | 封面图片查看器长按菜单只在多图时显示「保存全部图片」、只对评论/动态图片显示「举报」 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-28 | 长按视频封面改为评论区图片查看器并补齐全部视频入口 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-28 | 修复评论选图返回后编辑面板自动关闭（pickerOwner 在暂停期被清掉导致 IME 冷却不生效）+ 展开面板补图片缩略图；对齐 PiliPlus：评论图片多选（最多 9 张，缩略图条可逐张移除）、发送时才上传并合并 pictures 数组、楼中楼回复不带图、上传文件名带扩展名、选图前先失焦 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-28 | 版本升级 1.1.7（本地 tag，versionCode 10107） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

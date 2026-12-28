@@ -128,6 +128,7 @@ private fun FeedCardMedia(
                 originRadiusPx = radius,
                 origins = origins,
                 imageAspectRatios = item.imageAspectRatios,
+                reportable = true,
                 footer = { expanded, animationsEnabled, toggle ->
                     FeedViewerFooter(
                         item = viewerItem.value,

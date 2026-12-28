@@ -110,6 +110,8 @@ internal fun PhotoViewerOverlay(
         onDismiss = dismissMenu,
         onSaveCurrent = { save(listOf(menuUrl)) },
         onSaveAll = { save(images) },
+        showSaveAll = images.size > 1,
+        showReport = request.reportable,
         // 图片举报接口还没接，先如实提示，不做假成功。
         onReport = { context.showToast("举报功能稍后接入") },
     )
@@ -126,6 +128,8 @@ private fun PhotoImageMenu(
     onDismiss: () -> Unit,
     onSaveCurrent: () -> Unit,
     onSaveAll: () -> Unit,
+    showSaveAll: Boolean,
+    showReport: Boolean,
     onReport: () -> Unit,
 ) {
     var mounted by remember { mutableStateOf(visible) }
@@ -187,21 +191,25 @@ private fun PhotoImageMenu(
                         onDismiss()
                     },
                 )
-                top.yukonga.miuix.kmp.glass.GlassPopupItem(
-                    text = "保存全部图片",
-                    onClick = {
-                        close { onSaveAll() }
-                        onDismiss()
-                    },
-                )
-                top.yukonga.miuix.kmp.glass.GlassPopupItem(
-                    text = "举报",
-                    contentColor = PhotoDangerRed,
-                    onClick = {
-                        close { onReport() }
-                        onDismiss()
-                    },
-                )
+                if (showSaveAll) {
+                    top.yukonga.miuix.kmp.glass.GlassPopupItem(
+                        text = "保存全部图片",
+                        onClick = {
+                            close { onSaveAll() }
+                            onDismiss()
+                        },
+                    )
+                }
+                if (showReport) {
+                    top.yukonga.miuix.kmp.glass.GlassPopupItem(
+                        text = "举报",
+                        contentColor = PhotoDangerRed,
+                        onClick = {
+                            close { onReport() }
+                            onDismiss()
+                        },
+                    )
+                }
             }
         }
     }

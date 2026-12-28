@@ -57,6 +57,7 @@ internal fun ForwardedFeedBlock(
                         originRadiusPx = radius,
                         origins = origins,
                         imageAspectRatios = item.imageAspectRatios,
+                        reportable = true,
                         footer = { expanded, animationsEnabled, toggle ->
                             FeedViewerFooter(item, item.liked, expanded, toggle, {}, onOpen, onOpen, animationsEnabled)
                         },

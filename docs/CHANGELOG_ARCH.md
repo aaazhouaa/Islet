@@ -4,6 +4,15 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-29 版本升级 1.1.8
+
+- **版本**：本地 tag 升到 `1.1.8`，构建时 versionName 取 tag、versionCode 为 10108。
+
+## 2026-12-29 封面图片查看器长按菜单不再出现「保存全部图片」「举报」
+
+- **现象**：长按视频封面打开图片查看器后再长按，菜单里有「保存该图片 / 保存全部图片 / 举报」三项，其中「保存全部图片」对单张封面没有意义，「举报」也只是占位提示（「举报功能稍后接入」）。
+- **改动**：`PhotoViewerRequest` 新增 `reportable`（默认 false），长按菜单只在 `images.size > 1` 时显示「保存全部图片」、只在 `reportable = true` 时显示「举报」；评论区图片（`CommentRowMessage`）、动态图片与转发动态图片（`FeedCard`、`ForwardedFeedBlock`）传 `reportable = true`，封面预览与空间头像保持默认不显示举报。
+
 ## 2026-12-28 长按视频封面改为评论区图片查看器并补齐全部视频入口
 
 - **封面预览样式（改动）**：删除旧 `VideoCoverPreviewDialog`（居中圆角卡片 + 玻璃下载按钮），`CoverPreview.kt` 改为 `rememberCoverPreviewOpener` / `CoverAnchor`：长按封面走 `LocalPhotoViewer.open(images = [去掉 CDN 后缀的高清原图], origin = 封面矩形, originRadiusPx = 封面圆角)`，即评论区同一套全屏查看器（黑底、点按/下滑关闭、双击缩放、长按菜单保存到相册）。各列表封面的 `AsyncImage.onSuccess` 顺手 `putCoverThumb` 记缩略图，入场/退场共享元素动画可用。
