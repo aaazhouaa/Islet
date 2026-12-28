@@ -2,7 +2,6 @@ package app.islet.client.ui
 import androidx.compose.runtime.*
 import app.islet.client.core.application.VideoPageStateHolder
 import app.islet.client.core.application.PlaybackPauseRegistry
-import app.islet.client.core.domain.shouldExecutePendingResume
 import kotlinx.coroutines.*
 import app.islet.client.feature.video.presentation.PlayerPageHost
 import app.islet.client.feature.video.presentation.StyledDanmakuSender
@@ -252,9 +251,8 @@ internal class VideoPagePresentationState(
     override fun resumeIfPending() {
         val action = pendingResume ?: return
         pendingResume = null
-        // 登记之后视频可能已在后台播完：这时执行 play() 会命中「回到起点重看」分支，
-        // 打开 App 就从头自动重播。Ended 时撤销续播，停在播完的状态。
-        if (!shouldExecutePendingResume(dependencies.background.playbackSnapshot.ended)) return
+        // 播完撤销由动作里对本页播放器的 ended 复核；共享播放会话的快照在返回瞬间还绑在
+        // 刚退出的上一页上，拿它判断会把本页的续播一起挡掉。
         runCatching { action() }
     }
 

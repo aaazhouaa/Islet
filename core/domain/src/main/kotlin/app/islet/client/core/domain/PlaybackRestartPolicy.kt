@@ -16,9 +16,3 @@ fun playbackRestartPositionMs(ended: Boolean): Long? = if (ended) 0L else null
 /** 播放意图是否真的在播：Ended 时 `playWhenReady` 仍为 true，但它已经停了。 */
 fun playbackIntentIsPlaying(ended: Boolean, playWhenReady: Boolean): Boolean = playWhenReady && !ended
 
-/**
- * 登记的续播动作执行前要复核：登记之后视频可能已经在后台播完，
- * 此时执行 play() 会命中「回到起点重看」分支，从 0 自动重播。
- * 返回 false 表示撤销这次续播，停在播完的状态。
- */
-fun shouldExecutePendingResume(ended: Boolean): Boolean = !ended

@@ -24,15 +24,4 @@ class PlaybackRestartPolicyTest {
         assertTrue(playbackIntentIsPlaying(ended = false, playWhenReady = true))
         assertFalse(playbackIntentIsPlaying(ended = false, playWhenReady = false))
     }
-
-    @Test fun pendingResumeIsCancelledAfterPlaybackEnded() {
-        // 登记续播后视频在后台播完：回前台执行 play() 会命中「回到起点重看」分支，
-        // 从 0 自动重播，所以 Ended 时必须撤销续播。
-        assertFalse(shouldExecutePendingResume(ended = true))
-    }
-
-    @Test fun pendingResumeSurvivesWhenNotEnded() {
-        // 正常退后台（还在播或已暂停）回前台仍要续播。
-        assertTrue(shouldExecutePendingResume(ended = false))
-    }
 }

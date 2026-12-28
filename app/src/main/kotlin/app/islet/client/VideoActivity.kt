@@ -248,8 +248,9 @@ class VideoActivity : IsletActivity() {
 
     override fun onResume() {
         super.onResume()
-        // 从后台/相关推荐返回：只有此前是自动暂停的才续播，用户手动暂停不会被恢复。
-        VideoPageBus.resumeIfPending()
+        // 续播不能在这里做：离开时解码已挂起（player 已 stop），此处 play() 无源可播，
+        // 还会提前消费 pendingResume；等 ON_RESUME（onActivityPostResumed 晚于 onResume）
+        // 里 resumeDecoding() 按原位重新 prepare 后，再由 resumeIfPending() 起播。
         app.islet.client.ui.BackgroundPlayback.stopKeepAlive()
         // 状态栏图标明暗跟状态栏下面的实际底色走：分屏/收起态是页面底色，展开时是画面。
         runCatching {

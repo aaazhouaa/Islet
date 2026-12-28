@@ -42,9 +42,15 @@ fun BindPlayerLifecycle(
             val tick = playback.refresh()
             val wasPlaying = playbackIntentIsPlaying(tick.ended, tick.playWhenReady) &&
                 tick.phase != PlaybackPhase.Idle
-            page.setPendingResume(if (allowResume && wasPlaying) ({
-                if (!playback.refresh().ended) playback.play()
-            }) else null)
+            if (allowResume && wasPlaying) {
+                page.setPendingResume {
+                    if (!playback.refresh().ended) playback.play()
+                }
+            } else if (!allowResume) {
+                page.setPendingResume(null)
+            }
+            // 多级推荐跳转时上层页面的 pauseAll 也会打到已挂起的旧页：它已不算在播，
+            // 但不能清掉它登记的续播，否则链式返回时更早的页面不会自动续播。
             playback.pause()
             suspendDecoding()
         }

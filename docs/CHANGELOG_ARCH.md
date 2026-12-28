@@ -4,6 +4,14 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-28 从推荐视频返回旧页后自动续播失效（onResume 提前消费 pendingResume）
+
+- **现象与根因**：详情页点推荐视频跳转再返回后，旧页停在暂停态（位置保留、画面恢复，但不自动续播）；后台播放关闭时从后台回前台同样不续播。`c7708e8c` 让离开的旧页 `player.stop()` 释放解码器并登记 `pendingResume`，但 `VideoActivity.onResume` 里的 `VideoPageBus.resumeIfPending()` 先于生命周期 ON_RESUME 执行：此时播放器还是 stop 后的 IDLE，`play()` 无源可播却把 `pendingResume` 消费掉；API 29+ 的 ON_RESUME 由 `ReportFragment` 的 `onActivityPostResumed` 在 `onResume()` 返回后才派发，`PlayerLifecycleEffects` 的 ON_RESUME 再 `resumeDecoding()` → `prepareSource(autoPlay = false)` 把 `playWhenReady` 写回 false，随后 `resumeIfPending()` 已是空操作。
+- **改动**：删除 `VideoActivity.onResume` 里提前的 `VideoPageBus.resumeIfPending()`，续播统一由 `PlayerLifecycleEffects` 的 ON_RESUME「先 `resumeDecoding()` 再 `resumeIfPending()`」完成（时序注释留在 `onResume` 处）。
+- **多级返回（补充）**：`PlaybackPauseRegistry` 是进程级共享的，B→C 跳转时 `pauseAll()` 也会打到已挂起的旧页 A 的 `pauseHook`；原实现在 `wasPlaying == false` 时无条件 `setPendingResume(null)`，把 A 已登记的续播清掉，导致 A→B→C 链式返回时 B 能续播、A 不能。`pauseHook` 改为只在 `allowResume && wasPlaying` 时登记续播、只在 `allowResume == false`（`pauseFor` 退出页）时清空，其余情况保留已登记的续播。
+- **ended 复核（补充）**：`resumeIfPending()` 原来用 `dependencies.background.playbackSnapshot.ended`（共享播放会话当前绑定的控制器）决定是否撤销续播；返回瞬间会话还绑在刚退出的上一页上，上一页播完（Ended）时会把更早页面的续播一起挡掉。现在该判断只由各续播动作里对本页播放器的 `playback.refresh().ended` 复核（四处置续播动作本来都有），并删除不再使用的 `shouldExecutePendingResume` 及对应单测。
+- **验证**：`:app:compileDebugKotlin` 通过；`:feature:video:testDebugUnitTest` 141 例中仅改动前既有失败 `cachedRecommendationsAreAvailableBeforeNetwork` 失败。容器无设备，未做装机验证；手动清单：推荐跳转返回旧页从原位自动续播、跳转前手动暂停返回仍暂停、播完返回不重播、后台播放关闭时回前台续播、后台播放开启时不中断。
+
 ## 2026-12-28 正文表情对齐 PiliPlus：动态 rich_text_nodes 表情、尺寸 20dp × size、私信大表情
 
 - **动态/图文表情（根因）**：动态页与动态详情的正文只取 `module_dynamic.desc.text` / `major.opus.summary.text`，没有解析同一对象里的 `rich_text_nodes`；正文里的 `[表情]` 只能靠个人表情面板快照（`/x/emote/user/panel/web`，未登录为空）匹配，面板里没有的表情包（装扮表情、大表情等）就原样显示成 `[xxx]` 文本。对照 PiliPlus `lib/pages/dynamics/widgets/rich_node_panel.dart` 与 `lib/pages/article/widgets/opus_content.dart`：`RICH_TEXT_NODE_TYPE_EMOJI` 节点自带 `emoji.webp_url/gif_url/icon_url` 与 `size`。`FeedContentMapper` 现在解析 `desc` 与 `opus.summary` 的 `rich_text_nodes`（webp → gif → icon_url → url，size 默认 1），写入 `FeedItem.emotes/emoteSizes`；`FeedCardText`/`ForwardedFeedText` 传给 `EmoteTextContent.extraEmotes/extraEmoteSizes`；`RouteJsonCodec` 的 `Feed` 快照同步编解码这两个字段，避免跨页丢失。
