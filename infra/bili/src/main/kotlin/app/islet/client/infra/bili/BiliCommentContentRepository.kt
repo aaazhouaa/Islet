@@ -10,7 +10,7 @@ class BiliCommentContentRepository(private val backend: BiliBackend) : CommentCo
     override suspend fun post(post: CommentPost) = biliOutcome {
         backend.addCommentByOid(
             post.query.oid, post.query.type, post.text, post.root, post.parent,
-            post.pictures, post.atNameToMid, post.syncToDynamic,
+            post.pictures, post.atNameToMid, post.syncToDynamic, post.query.upMid,
         )
     }
     override suspend fun like(query: CommentQuery, rpid: Long, liked: Boolean) = biliOutcome {

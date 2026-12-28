@@ -12,13 +12,13 @@ class CommentActionsStateHolderTest {
     private val item = CommentItem(1, "UP", "", "正文", 10, 0, 1, 0, false, false)
     private class Fake : CommentContentRepository {
         var likeAction: suspend () -> Outcome<Unit> = { Outcome.Success(Unit) }
-        var postAction: suspend () -> Outcome<Long?> = { Outcome.Success(99L) }
+        var postAction: suspend () -> Outcome<CommentPostResult?> = { Outcome.Success(CommentPostResult(99L)) }
         var likes = 0
         var posts = 0
         var mutations = 0
         var mutation: suspend () -> Outcome<Unit> = { Outcome.Success(Unit) }
         override suspend fun page(query: CommentQuery, page: Int): Outcome<CommentPage> = error("unused")
-        override suspend fun post(post: CommentPost): Outcome<Long?> { posts++; return postAction() }
+        override suspend fun post(post: CommentPost): Outcome<CommentPostResult?> { posts++; return postAction() }
         override suspend fun like(query: CommentQuery, rpid: Long, liked: Boolean): Outcome<Unit> { likes++; return likeAction() }
         override suspend fun report(query: CommentQuery, rpid: Long): Outcome<Unit> { mutations++; return mutation() }
         override suspend fun delete(query: CommentQuery, rpid: Long): Outcome<Unit> { mutations++; return mutation() }
@@ -53,7 +53,7 @@ class CommentActionsStateHolderTest {
     }
     @Test fun accountChangeRejectsOldPostResult() = runBlocking {
         val gate = CompletableDeferred<Unit>()
-        val fake = Fake().apply { postAction = { gate.await(); Outcome.Success(99L) } }
+        val fake = Fake().apply { postAction = { gate.await(); Outcome.Success(CommentPostResult(99L)) } }
         val likes = CommentLikeStore()
         val holder = CommentActionsStateHolder(fake, query, likes)
         val result = async(start = CoroutineStart.UNDISPATCHED) { holder.post("text", 0, 0) }
@@ -112,7 +112,7 @@ class CommentActionsStateHolderTest {
 
     @Test fun closedPostReleasesBusyAndRejectsLateSuccessAndFutureRequests() = runBlocking {
         val gate = CompletableDeferred<Unit>()
-        val fake = Fake().apply { postAction = { gate.await(); Outcome.Success(99L) } }
+        val fake = Fake().apply { postAction = { gate.await(); Outcome.Success(CommentPostResult(99L)) } }
         val holder = CommentActionsStateHolder(fake, query, CommentLikeStore())
         val result = async(start = CoroutineStart.UNDISPATCHED) { holder.post("text", 0, 0) }
         holder.close(); assertFalse(holder.state.value.sending)
@@ -164,8 +164,8 @@ class CommentActionsStateHolderTest {
         assertNull(holder.post("text", 1, 2))
         assertFalse(holder.state.value.sending)
         assertTrue(holder.state.value.sendError is AppError.Network)
-        fake.postAction = { Outcome.Success(99L) }
-        assertEquals(99L, holder.post("retry", 1, 2))
+        fake.postAction = { Outcome.Success(CommentPostResult(99L)) }
+        assertEquals(99L, holder.post("retry", 1, 2)?.rpid)
         assertNull(holder.state.value.sendError)
     }
 }

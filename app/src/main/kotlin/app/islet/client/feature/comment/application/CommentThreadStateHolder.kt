@@ -23,12 +23,13 @@ internal class CommentThreadStateHolder(val actions: CommentActionsStateHolder, 
         atNameToMid: Map<String, Long> = emptyMap(), clock: () -> Long,
     ): Long? {
         if (!isActive) return null
-        val result = actions.post(text, root, parent, atNameToMid = atNameToMid) ?: return null
+        val posted = actions.post(text, root, parent, atNameToMid = atNameToMid) ?: return null
         currentCoroutineContext().ensureActive()
         if (!isActive) return null
         val nowMs = clock()
-        val item = localCommentItem(
-            rpid = result,
+        // 优先用服务端返回的 reply（与 PiliPlus 一致，字段最全）；缺完整对象或不属于本楼时再用本地投影。
+        val item = posted.comment?.takeIf { it.root == root } ?: localCommentItem(
+            rpid = posted.rpid,
             text = text,
             profile = profile,
             oid = 0L,
@@ -39,7 +40,7 @@ internal class CommentThreadStateHolder(val actions: CommentActionsStateHolder, 
         )
         // 按发送先后追加；展示层再把每条回复插到它回复的那条下面。
         addLocal(item)
-        return result
+        return posted.rpid
     }
     fun addLocal(item: CommentItem) {
         if (isActive && item.root == root) mutableState.update {

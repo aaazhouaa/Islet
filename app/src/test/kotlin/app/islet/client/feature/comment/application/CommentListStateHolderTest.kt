@@ -15,7 +15,7 @@ class CommentListStateHolderTest {
         override suspend fun page(query: CommentQuery, page: Int): Outcome<CommentPage> {
             requests += query to page; return load(query, page)
         }
-        override suspend fun post(post: CommentPost): Outcome<Long?> = error("unused")
+        override suspend fun post(post: CommentPost): Outcome<CommentPostResult?> = error("unused")
         override suspend fun like(query: CommentQuery, rpid: Long, liked: Boolean): Outcome<Unit> = error("unused")
         override suspend fun report(query: CommentQuery, rpid: Long): Outcome<Unit> = error("unused")
         override suspend fun delete(query: CommentQuery, rpid: Long): Outcome<Unit> = error("unused")

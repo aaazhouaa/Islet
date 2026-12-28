@@ -128,7 +128,8 @@ internal suspend fun BiliApiContext.addComment(
     pictures: String? = null,
     atNameToMid: Map<String, Long> = emptyMap(),
     syncToDynamic: Boolean = false,
-): Long? = addCommentByOid(aid.toString(), 1, message, root, parent, pictures, atNameToMid, syncToDynamic)
+    upMid: Long = 0,
+): CommentPostResult? = addCommentByOid(aid.toString(), 1, message, root, parent, pictures, atNameToMid, syncToDynamic, upMid)
 
 internal suspend fun BiliApiContext.addCommentByOid(
     oid: String,
@@ -139,7 +140,8 @@ internal suspend fun BiliApiContext.addCommentByOid(
     pictures: String? = null,
     atNameToMid: Map<String, Long> = emptyMap(),
     syncToDynamic: Boolean = false,
-): Long? = withContext(Dispatchers.IO) {
+    upMid: Long = 0,
+): CommentPostResult? = withContext(Dispatchers.IO) {
     val params = mutableMapOf(
         "oid" to oid,
         "type" to type.toString(),
@@ -157,9 +159,15 @@ internal suspend fun BiliApiContext.addCommentByOid(
         params["at_name_to_mid"] = JSONObject(atNameToMid.filterValues { it > 0L }).toString()
     }
     val data = postRequest("/x/v2/reply/add", params, tolerateEmptyBody = false)
-    data.l("rpid").takeIf { it > 0 }
-        ?: data.optJSONObject("reply")?.l("rpid")?.takeIf { it > 0 }
-        ?: 0L
+    // 对齐 PiliPlus：接口会带回刚发出的完整 reply（含 pictures/emotes/ctime 等），
+    // 直接解析后交给列表当本地条目，不再自己拼一份可能缺字段的评论。
+    val reply = data.optJSONObject("reply")
+    val parsed = reply?.let { parseComment(it, upMid, top = false) }?.takeIf { it.rpid > 0L }
+    val rpid = parsed?.rpid
+        ?: data.l("rpid").takeIf { it > 0L }
+        ?: reply?.l("rpid")?.takeIf { it > 0L }
+        ?: return@withContext null
+    CommentPostResult(rpid, parsed)
 }
 
 /** 上传评论图片，返回可直接塞进 `pictures` 的 JSON 数组；失败返回 null。 */

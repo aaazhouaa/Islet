@@ -1,6 +1,7 @@
 package app.islet.client.ui
 import androidx.compose.runtime.*
 import app.islet.client.core.model.comment.CommentMention
+import app.islet.client.feature.comment.application.commentPictureUrls
 import app.islet.client.feature.comment.application.commentPostTarget
 import app.islet.client.feature.comment.application.threadReplyMessage
 import kotlinx.coroutines.*
@@ -67,13 +68,16 @@ private fun CommentSenderEffect(runtime: CommentPageRuntime) {
             }
             val atNameToMid = selectedMentions.filterKeys { "@$it" in text } + replyMention
             val mentions = atNameToMid.map { (name, mid) -> CommentMention(mid, name) }
-            val result = runtime.actions.post(message, root, parent, pictures, atNameToMid, syncToDynamic)
+            val posted = runtime.actions.post(message, root, parent, pictures, atNameToMid, syncToDynamic)
                 ?: return@sender false
             page.dependencies.sentHistory.record("comment", text, request.bvid, request.title)
             page.replyTarget.clear()
             currentCoroutineContext().ensureActive()
             if (!runtime.actions.isActive) return@sender false
-            val local = runtime.localComment(message, result, root, parent, mentions)
+            // 对齐 PiliPlus：直接用服务端返回的 reply（含图片/表情/@人）；没回完整对象时再用本地投影兑底。
+            val local = posted.comment ?: runtime.localComment(
+                message, posted.rpid, root, parent, mentions, commentPictureUrls(pictures),
+            )
             if (root <= 0L) {
                 // 新主评论不立刻整页重载：先本地钉在主评论区第一条并闪灰，
                 // 等下一次刷新/重置才回到 API 的正常排序位置。
@@ -110,7 +114,7 @@ private fun CommentSenderEffect(runtime: CommentPageRuntime) {
                     // 根评论已翻页翻出去：退回原来的重载 + 定位。
                     runtime.list.reload()
                     runtime.scope.launch {
-                        val index = if (result > 0) runtime.list.state.value.items.indexOfFirst { it.rpid == result } else -1
+                        val index = if (posted.rpid > 0) runtime.list.state.value.items.indexOfFirst { it.rpid == posted.rpid } else -1
                         try {
                             if (index >= 0) runtime.listState.animateScrollToItem(index + 1)
                             else runtime.listState.animateScrollToItem(0)

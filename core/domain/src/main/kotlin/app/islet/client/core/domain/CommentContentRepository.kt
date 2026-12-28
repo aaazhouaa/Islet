@@ -1,6 +1,7 @@
 package app.islet.client.core.domain
 
 import app.islet.client.core.common.Outcome
+import app.islet.client.core.model.comment.CommentItem
 import app.islet.client.core.model.comment.CommentPage
 
 data class CommentQuery(val oid: String, val type: Int, val upMid: Long, val root: Long = 0, val sortHot: Boolean = true)
@@ -19,9 +20,12 @@ data class CommentPost(
     val syncToDynamic: Boolean = false,
 )
 
+/** 发送评论的结果：rpid 必有；接口返回了完整 reply 对象时带上解析好的评论（含图片/表情/@人）。 */
+data class CommentPostResult(val rpid: Long, val comment: CommentItem? = null)
+
 interface CommentContentRepository {
     suspend fun page(query: CommentQuery, page: Int): Outcome<CommentPage>
-    suspend fun post(post: CommentPost): Outcome<Long?>
+    suspend fun post(post: CommentPost): Outcome<CommentPostResult?>
     suspend fun like(query: CommentQuery, rpid: Long, liked: Boolean): Outcome<Unit>
     suspend fun report(query: CommentQuery, rpid: Long): Outcome<Unit>
     suspend fun delete(query: CommentQuery, rpid: Long): Outcome<Unit>

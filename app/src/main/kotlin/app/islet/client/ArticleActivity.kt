@@ -17,12 +17,14 @@ class ArticleActivity : IsletActivity() {
             return
         }
         setContent {
-            ArticleContent(
-                cvid = cvid,
-                commentRoot = intent.getLongExtra(EXTRA_COMMENT_ROOT, 0L),
-                commentTarget = intent.getLongExtra(EXTRA_COMMENT_TARGET, 0L),
-                onBack = { finish() },
-            )
+            app.islet.client.ui.PhotoViewerRoot(animationsEnabled = AppGraph.settings.animationsEnabled) {
+                ArticleContent(
+                    cvid = cvid,
+                    commentRoot = intent.getLongExtra(EXTRA_COMMENT_ROOT, 0L),
+                    commentTarget = intent.getLongExtra(EXTRA_COMMENT_TARGET, 0L),
+                    onBack = { finish() },
+                )
+            }
         }
     }
 

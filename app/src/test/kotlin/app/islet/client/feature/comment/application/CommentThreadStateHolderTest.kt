@@ -9,13 +9,13 @@ import org.junit.Test
 
 class CommentThreadStateHolderTest {
     private class Fake : CommentContentRepository {
-        var postResult: Outcome<Long?> = Outcome.Success(55L)
+        var postResult: Outcome<CommentPostResult?> = Outcome.Success(CommentPostResult(55L))
         var deleteResult: Outcome<Unit> = Outcome.Success(Unit)
         var sent: CommentPost? = null
         var beforePost: suspend () -> Unit = {}
         var beforeDelete: suspend () -> Unit = {}
         override suspend fun page(query: CommentQuery, page: Int): Outcome<CommentPage> = error("unused")
-        override suspend fun post(post: CommentPost): Outcome<Long?> { sent = post; beforePost(); return postResult }
+        override suspend fun post(post: CommentPost): Outcome<CommentPostResult?> { sent = post; beforePost(); return postResult }
         override suspend fun like(query: CommentQuery, rpid: Long, liked: Boolean): Outcome<Unit> = error("unused")
         override suspend fun report(query: CommentQuery, rpid: Long): Outcome<Unit> = error("unused")
         override suspend fun delete(query: CommentQuery, rpid: Long): Outcome<Unit> { beforeDelete(); return deleteResult }
@@ -49,7 +49,7 @@ class CommentThreadStateHolderTest {
         assertTrue(holder.state.value.extra.isEmpty())
     }
     @Test fun missingPositiveIdKeepsOriginalTimestampFallback() = runBlocking {
-        val fake = Fake().apply { postResult = Outcome.Success(0L) }
+        val fake = Fake().apply { postResult = Outcome.Success(CommentPostResult(0L)) }
         val holder = holder(fake)
         holder.send("内容", 20, null) { 9000L }
         assertEquals(9000L, holder.state.value.extra.single().rpid)

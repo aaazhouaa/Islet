@@ -72,7 +72,7 @@ internal class CommentActionsStateHolder(
     suspend fun post(
         text: String, root: Long, parent: Long, pictures: String? = null,
         atNameToMid: Map<String, Long> = emptyMap(), syncToDynamic: Boolean = false,
-    ): Long? {
+    ): CommentPostResult? {
         if (!isActive || mutableState.value.sending) return null
         mutableState.update { it.copy(sending = true, sendError = null) }
         try {

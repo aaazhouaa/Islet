@@ -4,13 +4,14 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
-## 2026-12-28 长按视频封面改为评论区图片查看器并补齐全部视频入口；「我的」页头像进个人空间
+## 2026-12-28 长按视频封面改为评论区图片查看器并补齐全部视频入口
 
 - **封面预览样式（改动）**：删除旧 `VideoCoverPreviewDialog`（居中圆角卡片 + 玻璃下载按钮），`CoverPreview.kt` 改为 `rememberCoverPreviewOpener` / `CoverAnchor`：长按封面走 `LocalPhotoViewer.open(images = [去掉 CDN 后缀的高清原图], origin = 封面矩形, originRadiusPx = 封面圆角)`，即评论区同一套全屏查看器（黑底、点按/下滑关闭、双击缩放、长按菜单保存到相册）。各列表封面的 `AsyncImage.onSuccess` 顺手 `putCoverThumb` 记缩略图，入场/退场共享元素动画可用。
 - **补齐的视频入口**：首页网格/大卡、搜索/热门/收藏/历史/稍后再看/相关推荐/空间投稿/空间合集/空间视频搜索（`SearchResultRow`）、动态视频卡（含转发，`FeedVideoCard`）、我的页历史/稍后再看预览（`MinePreviewCards`）、私信分享视频（`ChatSharedVideoCard`）、合集页视频行（`CollectionVideoRow`）、课程封面（`CourseScreen`）、离线缓存封面（`CacheCover`）。`SearchResultRow` 原来 `longPress != null` 时直接走形变菜单、封面分流永远不触发，已改为先判断封面再走菜单；`VideoGridCard`/`VideoLargeCard` 也不再要求存在菜单处理器才响应封面长按。收藏夹封面、空间合集卡片、番剧/影视、直播、专栏不是单个视频，未接入。
 - **补查看器宿主**：给 `SearchActivity`、`LibraryPageShell`（收藏/历史/稍后再看）、`CollectionActivity`、`CourseActivity`、`CacheActivity`、`PrivateChatRoot` 包上 `PhotoViewerRoot`；`core:common` 的 `biliImageThumbUrl` 对非 https 地址（离线缓存的 `file://` 封面）不再拼 CDN 后缀，`ImageSaver` 支持 `file://` 直接读文件写相册。
-- **「我的」页**：`MineProfileCard` 移除「个人空间 ↗」按钮，头像位置不变并支持点击进入个人空间，用户名/等级/大会员/硬币移到头像右侧。
-- **验证**：`:core:common:test`（含新增本地 Uri 不拼 CDN 后缀用例）、`:app:compileDebugKotlin`、`:app:assembleDebug` 通过。容器无设备，未做装机验收；手动清单：各入口长按封面打开评论区同款查看器并可长按保存、长按封面下方文本区仍走原操作菜单、离线缓存封面可预览保存、动态/私信/合集/课程点击行为不变、「我的」页点头像进个人空间且用户名在头像右侧。
+- **「我的」页（已还原）**：曾改为移除「个人空间 ↗」按钮、点头像进个人空间、用户名移到头像右侧；按用户要求已整体还原到修改前布局（头像与「个人空间 ↗」按钮保持原样）。
+- **评论带图修复（对齐 PiliPlus）**：PiliPlus 发评论成功后直接用 `/x/v2/reply/add` 返回的 `data.reply` 当新评论插入列表（含 `content.pictures`）。Islet 原来只取 `rpid`、本地评论自己拼且不带图片，纯图评论看起来就像消失。现在 `CommentContentRepository.post` 返回 `CommentPostResult(rpid, comment)`，infra 用 `parseComment` 解析 `data.reply`（带上 `upMid` 算 isUp），发评论/楼中楼优先用服务端返回的完整条目，缺 reply 对象时再用本地投影（含 `commentPictureUrls` 解析的图片）兑底；`ArticleActivity` 补 `PhotoViewerRoot`。
+- **验证**：`:core:common:test`（含新增本地 Uri 不拼 CDN 后缀用例）、`:app:testDebugUnitTest --tests "app.islet.client.feature.comment.*"`（含新增 `CommentLocalProjectionTest`）、`:app:compileDebugKotlin`、`:app:assembleDebug` 通过。容器无设备，未做装机验收；手动清单：各入口长按封面打开评论区同款查看器并可长按保存、长按封面下方文本区仍走原操作菜单、离线缓存封面可预览保存、动态/私信/合集/课程点击行为不变、「我的」页保持原样。
 
 ## 2026-12-28 评论选图返回后编辑面板自动关闭、展开面板看不到图片缩略图
 
