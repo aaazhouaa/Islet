@@ -19,6 +19,8 @@ internal class AndroidVideoPlaybackPlatform(
     override val videoOutputTarget = controller.videoOutputTarget
     override fun createOutput(context: Context) = Media3VideoOutput(context, controller)
     override fun setVideoEnabled(enabled: Boolean) = controller.setVideoEnabled(enabled)
+    override fun suspendDecoding() = controller.suspendDecoding()
+    override fun resumeDecoding() = controller.resumeDecoding()
     override fun createMediaSession(
         context: Context, title: String, artist: String, artworkUrl: String?, shareUrl: String,
         onQueueSelected: (Int) -> Unit,

@@ -59,6 +59,8 @@ class Media3PlaybackController(
     private var retryJob: Job? = null
     private var decodeRetryCount = 0
     private var decodeRetryJob: Job? = null
+    /** 页面不可见挂起解码时记下的实时位置；null 表示当前没挂起。 */
+    private var suspendedPositionMs: Long? = null
     private var mediaKey: String? = null
 
     // ---- DASH 鑷€傚簲婧?----
@@ -184,7 +186,7 @@ class Media3PlaybackController(
             dashManifestSignature == dash.manifest.playbackSignature()
     }
 
-    private fun prepareSource(source: PlaybackSource, recovering: Boolean) {
+    private fun prepareSource(source: PlaybackSource, recovering: Boolean, inheritPosition: Boolean = true) {
         if (released) return
         if (recovering) videoHandoff.showPrimary(source.videoTarget)
         if (!recovering) {
@@ -196,7 +198,7 @@ class Media3PlaybackController(
             decodeRetryJob?.cancel()
         }
         lastSource = source
-        val continued = continuePlaybackSource(mediaKey, source, refresh())
+        val continued = if (inheritPosition) continuePlaybackSource(mediaKey, source, refresh()) else source
         buffering.begin(source.mediaKey ?: source.videoUrl)
         val data = dataSource(source)
         val dash = source.dash
@@ -250,6 +252,33 @@ class Media3PlaybackController(
 
     fun setVideoEnabled(enabled: Boolean) {
         if (!released) videoHandoff.setEnabled(enabled)
+    }
+
+    /**
+     * 停用视频轨只会 flush 不 release MediaCodec（MediaCodecRenderer.onDisabled → flushOrReleaseCodec），
+     * 页面不可见时改用 player.stop()：resetInternal 会 reset 渲染器并 releaseCodec，真正让出硬件解码器。
+     */
+    fun suspendDecoding() {
+        if (released || suspendedPositionMs != null) return
+        suspendedPositionMs = refresh().positionMs.coerceAtLeast(0L)
+        retryJob?.cancel()
+        decodeRetryJob?.cancel()
+        dashWatchdogJob?.cancel()
+        dashWatchdogJob = null
+        player.stop()
+        refresh()
+    }
+
+    /** 回到页面：按挂起前的位置重新准备播放源，不自动起播，由续播逻辑决定。 */
+    fun resumeDecoding() {
+        if (released) return
+        val position = suspendedPositionMs ?: return
+        suspendedPositionMs = null
+        val source = lastSource ?: return
+        // stop 后 refresh() 的实时位置不可靠，用挂起前记下的位置；不继承实时位置，避免被它覆盖。
+        val speed = refresh().speed
+        prepareSource(source.copy(resumePositionMs = position, autoPlay = false, speed = speed),
+            recovering = false, inheritPosition = false)
     }
 
     private fun createProgressiveMediaSource(source: PlaybackSource, data: DataSource.Factory): MediaSource {

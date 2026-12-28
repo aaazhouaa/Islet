@@ -22,8 +22,7 @@ fun BindPlayerInitialEffects(
     val quality = media.quality
     var usingFallback by ui.usingFallback
     var usingOriginal by ui.usingOriginal
-    BindPlayerLifecycle(playback, ports.page, ports.settings.backgroundPlay, ports.settings.continueAfterVideoExit,
-        { !ui.fsAudioOnly.value })
+    BindPlayerLifecycle(playback, ports.page, ports.settings.backgroundPlay, ports.settings.continueAfterVideoExit)
     BindPlayerBuffering(playback, ui)
     LaunchedEffect(info, quality) {
         usingFallback = false

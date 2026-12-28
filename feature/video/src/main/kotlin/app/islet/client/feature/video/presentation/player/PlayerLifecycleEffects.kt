@@ -17,24 +17,22 @@ fun BindPlayerLifecycle(
     page: PlayerPageHost,
     backgroundPlay: () -> Boolean,
     continueAfterVideoExit: () -> Boolean,
-    videoWanted: () -> Boolean,
 ) {
     val activity = LocalContext.current as? Activity
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    val latestVideoWanted by rememberUpdatedState(videoWanted)
     val latestBackgroundPlay by rememberUpdatedState(backgroundPlay)
     val latestContinueAfterExit by rememberUpdatedState(continueAfterVideoExit)
-    // 页面不可见时只停用视频轨：MediaCodec 随之释放，后台/被推荐页盖住的播放器不再占硬件解码器。
-    val videoYielded = remember { mutableStateOf(false) }
-    val releaseVideo: () -> Unit = release@{
-        if (videoYielded.value) return@release
-        videoYielded.value = true
-        playback.setVideoEnabled(false)
+    // 页面不可见时挂起解码：player.stop() 才会 reset 渲染器并 releaseCodec，真正释放硬件解码器。
+    val decodingSuspended = remember { mutableStateOf(false) }
+    val suspendDecoding: () -> Unit = suspend@{
+        if (decodingSuspended.value) return@suspend
+        decodingSuspended.value = true
+        playback.suspendDecoding()
     }
-    val restoreVideo: () -> Unit = restore@{
-        if (!videoYielded.value) return@restore
-        videoYielded.value = false
-        playback.setVideoEnabled(latestVideoWanted())
+    val resumeDecoding: () -> Unit = resume@{
+        if (!decodingSuspended.value) return@resume
+        decodingSuspended.value = false
+        playback.resumeDecoding()
     }
     DisposableEffect(playback, page) {
         val pauseHook: (Boolean) -> Unit = { allowResume ->
@@ -48,7 +46,7 @@ fun BindPlayerLifecycle(
                 if (!playback.refresh().ended) playback.play()
             }) else null)
             playback.pause()
-            releaseVideo()
+            suspendDecoding()
         }
         page.registerPause(activity, pauseHook)
         onDispose {
@@ -62,7 +60,7 @@ fun BindPlayerLifecycle(
             handlePlayerLifecycleEvent(
                 event, playback, page, activity,
                 latestBackgroundPlay, latestContinueAfterExit,
-                releaseVideo, restoreVideo,
+                suspendDecoding, resumeDecoding,
             )
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -77,8 +75,8 @@ private fun handlePlayerLifecycleEvent(
     activity: Activity?,
     backgroundPlay: () -> Boolean,
     continueAfterVideoExit: () -> Boolean,
-    releaseVideo: () -> Unit,
-    restoreVideo: () -> Unit,
+    suspendDecoding: () -> Unit,
+    resumeDecoding: () -> Unit,
 ) {
     when (event) {
         androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
@@ -113,10 +111,11 @@ private fun handlePlayerLifecycleEvent(
                     }
                 }
             }
-            if (!inPip) releaseVideo()
+            // 后台播放还在出声时不能停播放器；其余不可见情形都把解码器让出来。
+            if (!inPip && !keepBackground) suspendDecoding()
         }
         androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
-            restoreVideo()
+            resumeDecoding()
             page.resumeIfPending()
         }
         else -> Unit

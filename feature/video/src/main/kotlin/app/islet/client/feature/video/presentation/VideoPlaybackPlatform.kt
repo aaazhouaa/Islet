@@ -15,6 +15,10 @@ interface VideoPlaybackPlatform : PlaybackController {
     val videoOutputTarget: StateFlow<PlaybackVideoTarget?>
     fun createOutput(context: Context): VideoOutput
     fun setVideoEnabled(enabled: Boolean)
+    /** 页面不可见时真正释放解码器：停用视频轨只 flush 不 release MediaCodec。 */
+    fun suspendDecoding()
+    /** 回到页面时按挂起前的位置重新准备播放源（不自动起播，交给续播逻辑）。 */
+    fun resumeDecoding()
     fun createMediaSession(
         context: Context, title: String, artist: String, artworkUrl: String?, shareUrl: String,
         onQueueSelected: (Int) -> Unit,
