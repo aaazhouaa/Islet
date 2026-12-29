@@ -58,6 +58,7 @@ internal class CoverPreviewOpener(
             origin = origin,
             originRadiusPx = with(density) { radius.toPx() },
             origins = listOf(origin),
+            animate = false,
         )
     }
 }

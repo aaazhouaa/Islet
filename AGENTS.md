@@ -260,6 +260,8 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 
 | 日期 | 变更 | 位置 |
 |---|---|---|
+| 2026-12-29 | 图片查看器：双击放大只挂在图片上，空白区域单击立即关闭（不再等双击超时） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
+| 2026-12-29 | 封面预览取消入场/退场动画（`PhotoViewerRequest.animate = false`），评论区图片保持原动画 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-29 | 版本升级 1.1.8（本地 tag，versionCode 10108） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-29 | 封面图片查看器长按菜单只在多图时显示「保存全部图片」、只对评论/动态图片显示「举报」 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-28 | 长按视频封面改为评论区图片查看器并补齐全部视频入口 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

@@ -64,7 +64,9 @@ internal fun PhotoViewerRoot(
         // 跟手拖动时再缩到 0.9。
         Box(
             modifier = Modifier.fillMaxSize().graphicsLayer {
-                val scale = photoBackdropScaleAt(view.progress.value, view.dismissProgress)
+                // 不播动画时底层页面不做放大，否则打开/关闭会瞬间跳到 1.1 倍。
+                val scale = if (view.displayed?.animate == false) 1f
+                else photoBackdropScaleAt(view.progress.value, view.dismissProgress)
                 scaleX = scale
                 scaleY = scale
             },
@@ -323,8 +325,8 @@ internal class PhotoViewerTransitionState {
         val bitmap = PhotoThumbCache.get(request.images.getOrNull(index).orEmpty())
         val origin = request.originFor(index)
         morphSession++
-        if (bitmap == null || origin == null || origin.isEmpty || durationMs <= 0L) {
-            // 没有缩略图缓存时退回直接显示，至少不要空白或卡在半空。
+        if (!request.animate || bitmap == null || origin == null || origin.isEmpty || durationMs <= 0L) {
+            // 不播动画（封面预览）或没有缩略图缓存时退回直接显示，至少不要空白或卡在半空。
             morphParams = null
             morphCovering = false
             settled = true

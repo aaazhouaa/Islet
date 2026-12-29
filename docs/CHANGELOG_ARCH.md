@@ -4,6 +4,18 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-29 图片查看器空白区域单击立即关闭
+
+- **现象与根因**：点空白关闭总慢约 300ms，系统返回却即时。`PhotoViewerStage` 把 `onTap` 和 `onDoubleTap` 挂在同一个全屏 `detectTapGestures` 上，Compose 只要注册了 `onDoubleTap`，单击抬手后就必须等 `ViewConfiguration.doubleTapTimeoutMillis` 才回调 `onTap`。
+- **改动**：双击放大只挂在图片自身的 Box 上（放在 `graphicsLayer` 之后，命中区域跟着缩放/旋转/平移走）；全屏层不再注册 `onDoubleTap`，只保留单击关闭与长按菜单，单击抬手即关。图片上单击关闭仍需等双击超时（双击放大保留）。
+- **修复（双击偏移）**：手势挂到图片后 `tap` 变成图片局部坐标，`doubleTapZoomPan` 仍按屏幕坐标算，平移量被放大好几倍。现在先用 `tapToViewport`（图片中心 + 旋转/缩放 + 平移）换算回屏幕坐标再算目标平移。
+- **验证**：`:app:compileDebugKotlin` 通过；容器无设备，未做装机验收。手动清单：点图片外空白立即关闭、双击图片仍放大/缩回、图片上长按仍弹菜单、缩放后拖动与下滑关闭不变。
+
+## 2026-12-29 封面预览取消入场/退场动画
+
+- **改动**：`PhotoViewerRequest` 新增 `animate`（默认 true），封面预览（`CoverPreviewOpener.open`）传 `animate = false`：`startMorph` 直接走无动画分支（`settled = true`、不进 `PhotoMorphView`），打开/关闭都瞬时完成；底层页面 `graphicsLayer` 缩放也跳过（`view.displayed?.animate == false` 时保持 1f），避免瞬间跳到 1.1 倍。评论区图片、动态图片保持原动画。
+- **验证**：`:app:compileDebugKotlin` 通过；容器无设备，未做装机验收。手动清单：各入口长按封面打开/关闭查看器无动画、评论区图片入场/退场动画不变。
+
 ## 2026-12-29 版本升级 1.1.8
 
 - **版本**：本地 tag 升到 `1.1.8`，构建时 versionName 取 tag、versionCode 为 10108。

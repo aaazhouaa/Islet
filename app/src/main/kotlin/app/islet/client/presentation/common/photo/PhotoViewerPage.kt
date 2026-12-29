@@ -36,6 +36,8 @@ import app.islet.client.core.common.biliImageThumbUrl
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** 在形变的首帧之后就发出高清请求。分页在落位时直接复用这一个画笔。 */
 @Composable
@@ -123,7 +125,21 @@ internal fun PhotoViewerPage(
     val imageWidth = minOf(viewportWidth, viewportHeight * aspect)
     val imageHeight = imageWidth / aspect
     val density = LocalDensity.current
-    PhotoViewerStage(url, page, view, onDismiss, onLongPress) {
+    // 双击手势挂在图片上，拿到的是图片局部坐标；doubleTapZoomPan 要屏幕坐标，这里把局部点换算回去。
+    val tapToViewport: (Offset) -> Offset = { local ->
+        val angle = if (view.pageIndex == index) view.rotation.value else 0f
+        val scale = photoRotationFitScaleAt(angle, imageWidth, imageHeight, viewportWidth, viewportHeight) * page.zoom
+        val rad = angle * (Math.PI / 180.0)
+        val cos = cos(rad).toFloat()
+        val sin = sin(rad).toFloat()
+        val dx = (local.x - imageWidth / 2f) * scale
+        val dy = (local.y - imageHeight / 2f) * scale
+        Offset(
+            viewportWidth / 2f + page.pan.x + dx * cos - dy * sin,
+            viewportHeight / 2f + page.pan.y + dx * sin + dy * cos,
+        )
+    }
+    PhotoViewerStage(url, page, view, onDismiss, onLongPress, tapToViewport) { imageGestures ->
         Box(
             Modifier.size(with(density) { imageWidth.toDp() }, with(density) { imageHeight.toDp() })
                 .graphicsLayer {
@@ -134,7 +150,9 @@ internal fun PhotoViewerPage(
                     rotationZ = angle
                     translationX = page.pan.x
                     translationY = page.pan.y
-                },
+                }
+                // 放在 graphicsLayer 之后，命中区域跟着缩放/旋转/平移走。
+                .then(imageGestures),
         ) {
             PhotoViewerImages(url, page, preview, detail, ready != null, view.animationsEnabled)
         }
@@ -190,7 +208,9 @@ private fun PhotoViewerStage(
     view: PhotoViewerTransitionState,
     onDismiss: () -> Unit,
     onLongPress: (String, Offset) -> Unit,
-    content: @Composable () -> Unit,
+    /** 把图片局部坐标换算回查看器屏幕坐标。 */
+    tapToViewport: (Offset) -> Offset,
+    content: @Composable (Modifier) -> Unit,
 ) {
     // 双击：被点到的位置移动到画面中心，倍率和原来一致；缩放/平移一起补间，不会瞬跳。
     val scope = rememberCoroutineScope()
@@ -201,7 +221,7 @@ private fun PhotoViewerStage(
         val targetPan = if (targetZoom <= 1.01f) {
             Offset.Zero
         } else {
-            clampPan(doubleTapZoomPan(tap, center, targetZoom), targetZoom, view.size)
+            clampPan(doubleTapZoomPan(tapToViewport(tap), center, targetZoom), targetZoom, view.size)
         }
         gesture.job?.cancel()
         gesture.job = scope.launch {
@@ -223,6 +243,14 @@ private fun PhotoViewerStage(
             view.zoom = targetZoom
         }
     }
+    // 双击放大只挂在图片上：空白区域不注册 onDoubleTap，单击抬手立即关闭，不用等双击超时。
+    val imageGestures = Modifier.pointerInput(url) {
+        detectTapGestures(
+            onTap = { onDismiss() },
+            onDoubleTap = { tap -> onDoubleTap(tap) },
+            onLongPress = { tap -> onLongPress(url, tap) },
+        )
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -230,9 +258,8 @@ private fun PhotoViewerStage(
             // 入场动画期间会逐帧销毁重建手势识别器，白掉帧。
             .pointerInput(url) {
                 detectTapGestures(
-                    // 点画面任意位置都是关闭（不再要求必须点到图片外的空白）。
+                    // 空白区域：单击即关，长按仍弹菜单。
                     onTap = { onDismiss() },
-                    onDoubleTap = { tap -> onDoubleTap(tap) },
                     onLongPress = { tap -> onLongPress(url, tap) },
                 )
             }
@@ -252,7 +279,7 @@ private fun PhotoViewerStage(
                 translationY = view.dragY
             },
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content(imageGestures) }
     }
 }
 

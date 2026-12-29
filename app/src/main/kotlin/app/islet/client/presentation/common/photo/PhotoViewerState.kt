@@ -26,6 +26,8 @@ internal data class PhotoViewerRequest(
     val imageAspectRatios: Map<String, Double?> = emptyMap(),
     /** 长按菜单是否提供「举报」：只有评论、动态这类 UGC 图片才有举报对象。 */
     val reportable: Boolean = false,
+    /** 是否播放入场/退场动画；封面预览关闭动画时直接显示。 */
+    val animate: Boolean = true,
 ) {
     /** 当前页的收拢目标：优先用它自己的缩略图，没有才退回点开那张的起点。 */
     fun originFor(page: Int): Rect? =
@@ -51,6 +53,7 @@ internal class PhotoViewerStateHolder {
         footer: (@Composable (expanded: Boolean, animationsEnabled: Boolean, toggle: () -> Unit) -> Unit)? = null,
         imageAspectRatios: Map<String, Double?> = emptyMap(),
         reportable: Boolean = false,
+        animate: Boolean = true,
     ) {
         if (images.isEmpty()) return
         request = PhotoViewerRequest(
@@ -62,6 +65,7 @@ internal class PhotoViewerStateHolder {
             footer = footer,
             imageAspectRatios = imageAspectRatios,
             reportable = reportable,
+            animate = animate,
         )
     }
 
