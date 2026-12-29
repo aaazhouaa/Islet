@@ -243,12 +243,13 @@ private fun PhotoViewerStage(
             view.zoom = targetZoom
         }
     }
-    // 双击放大只挂在图片上：空白区域不注册 onDoubleTap，单击抬手立即关闭，不用等双击超时。
+    // 双击放大与长按菜单都只挂在图片上：空白区域不注册 onDoubleTap，单击抬手立即关闭，不用等双击超时。
+    // tap 是图片局部坐标（已逆变换），长按菜单锚点要的是查看器坐标，必须换算回屏幕。
     val imageGestures = Modifier.pointerInput(url) {
         detectTapGestures(
             onTap = { onDismiss() },
             onDoubleTap = { tap -> onDoubleTap(tap) },
-            onLongPress = { tap -> onLongPress(url, tap) },
+            onLongPress = { tap -> onLongPress(url, tapToViewport(tap)) },
         )
     }
     Box(
@@ -257,11 +258,8 @@ private fun PhotoViewerStage(
             // 手势的 key 只跟页面地址绑定：之前用每帧都在变的裁剪框当 key，
             // 入场动画期间会逐帧销毁重建手势识别器，白掉帧。
             .pointerInput(url) {
-                detectTapGestures(
-                    // 空白区域：单击即关，长按仍弹菜单。
-                    onTap = { onDismiss() },
-                    onLongPress = { tap -> onLongPress(url, tap) },
-                )
+                // 空白区域只响应单击关闭；长按不弹菜单，只有按在图片上才出保存选项。
+                detectTapGestures(onTap = { onDismiss() })
             }
             .photoZoomGestures(
                 onZoom = {

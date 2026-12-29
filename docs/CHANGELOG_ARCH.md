@@ -4,6 +4,13 @@
 > 规则正文（铁律、依赖规则、约定、已知坑）留在 `AGENTS.md`，本文件只记**检查点与验证结论**。
 > 新增检查点写在本文件顶部，并在 `AGENTS.md` §10 追加一行链接。
 
+## 2026-12-29 图片查看器长按菜单只认图片、锚点改回手指位置；楼中楼预览回复长按锚点同步
+
+- **现象与根因**：查看器全屏层和图片 Box 都注册了 `onLongPress`，空白处也能长按弹保存菜单；图片 Box 挂在 `graphicsLayer` 之后，`tap` 是图片局部坐标（未缩放、未平移、未旋转、也没算图片居中留黑），直接当菜单锚点传给 `TeakMorphPointAnchor`，面板位置就偏了。
+- **改动**：`PhotoViewerStage` 全屏层只保留 `onTap` 关闭，去掉 `onLongPress`；图片上的 `onLongPress` 先用 `tapToViewport(tap)` 换算回查看器坐标再传给 `PhotoViewerOverlay`。评论区、动态、封面等所有入口共用这个查看器，一起修好。
+- **评论区长按检查**：`CommentRow` 早已记录手指位置，但折叠回复预览 `CommentPreviewRow` 的 `onLongClick` 直接把整行 bounds 当锚点（`Offset(bounds.left, bounds.top)`），菜单贴在该条预览回复左上角；现在与 `CommentRow` 一样旁听指针位置，传 `Rect(point, point)`。
+- **验证**：见回复中的编译结果；容器无设备，未做装机验收。手动清单：查看器空白处长按无菜单、长按图片在手指处弹菜单（放大/旋转后仍对）、长按评论区折叠回复在手指处弹菜单。
+
 ## 2026-12-29 图片查看器空白区域单击立即关闭
 
 - **现象与根因**：点空白关闭总慢约 300ms，系统返回却即时。`PhotoViewerStage` 把 `onTap` 和 `onDoubleTap` 挂在同一个全屏 `detectTapGestures` 上，Compose 只要注册了 `onDoubleTap`，单击抬手后就必须等 `ViewConfiguration.doubleTapTimeoutMillis` 才回调 `onTap`。

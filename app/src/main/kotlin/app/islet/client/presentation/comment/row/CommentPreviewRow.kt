@@ -3,6 +3,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -24,17 +26,32 @@ internal fun CommentPreviewRow(reply: CommentItem, actions: CommentPreviewAction
     val pointState = remember(reply.rpid) {
         com.aritxonly.teak.common.navigation.TeakMorphMenuState()
     }
+    // combinedClickable 的 onLongClick 不给坐标，这里单独记下按下的位置，
+    // 菜单才会从手指处展开，而不是贴在这条预览回复的左上角。
+    val pressPosition = remember { CardPressPoint() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .onPlaced(bounds::attach)
+            .pointerInput(reply.rpid) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.pressed } ?: continue
+                        pressPosition.value = change.position
+                    }
+                }
+            }
             .clip(RoundedCornerShape(8.dp))
             .commentFlash(reply.rpid, RoundedCornerShape(8.dp))
             .combinedClickable(
                 interactionSource = null,
                 indication = null,
                 onClick = { actions.onReplyToReply(reply) },
-                onLongClick = { actions.onLongPressReply(reply, bounds.value, pointState) },
+                onLongClick = {
+                    val point = bounds.value.topLeft + pressPosition.value
+                    actions.onLongPressReply(reply, Rect(point, point), pointState)
+                },
             )
             .padding(vertical = 3.dp),
         verticalAlignment = Alignment.Top,
