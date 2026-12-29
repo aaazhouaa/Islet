@@ -256,6 +256,33 @@ class CommentListStateHolderTest {
         assertTrue(fake.requests.last().first.sortHot)
     }
 
+    @Test fun everyMissingPreviewOnThePageIsFilledNotJustFirstFew() = runBlocking {
+        val roots = (1..8).map { item(it.toLong()).copy(replyCount = 1) }
+        val fake = Fake().apply { load = { q, page ->
+            if (q.root > 0L) Outcome.Success(CommentPage(listOf(item(100 + q.root)), 1, true, 1))
+            else Outcome.Success(CommentPage(roots, page, true, 8))
+        } }
+        val holder = CommentListStateHolder(fake, query); holder.reset()
+        assertEquals(8, holder.state.value.items.count { it.previewReplies.isNotEmpty() })
+    }
+
+    @Test fun listIsPublishedBeforePreviewFetchCompletes() = runBlocking {
+        val root = item(1).copy(replyCount = 1)
+        val gate = CompletableDeferred<Unit>()
+        val fake = Fake().apply { load = { q, page ->
+            if (q.root == 1L) {
+                gate.await()
+                Outcome.Success(CommentPage(listOf(item(11)), 1, true, 1))
+            } else Outcome.Success(CommentPage(listOf(root), page, true, 1))
+        } }
+        val holder = CommentListStateHolder(fake, query)
+        val job = launch(start = CoroutineStart.UNDISPATCHED) { holder.reset() }
+        assertEquals(listOf(1L), holder.state.value.items.map { it.rpid })
+        assertTrue(holder.state.value.items.single().previewReplies.isEmpty())
+        gate.complete(Unit); job.join()
+        assertEquals(listOf(11L), holder.state.value.items.single().previewReplies.map { it.rpid })
+    }
+
     @Test fun failedPreviewFetchKeepsCommentWithoutPreview() = runBlocking {
         val root = item(1).copy(replyCount = 5)
         val fake = Fake().apply { load = { q, page ->

@@ -40,9 +40,9 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageOverlay(
         // 看起来就是「楼中楼开了，输入框还是糊着后面的列表」。
         val threadVisible = host.commentThreadVisible
         val threadBackdrop = top.yukonga.miuix.kmp.blur.rememberLayerBackdrop { drawContent() }
-        if (threadVisible) {
-            Box(Modifier.fillMaxSize().layerBackdrop(threadBackdrop)) { slots.thread(this) }
-        } else {
+        // 结构固定包一层 Box，只切 layerBackdrop：展开那一帧若换分支（if/else），
+        // 整个楼中楼子树会被销毁重建（形变 View、列表都要重来，展开动画也重播），点开明显卡一下。
+        Box(Modifier.then(if (threadVisible) Modifier.fillMaxSize().layerBackdrop(threadBackdrop) else Modifier)) {
             slots.thread(this)
         }
         androidx.compose.runtime.CompositionLocalProvider(

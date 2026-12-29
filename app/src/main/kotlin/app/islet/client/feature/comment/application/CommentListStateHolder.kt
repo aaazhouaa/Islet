@@ -22,8 +22,7 @@ internal data class CommentListState(
 /** 一页评论被屏蔽干净时最多再往后补取几页，防止极端情况下无限翻页。 */
 private const val FILTERED_PAGE_SKIPS = 3
 
-/** 缺楼中楼预览时补拉的单页上限、并发数与预览条数（与接口自带预览上限一致）。 */
-private const val PREVIEW_FETCH_LIMIT = 5
+/** 缺楼中楼预览时补拉的并发数与预览条数（与接口自带预览上限一致）。 */
 private const val PREVIEW_FETCH_CONCURRENCY = 3
 private const val PREVIEW_FETCH_SIZE = 3
 
@@ -96,12 +95,7 @@ internal class CommentListStateHolder(
             }
             val pageData = (result as Outcome.Success).value
             offset = pageData.nextOffset
-            // 主评论接口偶发不给楼中楼预览（rcount>0 但 replies 为空），只显示「共 N 条回复」；
-            // 楼中楼分页本身不补，避免递归。
-            val items = if (query.root == 0L) enrichMissingPreviews(query, pageData.items) else pageData.items
-            currentCoroutineContext().ensureActive()
-            if (closed || version != revision) return
-            val filtered = policy.filter(items)
+            val filtered = policy.filter(pageData.items)
             // 整页都是 AI 评论时继续往后取，否则用户只会看到空评论区；上限避免极端情况下空转翻页。
             if (filtered.isEmpty() && pageData.items.isNotEmpty() && !pageData.isEnd && skipped < FILTERED_PAGE_SKIPS) {
                 target++
@@ -114,7 +108,29 @@ internal class CommentListStateHolder(
                 it.copy(items = items, total = pageData.total.takeIf { count -> count > 0 } ?: items.size,
                     page = target, end = pageData.isEnd || filtered.isEmpty())
             }
+            // 楼中楼分页本身不补；主评论先出列表，再补拉缺失的楼中楼预览（见 enrichPublished）。
+            if (query.root == 0L) enrichPublished(query, version, policy, filtered)
             return
+        }
+    }
+
+    /**
+     * 主评论接口常不给楼中楼预览（rcount > 0 但 replies 为空），先让列表落屏，
+     * 再逐楼补拉第一页回复填回预览；补拉失败保持原样。
+     */
+    private suspend fun enrichPublished(
+        query: CommentQuery, version: Long, policy: CommentAiBlockPolicy, published: List<CommentItem>,
+    ) {
+        val enriched = enrichMissingPreviews(query, published)
+        if (enriched === published) return
+        val kept = policy.filter(enriched).associateBy { it.rpid }
+        currentCoroutineContext().ensureActive()
+        if (closed || version != revision) return
+        mutableState.update { state ->
+            state.copy(items = state.items.map { current ->
+                val fresh = kept[current.rpid] ?: return@map current
+                if (current.previewReplies.isEmpty()) fresh else current
+            })
         }
     }
 
@@ -123,7 +139,7 @@ internal class CommentListStateHolder(
      * 拉取失败保持原样，不阻断主列表加载。
      */
     private suspend fun enrichMissingPreviews(query: CommentQuery, items: List<CommentItem>): List<CommentItem> {
-        val missing = items.filter { it.replyCount > 0 && it.previewReplies.isEmpty() }.take(PREVIEW_FETCH_LIMIT)
+        val missing = items.filter { it.replyCount > 0 && it.previewReplies.isEmpty() }
         if (missing.isEmpty()) return items
         val gate = Semaphore(PREVIEW_FETCH_CONCURRENCY)
         val previews = coroutineScope {
