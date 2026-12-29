@@ -260,6 +260,7 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 
 | 日期 | 变更 | 位置 |
 |---|---|---|
+| 2026-12-29 | 楼中楼预览缺失时补拉第一页回复（主评论接口偶发返回空 `replies`） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-29 | 图片查看器长按菜单只在图片上弹出，锚点换算回手指屏幕坐标；楼中楼预览回复长按锚点改到手指处 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-29 | 图片查看器：双击放大只挂在图片上，空白区域单击立即关闭（不再等双击超时） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-29 | 封面预览取消入场/退场动画（`PhotoViewerRequest.animate = false`），评论区图片保持原动画 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

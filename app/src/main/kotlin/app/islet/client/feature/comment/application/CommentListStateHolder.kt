@@ -2,11 +2,16 @@ package app.islet.client.feature.comment.application
 import app.islet.client.core.common.*
 import app.islet.client.core.domain.*
 import app.islet.client.core.model.comment.CommentItem
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 internal data class CommentListState(
     val items: List<CommentItem> = emptyList(), val total: Int = 0, val page: Int = 0,
@@ -16,6 +21,11 @@ internal data class CommentListState(
 
 /** 一页评论被屏蔽干净时最多再往后补取几页，防止极端情况下无限翻页。 */
 private const val FILTERED_PAGE_SKIPS = 3
+
+/** 缺楼中楼预览时补拉的单页上限、并发数与预览条数（与接口自带预览上限一致）。 */
+private const val PREVIEW_FETCH_LIMIT = 5
+private const val PREVIEW_FETCH_CONCURRENCY = 3
+private const val PREVIEW_FETCH_SIZE = 3
 
 /** 主评论与楼中楼共用分页规则，查询版本隔离排序、评论区与根评论切换。 */
 internal class CommentListStateHolder(
@@ -86,7 +96,12 @@ internal class CommentListStateHolder(
             }
             val pageData = (result as Outcome.Success).value
             offset = pageData.nextOffset
-            val filtered = policy.filter(pageData.items)
+            // 主评论接口偶发不给楼中楼预览（rcount>0 但 replies 为空），只显示「共 N 条回复」；
+            // 楼中楼分页本身不补，避免递归。
+            val items = if (query.root == 0L) enrichMissingPreviews(query, pageData.items) else pageData.items
+            currentCoroutineContext().ensureActive()
+            if (closed || version != revision) return
+            val filtered = policy.filter(items)
             // 整页都是 AI 评论时继续往后取，否则用户只会看到空评论区；上限避免极端情况下空转翻页。
             if (filtered.isEmpty() && pageData.items.isNotEmpty() && !pageData.isEnd && skipped < FILTERED_PAGE_SKIPS) {
                 target++
@@ -100,6 +115,32 @@ internal class CommentListStateHolder(
                     page = target, end = pageData.isEnd || filtered.isEmpty())
             }
             return
+        }
+    }
+
+    /**
+     * 对 replyCount > 0 但没有预览的评论，补拉该楼第一页回复（热度排序，与打开楼中楼一致）当预览。
+     * 拉取失败保持原样，不阻断主列表加载。
+     */
+    private suspend fun enrichMissingPreviews(query: CommentQuery, items: List<CommentItem>): List<CommentItem> {
+        val missing = items.filter { it.replyCount > 0 && it.previewReplies.isEmpty() }.take(PREVIEW_FETCH_LIMIT)
+        if (missing.isEmpty()) return items
+        val gate = Semaphore(PREVIEW_FETCH_CONCURRENCY)
+        val previews = coroutineScope {
+            missing.map { item ->
+                async {
+                    gate.withPermit {
+                        val result = repository.page(query.copy(root = item.rpid, sortHot = true), 1, "")
+                        if (result is Outcome.Success) item.rpid to result.value.items.take(PREVIEW_FETCH_SIZE)
+                        else item.rpid to emptyList()
+                    }
+                }
+            }.awaitAll()
+        }.filter { it.second.isNotEmpty() }.toMap()
+        if (previews.isEmpty()) return items
+        return items.map { item ->
+            val filled = previews[item.rpid] ?: return@map item
+            item.copy(extras = item.extras.copy(previewReplies = filled))
         }
     }
 

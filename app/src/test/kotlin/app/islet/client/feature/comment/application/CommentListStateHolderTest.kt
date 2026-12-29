@@ -241,6 +241,41 @@ class CommentListStateHolderTest {
         assertEquals(4, fake.requests.size)
     }
 
+    @Test fun missingReplyPreviewIsFetchedFromThreadFirstPage() = runBlocking {
+        val root = item(1).copy(replyCount = 5)
+        val fake = Fake().apply { load = { q, page ->
+            if (q.root == 1L) Outcome.Success(CommentPage(
+                listOf(item(11), item(12), item(13), item(14)), 1, false, 5))
+            else Outcome.Success(CommentPage(listOf(root), page, true, 1))
+        } }
+        val holder = CommentListStateHolder(fake, query); holder.reset()
+        val filled = holder.state.value.items.single()
+        assertEquals(listOf(11L, 12L, 13L), filled.previewReplies.map { it.rpid })
+        assertEquals(5, filled.replyCount)
+        assertEquals(1L, fake.requests.last().first.root)
+        assertTrue(fake.requests.last().first.sortHot)
+    }
+
+    @Test fun failedPreviewFetchKeepsCommentWithoutPreview() = runBlocking {
+        val root = item(1).copy(replyCount = 5)
+        val fake = Fake().apply { load = { q, page ->
+            if (q.root == 1L) Outcome.Failure(AppError.Network("offline"))
+            else Outcome.Success(CommentPage(listOf(root), page, true, 1))
+        } }
+        val holder = CommentListStateHolder(fake, query); holder.reset()
+        val kept = holder.state.value.items.single()
+        assertTrue(kept.previewReplies.isEmpty())
+        assertEquals(5, kept.replyCount)
+    }
+
+    @Test fun threadPageDoesNotFetchNestedPreviews() = runBlocking {
+        val reply = item(2).copy(replyCount = 1)
+        val fake = Fake().apply { load = { _, page -> Outcome.Success(CommentPage(listOf(reply), page, true, 1)) } }
+        val holder = CommentListStateHolder(fake, query.copy(root = 1L)); holder.reset()
+        assertEquals(listOf(1L), fake.requests.map { it.first.root })
+        assertTrue(holder.state.value.items.single().previewReplies.isEmpty())
+    }
+
     @Test fun blockSettingIsReadAtFetchTimeNotAtFactoryTime() = runBlocking {
         val fake = Fake().apply { load = { _, page -> Outcome.Success(CommentPage(
             if (page == 1) listOf(item(1)) else listOf(ai(2), item(3)), page, false, 9)) } }
