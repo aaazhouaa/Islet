@@ -266,6 +266,25 @@ class CommentListStateHolderTest {
         assertEquals(8, holder.state.value.items.count { it.previewReplies.isNotEmpty() })
     }
 
+    @Test fun singlePreviewIsFilledUpToTwoWhenMoreRepliesExist() = runBlocking {
+        val root = item(1).copy(replyCount = 8, extras = item(1).extras.copy(previewReplies = listOf(item(11))))
+        val fake = Fake().apply { load = { q, page ->
+            if (q.root == 1L) Outcome.Success(CommentPage(listOf(item(11), item(12), item(13)), 1, false, 8))
+            else Outcome.Success(CommentPage(listOf(root), page, true, 1))
+        } }
+        val holder = CommentListStateHolder(fake, query); holder.reset()
+        assertEquals(listOf(11L, 12L, 13L), holder.state.value.items.single().previewReplies.map { it.rpid })
+    }
+
+    @Test fun completePreviewsAreNotRefetched() = runBlocking {
+        val two = item(1).copy(replyCount = 2, extras = item(1).extras.copy(previewReplies = listOf(item(11), item(12))))
+        val one = item(2).copy(replyCount = 1, extras = item(2).extras.copy(previewReplies = listOf(item(21))))
+        val fake = Fake().apply { load = { _, page -> Outcome.Success(CommentPage(listOf(two, one), page, true, 2)) } }
+        val holder = CommentListStateHolder(fake, query); holder.reset()
+        assertTrue(fake.requests.none { it.first.root > 0L })
+        assertEquals(listOf(11L, 12L), holder.state.value.items.first().previewReplies.map { it.rpid })
+    }
+
     @Test fun listIsPublishedBeforePreviewFetchCompletes() = runBlocking {
         val root = item(1).copy(replyCount = 1)
         val gate = CompletableDeferred<Unit>()

@@ -56,7 +56,8 @@ internal fun ReplyBlock(item: CommentItem, actions: CommentPreviewActions) {
             .background(replyBackground)
             .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
-        if (item.previewReplies.isNotEmpty()) {
+        val shownPreviews = item.previewReplies.take(2)
+        if (shownPreviews.isNotEmpty()) {
             transition.AnimatedVisibility(
                 visible = { it },
                 modifier = Modifier.blockTouches(actions.repliesCollapsed),
@@ -64,14 +65,17 @@ internal fun ReplyBlock(item: CommentItem, actions: CommentPreviewActions) {
                 exit = if (animate) shrinkVertically(tween(CommentReplyFoldDurationMs), shrinkTowards = Alignment.Top) else ExitTransition.None,
             ) {
                 Column {
-                    item.previewReplies.take(2).forEachIndexed { index, reply ->
+                    shownPreviews.forEachIndexed { index, reply ->
                         if (index > 0) Spacer(Modifier.height(2.dp))
                         CommentPreviewRow(reply, actions)
                     }
                 }
             }
         }
-        CommentPreviewLinks(item.replyCount, item.upReplied, actions) { progress.value }
+        // 回复全部已经在预览里（≤ 2 条）：展开态不再显示「共 N 条回复 / 收起」；折叠态仍留入口。
+        if (actions.repliesCollapsed || item.replyCount > shownPreviews.size) {
+            CommentPreviewLinks(item.replyCount, item.upReplied, actions) { progress.value }
+        }
     }
     // 框外补的下边距。普通评论的 34dp 里包含 16dp 的点赞/点踩图标（视觉上算内容），
     // 纯空白只有 6+6=12dp；而灰框底边是硬边，下面的每一分都算空白。

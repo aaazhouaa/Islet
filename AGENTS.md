@@ -260,6 +260,7 @@ gradlew.bat :app:assembleDebug            # 最终必须过
 
 | 日期 | 变更 | 位置 |
 |---|---|---|
+| 2026-12-29 | 楼中楼预览补齐到 2 条、去掉每页 5 条补拉上限并先出列表再回填；回复 ≤ 2 时隐藏「共 N 条回复 / 收起」；进入楼中楼卡顿修复 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-29 | 楼中楼预览缺失时补拉第一页回复（主评论接口偶发返回空 `replies`） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-29 | 图片查看器长按菜单只在图片上弹出，锚点换算回手指屏幕坐标；楼中楼预览回复长按锚点改到手指处 | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |
 | 2026-12-29 | 图片查看器：双击放大只挂在图片上，空白区域单击立即关闭（不再等双击超时） | [CHANGELOG_ARCH.md](docs/CHANGELOG_ARCH.md) |

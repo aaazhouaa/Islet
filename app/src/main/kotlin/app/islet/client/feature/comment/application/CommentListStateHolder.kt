@@ -25,6 +25,8 @@ private const val FILTERED_PAGE_SKIPS = 3
 /** 缺楼中楼预览时补拉的并发数与预览条数（与接口自带预览上限一致）。 */
 private const val PREVIEW_FETCH_CONCURRENCY = 3
 private const val PREVIEW_FETCH_SIZE = 3
+/** 评论区列表里实际展示的预览条数（ReplyBlock 只画前 2 条）。 */
+private const val PREVIEW_SHOW_SIZE = 2
 
 /** 主评论与楼中楼共用分页规则，查询版本隔离排序、评论区与根评论切换。 */
 internal class CommentListStateHolder(
@@ -129,17 +131,19 @@ internal class CommentListStateHolder(
         mutableState.update { state ->
             state.copy(items = state.items.map { current ->
                 val fresh = kept[current.rpid] ?: return@map current
-                if (current.previewReplies.isEmpty()) fresh else current
+                if (fresh.previewReplies.size > current.previewReplies.size) fresh else current
             })
         }
     }
 
     /**
-     * 对 replyCount > 0 但没有预览的评论，补拉该楼第一页回复（热度排序，与打开楼中楼一致）当预览。
-     * 拉取失败保持原样，不阻断主列表加载。
+     * 对预览条数不足（回复数 ≥ 2 但只拿到 1 条）或缺失预览的评论，
+     * 补拉该楼第一页回复（热度排序，与打开楼中楼一致）补齐预览；拉取失败保持原样。
      */
     private suspend fun enrichMissingPreviews(query: CommentQuery, items: List<CommentItem>): List<CommentItem> {
-        val missing = items.filter { it.replyCount > 0 && it.previewReplies.isEmpty() }
+        val missing = items.filter {
+            it.replyCount > 0 && it.previewReplies.size < minOf(PREVIEW_SHOW_SIZE, it.replyCount)
+        }
         if (missing.isEmpty()) return items
         val gate = Semaphore(PREVIEW_FETCH_CONCURRENCY)
         val previews = coroutineScope {
@@ -155,8 +159,10 @@ internal class CommentListStateHolder(
         }.filter { it.second.isNotEmpty() }.toMap()
         if (previews.isEmpty()) return items
         return items.map { item ->
-            val filled = previews[item.rpid] ?: return@map item
-            item.copy(extras = item.extras.copy(previewReplies = filled))
+            val fetched = previews[item.rpid] ?: return@map item
+            // 补拉结果按热度排在前，接口自带的预览里没出现在第一页的条目追在后面。
+            val merged = mergePreviewReplies(fetched, item.previewReplies).take(PREVIEW_FETCH_SIZE)
+            if (merged == item.previewReplies) item else item.copy(extras = item.extras.copy(previewReplies = merged))
         }
     }
 
